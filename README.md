@@ -11,6 +11,7 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `docs/QA_PLAN.md`: critérios de validação, isolamento entre empresas e segurança.
 - `docs/LOCAL_VALIDATION.md`: preparação de ambiente local isolado, sem vincular projetos hospedados.
 - `docs/ADMIN_PANEL_SPEC.md`: escopo, fluxos e permissões do primeiro painel administrativo.
+- `docs/PROVISIONING_SPEC.md`: contrato de provisionamento seguro de tenants e memberships; especificação, não implementação.
 - `docs/SECURITY_REVIEW.md`: revisão estática dos controles existentes e riscos ainda abertos; não substitui testes executados.
 - `docs/CATALOG_SPEC.md`: escopo de trabalho dos pacotes e adicionais, ainda sem preços e sem liberação comercial.
 - `docs/PILOT_RUNBOOK.md`: roteiro operacional e critérios de aprovação do evento-piloto de março de 2027.
