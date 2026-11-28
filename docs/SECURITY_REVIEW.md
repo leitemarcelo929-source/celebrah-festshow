@@ -42,6 +42,7 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 7. **Operações privilegiadas:** qualquer uso de service role ignora RLS e exige validação explícita de usuário, tenant, papel e ação.
 8. **Desempenho:** os testes não incluem carga, volume representativo nem análise de planos com `EXPLAIN (ANALYZE, BUFFERS)`.
 9. **Exposição da Data API:** a partir de 30/10/2026, novas tabelas não são automaticamente expostas na Data API. Ao criar o projeto dedicado, configurar explicitamente os schemas/tabelas que serão expostos e validar grants + RLS; não presumir que `GRANT` por si só publique uma tabela na API.
+10. **Transições de estado ainda sem guardas:** as policies `*_write_staff` permitem escrita ampla nas tabelas de eventos, convites, pedidos e lembretes. A inspeção estática indica que usuários staff podem alterar diretamente campos de estado como `orders.status`, `invitations.status`, `events.status` e `reminder_jobs.status`, além de metadados operacionais. Antes de ativar publicação, pagamentos ou disparo de mensagens, criar guardas de transição e reservar estados de confirmação externa para operações server-side. O primeiro corte do painel já exclui publicação do convite e pagamentos online; o banco também precisa impor esse limite.
 
 ## Verificações ainda não realizadas
 
