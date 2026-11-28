@@ -66,9 +66,10 @@ A gestão de vínculos e os registros de auditoria ficam restritos ao servidor. 
 
 ## Próxima sequência
 
-1. Revisar e validar migration com PostgreSQL/Supabase de desenvolvimento dedicado.
-2. Criar testes pgTAP para isolamento multi-tenant, papéis e constraints.
-3. Definir fluxo de provisionamento seguro do primeiro tenant e do owner.
-4. Implementar Auth e painel administrativo básico.
-5. Implementar eventos, clientes e pedidos antes de convites públicos.
-6. Adicionar convites, RSVP e lembretes com endpoints server-side e testes ponta a ponta.
+1. Executar as três suítes pgTAP existentes em Supabase local e corrigir eventuais falhas.
+2. Validar migrations, constraints e índices com PostgreSQL; revisar o plano de execução após existirem dados de teste representativos.
+3. Implementar provisionamento seguro do tenant/owner conforme `docs/PROVISIONING_SPEC.md`.
+4. Implementar Auth e painel administrativo básico com dados sintéticos.
+5. Implementar políticas de Storage conforme `docs/STORAGE_SECURITY_SPEC.md` antes de habilitar uploads.
+6. Implementar clientes, eventos e pedidos antes de convites públicos.
+7. Adicionar convites, RSVP e lembretes com endpoints server-side e testes ponta a ponta.
