@@ -153,6 +153,7 @@ create table public.guests (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (tenant_id, id),
+  unique (tenant_id, event_id, id),
   foreign key (tenant_id, event_id) references public.events(tenant_id, id) on delete cascade
 );
 
@@ -186,7 +187,8 @@ create table public.reminder_jobs (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (tenant_id, event_id) references public.events(tenant_id, id) on delete cascade,
-  foreign key (tenant_id, guest_id) references public.guests(tenant_id, id) on delete cascade
+  foreign key (tenant_id, event_id, guest_id)
+    references public.guests(tenant_id, event_id, id) on delete cascade
 );
 
 create table public.activity_logs (
