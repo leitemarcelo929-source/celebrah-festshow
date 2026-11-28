@@ -53,7 +53,7 @@ A execução automatizada confirmada está documentada no workflow [46171175888]
 |---|---|
 | Código e página institucional versionados | Preservados no Git |
 | Migrations SQL e configuração local | Preservadas no Git |
-| 3 suítes pgTAP (59 testes) | Preservadas; 59/59 aprovados no Supabase local descartável via GitHub Actions em 28/11/2026 |
+| 5 suítes pgTAP (84 testes na execução final) | Preservadas; 84/84 aprovados no Supabase local descartável via GitHub Actions em 28/11/2026 (run #46) |
 | Especificações e planos | Preservados no Git |
 | Decisões de negócio conhecidas | Sintetizadas em `knowledge/DECISOES_E_HISTORICO.md` |
 | Instruções de continuidade | `PACOTE_MESTRE_CONTINUIDADE.md` |
