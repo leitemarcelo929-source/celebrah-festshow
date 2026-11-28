@@ -1,51 +1,50 @@
 # Plano de validação — núcleo multiempresa
 
-**Status:** casos definidos; ainda não executados porque não existe ambiente Supabase dedicado à CELEBRAH FESTSHOW.
+**Status:** as três suítes pgTAP versionadas foram executadas com sucesso em ambiente Supabase local isolado no GitHub Actions em 28/11/2026. Resultado: **59/59 testes aprovados**. Isso não equivale a implantação remota nem valida módulos ainda não implementados.
 
-## Pré-requisitos
+## Evidência da execução automatizada
+
+- Workflow run: [46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888) (execução #22).
+- Branch testada: `fix/ci-preserve-database-test-runs`; execução de pull request contra a base `main`.
+- Job: `Local Supabase migrations and pgTAP` — concluído com sucesso.
+- Stack Supabase: iniciado localmente no runner; banco descartável em `127.0.0.1:54322`.
+- Migrations `20261128150000_initial_core.sql` e `20261128170000_add_fk_indexes.sql`: aplicadas com sucesso ao banco local.
+- Suítes executadas: `001_core_security_contract.test.sql` (28), `002_multi_tenant_rls.test.sql` (16) e `003_constraints_integrity.test.sql` (15).
+- Resultado do comando: `Files=3, Tests=59`; `All tests successful`; `Result: PASS`.
+- Relatório do job foi arquivado como artefato do workflow, com retenção temporária de 14 dias.
+
+## Escopo coberto pelos 59 testes
+
+- Existência das 13 tabelas operacionais.
+- RLS habilitada nas 13 tabelas.
+- Ausência de privilégio de leitura do papel `anon` nas tabelas operacionais.
+- Presença dos índices adicionais de suporte às chaves estrangeiras.
+- Cenários sintéticos de leitura e escrita por tenant e por papel (owner, admin, operator e viewer) cobertos pela suíte comportamental.
+- Integridade referencial entre tenants e entre evento/convidado.
+- Constraints de valores, quantidades e totais.
+- Unicidade de hashes de tokens e slugs nos cenários cobertos.
+
+## Pré-requisitos para as próximas fases
+
 - Ambiente de desenvolvimento isolado, sem dados reais.
-- Dois tenants de teste (A e B), com usuários owner/admin/operator/viewer separados.
+- Dois tenants de teste (A e B), com usuários sintéticos e papéis separados.
 - Chaves de teste; nunca usar service role no navegador.
-- Dados sintéticos, sem telefones/e-mails reais.
+- Para qualquer validação remota futura, criar um projeto Supabase dedicado à CELEBRAH FESTSHOW; não reutilizar o projeto do convite Minecraft.
 
-## Matriz de testes
+## Matriz de validação complementar
 
-| ID | Cenário | Resultado obrigatório |
+| ID | Cenário | Estado |
 |---|---|---|
-| DB-01 | Conferir criação das 13 tabelas operacionais | Todas existem |
-| DB-02 | Conferir RLS nas 13 tabelas | RLS habilitada em todas |
-| DB-03 | Consultar tabelas como anon | Nenhuma linha operacional acessível |
-| SEC-01 | Usuário do tenant A consulta clientes/eventos do tenant B | Zero linhas |
-| SEC-02 | Usuário do tenant A tenta inserir linha com tenant_id B | Bloqueado por RLS |
-| SEC-03 | Usuário do tenant A tenta alterar tenant_id de A para B | Bloqueado por WITH CHECK |
-| SEC-04 | Viewer tenta inserir/alterar/excluir cliente ou evento | Bloqueado |
-| SEC-05 | Operator tenta gerir memberships ou activity_logs | Bloqueado |
-| SEC-06 | Owner/Admin consultam activity_logs do próprio tenant | Permitido |
-| FK-01 | Pedido de A referencia cliente de B | Rejeitado pela FK composta |
-| FK-02 | Evento de A referencia cliente de B | Rejeitado pela FK composta |
-| FK-03 | Lembrete de A referencia convidado de B (outro tenant) | Rejeitado pela FK composta |
-| FK-04 | Lembrete do evento A referencia convidado do evento B, mesmo tenant | Rejeitado pela FK composta (tenant_id, event_id, guest_id) |
-| CAT-01 | Consultar catálogo como authenticated | Somente itens active aparecem |
-| CAT-02 | Alterar catálogo como authenticated | Bloqueado por ausência de política de escrita |
-| CAT-03 | Criar pedido e alterar nome/preço no catálogo | Snapshot do item do pedido permanece igual |
-| ORD-01 | Item com quantidade × preço unitário diferente do total | Rejeitado pela CHECK constraint |
-| TOK-01 | Criar dois convites com o mesmo hash de token | Rejeitado pelo índice único |
-| TOK-02 | Tentar RSVP via REST anon direto | Bloqueado; somente endpoint server-side poderá aceitar |
-| OPS-01 | Excluir evento com arquivos associados | Registros de referência de mídia são removidos em cascata; validar limpeza dos objetos no Storage separadamente |
-| STO-01 | Usuário A tenta ler objeto do tenant B | Bloqueado |
-| STO-02 | Viewer tenta enviar ou excluir arquivo | Bloqueado |
-| STO-03 | Operator tenta gravar objeto com caminho de tenant B | Bloqueado |
-| STO-04 | Objeto sem registro `media_assets` correspondente | Não pode ser lido nem gravado |
-| STO-05 | Bucket privado consultado por `anon` | Sem acesso |
-| STO-06 | Upload com MIME type/tamanho fora da política | Rejeitado no bucket e no servidor |
-
-| PRIV-01 | Convite público contém telefone, e-mail, endereço residencial ou escola sem necessidade | Revisão bloqueia publicação |
-| PRIV-02 | Convite de evento infantil é publicado sem revisão específica de melhor interesse e autorização aplicável | Publicação bloqueada até revisão |
-| PRIV-03 | Prazo de retenção de convidados/arquivos é atingido | Dados e objetos são eliminados ou anonimizados conforme política aprovada |
-| PRIV-04 | Link público é despublicado ou revogado | Token deixa de permitir acesso e RSVP |
-| PRIV-05 | Titular solicita acesso, correção ou eliminação | Solicitação é verificada, tratada e registrada com acesso restrito |
-| PRIV-06 | Backup é restaurado após exclusão solicitada | Rotina reaplica exclusões/anonimizações pendentes |
-| PRIV-07 | Exportação de dados é criada para suporte | Arquivo tem acesso limitado, prazo de expiração e descarte registrado |
+| DB-01 a DB-03 | Estrutura das 13 tabelas, RLS e ausência de leitura anon | **Aprovado nas suítes locais** |
+| SEC-01 a SEC-06 | Isolamento entre tenants e permissões por papel nos casos automatizados | **Aprovado nos cenários pgTAP** |
+| FK-01 a FK-04 | Integridade referencial entre tenants/eventos/convidados | **Aprovado nos cenários pgTAP** |
+| CAT-01 a CAT-03 | Leitura restrita a itens ativos, sem escrita pelo cliente, snapshot comercial | **Cobertura parcial; revisar cenários exatos na suíte** |
+| ORD-01 | Consistência de quantidade × preço unitário × total | **Aprovado no cenário pgTAP** |
+| TOK-01 | Unicidade de hash de token | **Aprovado nos cenários pgTAP** |
+| TOK-02 | RSVP público por endpoint server-side | **Pendente; endpoint ainda não implementado** |
+| STO-01 a STO-06 | Isolamento, upload, MIME type, tamanho e acesso ao Storage | **Pendente; bucket/policies ainda não implementados** |
+| PRIV-01 a PRIV-07 | Privacidade, retenção, descarte, solicitações e restauração | **Requisitos documentados; rotinas e testes pendentes** |
+| OPS-01 | Exclusão de objetos associados a evento no Storage | **Pendente; Storage ainda não implementado** |
 
 ## Observações de segurança
 
@@ -55,39 +54,17 @@
 - A política de Storage será criada conforme `docs/STORAGE_SECURITY_SPEC.md` e deve validar bucket, caminho completo, registro `media_assets` e membership; RLS das tabelas não protege automaticamente os arquivos.
 - Testes de envio WhatsApp/e-mail devem usar sandbox ou destinatários controlados, nunca disparo real durante QA.
 
-
-- Os casos PRIV-01 a PRIV-07 derivam de `docs/DATA_LIFECYCLE_PRIVACY.md`. São requisitos de QA futuros; não há rotinas de retenção, descarte, solicitações ou resposta a incidentes implementadas ainda.
-
-## Testes comportamentais versionados
-
-O arquivo `supabase/tests/002_multi_tenant_rls.test.sql` adiciona 16 verificações comportamentais com fixtures sintéticas:
-- owner de A consulta somente os dados e vínculos de A;
-- owner de A não insere dados em B;
-- operator pode inserir cliente no próprio tenant, mas não consulta auditoria;
-- viewer consulta, mas não insere;
-- admin consulta auditoria, insere e atualiza no próprio tenant, mas não pode mover registros para outro tenant;
-- owner de B não enxerga clientes ou memberships de A;
-- owner não altera memberships diretamente pelo cliente.
-
-A suíte foi adicionada ao repositório, mas **não foi executada**. A compatibilidade das fixtures com a versão local do schema Auth e o comportamento real do pgTAP ainda precisam ser confirmados rodando `supabase test db` no ambiente local isolado. Se algum teste falhar por estrutura/versão, corrigir e repetir antes de considerar qualquer controle validado.
-
-O arquivo `supabase/tests/003_constraints_integrity.test.sql` adiciona 15 verificações de integridade: FKs compostas entre tenants, relação evento/convidado em lembretes, constraints de descontos/totais/datas/quantidade e unicidade de hashes e slugs. A suíte está versionada, mas ainda não foi executada.
-
 ## Gate de aprovação
 
-O núcleo só pode ser marcado como validado após execução documentada de todos os casos aplicáveis, correção dos defeitos e nova rodada de regressão. Até lá, status permanece **não validado / não pronto para produção**.
+O núcleo **não está aprovado para produção**. Os 59 testes locais são uma primeira validação automatizada de schema, RLS e integridade, não substituem revisão independente, teste em ambiente dedicado, testes de Auth/Storage/Edge Functions, endpoints públicos, integrações, privacidade e regressão ponta a ponta. Corrigir defeitos encontrados e repetir a regressão antes de qualquer implantação.
 
-## Verificação automatizada versionada
+## Próxima sequência
 
-O arquivo `supabase/tests/001_core_security_contract.test.sql` contém 28 verificações pgTAP do contrato estrutural inicial:
-- existência das 13 tabelas;
-- RLS habilitada nas 13 tabelas;
-- ausência de privilégio `SELECT` do papel `anon` nas 13 tabelas operacionais;
-- presença dos dez índices adicionais de suporte às chaves estrangeiras.
-
-Executar somente em ambiente local/de desenvolvimento isolado, depois de instalar a Supabase CLI e iniciar o stack local com Docker:
-```bash
-supabase test db
-```
-
-**Limite importante:** a suíte atual é um primeiro teste de contrato (estrutura e privilégios). Ela ainda não comprova isolamento comportamental entre tenants, bloqueio por papel, constraints com fixtures reais, Storage, Edge Functions ou RSVP. Esses testes continuam obrigatórios antes de produção.
+1. Fazer revisão visual da página institucional em navegador e viewport mobile; conferir URL pública real.
+2. Concluir revisão de contraste e acessibilidade da página antes de integrar a correção.
+3. Criar ambiente Supabase dedicado à CELEBRAH FESTSHOW somente quando houver autorização e plano de configuração; nunca usar o projeto do convite Minecraft.
+4. Implementar provisionamento server-side de tenant/owner e Auth.
+5. Implementar policies de Storage antes de qualquer upload.
+6. Implementar CRUD de clientes, eventos e pedidos com autorização por papel.
+7. Implementar convites públicos, RSVP e lembretes com endpoints server-side e testes ponta a ponta.
+8. Reexecutar segurança, privacidade, acessibilidade e experiência mobile em todo fluxo que for incluído no piloto.
