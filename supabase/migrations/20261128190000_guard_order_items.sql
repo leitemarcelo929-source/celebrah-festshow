@@ -68,3 +68,34 @@ drop trigger if exists order_items_guard_lifecycle on public.order_items;
 create trigger order_items_guard_lifecycle
 before insert or update or delete on public.order_items
 for each row execute function public.guard_order_item_mutations();
+
+create or replace function public.guard_order_lifecycle()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if tg_op = 'DELETE' then
+    if old.status <> 'draft' then
+      raise exception using
+        errcode = '55000',
+        message = 'Pedidos só podem ser removidos enquanto estiverem em rascunho.';
+    end if;
+    return old;
+  end if;
+
+  if old.status <> 'draft' and new.status = 'draft' then
+    raise exception using
+      errcode = '55000',
+      message = 'Um pedido que saiu de rascunho não pode retornar a esse estado.';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists orders_guard_lifecycle on public.orders;
+
+create trigger orders_guard_lifecycle
+before update or delete on public.orders
+for each row execute function public.guard_order_lifecycle();
