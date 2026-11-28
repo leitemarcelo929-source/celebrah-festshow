@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(16);
+select plan(20);
 
 -- Usuários e dados de teste criados como papel de teste privilegiado.
 insert into auth.users
@@ -109,11 +109,32 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', true);
 select throws_ok(
-  $$insert into public.memberships (tenant_id, user_id, role)
-    values ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'owner')$$,
+  'insert into public.memberships (tenant_id, user_id, role) values (''11111111-1111-4111-8111-111111111111'', ''aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'', ''owner'')',
   '42501',
   null,
   'owner não altera memberships diretamente pelo cliente'
+);
+select lives_ok(
+  'update public.memberships set role = ''admin'' where tenant_id = ''11111111-1111-4111-8111-111111111111'' and user_id = ''aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1''',
+  'tentativa de atualizar membership não gera erro de SQL'
+);
+select is(
+  (select role::text from public.memberships
+   where tenant_id = '11111111-1111-4111-8111-111111111111'
+     and user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'),
+  'owner',
+  'RLS impede alteração do papel do próprio membership'
+);
+select lives_ok(
+  'delete from public.memberships where tenant_id = ''11111111-1111-4111-8111-111111111111'' and user_id = ''aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1''',
+  'tentativa de excluir membership não gera erro de SQL'
+);
+select is(
+  (select count(*)::int from public.memberships
+   where tenant_id = '11111111-1111-4111-8111-111111111111'
+     and user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'),
+  1,
+  'RLS impede exclusão do próprio membership'
 );
 reset role;
 
