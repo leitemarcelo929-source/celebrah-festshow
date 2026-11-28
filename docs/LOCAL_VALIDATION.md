@@ -34,7 +34,7 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
    supabase db reset
    supabase test db
    ```
-6. Confira que os arquivos 001_core_security_contract.test.sql, 002_multi_tenant_rls.test.sql e 003_constraints_integrity.test.sql estão presentes em supabase/tests/.
+6. Confira que as cinco suítes 001 a 005 estão presentes em `supabase/tests/`.
 7. Ao terminar:
    ```bash
    supabase stop
@@ -42,7 +42,7 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
 
 ## Estado confirmado e limites
 
-- Em 28/11/2026, as duas migrations foram aplicadas com sucesso a um stack Supabase local e descartável no GitHub Actions.
+- Em 28/11/2026, as quatro migrations foram aplicadas com sucesso a um stack Supabase local e descartável no GitHub Actions.
 - As cinco suítes foram executadas na validação final: 001 (contrato estrutural/privilégios), 002 (isolamento multiempresa), 003 (constraints/integridade), 004 (catálogo/snapshot/ciclo de vida) e 005 (reconciliação de totais).
 - Resultado registrado no workflow [46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888): `Files=3, Tests=59`, `All tests successful`, `Result: PASS`.
 - O workflow não usa nem vincula projeto Supabase hospedado; nenhuma migration foi aplicada remotamente.
