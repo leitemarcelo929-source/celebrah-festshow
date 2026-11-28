@@ -3,7 +3,7 @@
 -- Fixtures sintéticas e transação revertida ao final.
 
 begin;
-select plan(13);
+select plan(14);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -55,13 +55,11 @@ select throws_ok(
   $$insert into public.service_packages (code, name, status) values ('QA_FORGED_PACKAGE', 'Tentativa', 'active')$$,
   '42501', null,
   'usuário autenticado não pode inserir itens no catálogo');
+update public.service_packages set name = 'Nome adulterado'
+where code = 'QA_ACTIVE_PACKAGE';
 select is(
-  (with changed as (
-    update public.service_packages set name = 'Nome adulterado'
-     where code = 'QA_ACTIVE_PACKAGE'
-     returning 1
-  ) select count(*)::int from changed),
-  0,
+  (select name from public.service_packages where code = 'QA_ACTIVE_PACKAGE'),
+  'Pacote ativo QA',
   'usuário autenticado não pode alterar catálogo existente');
 
 select throws_ok(
