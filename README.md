@@ -11,6 +11,8 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `docs/QA_PLAN.md`: critérios de validação, isolamento entre empresas e segurança.
 - `docs/LOCAL_VALIDATION.md`: preparação de ambiente local isolado, sem vincular projetos hospedados.
 - `docs/ADMIN_PANEL_SPEC.md`: escopo, fluxos e permissões do primeiro painel administrativo.
+- `docs/SECURITY_REVIEW.md`: revisão estática dos controles existentes e riscos ainda abertos; não substitui testes executados.
+- `docs/CATALOG_SPEC.md`: escopo de trabalho dos pacotes e adicionais, ainda sem preços e sem liberação comercial.
 - `supabase/tests/001_core_security_contract.test.sql`: primeira suíte pgTAP de contrato (ainda não executada).
 - `supabase/migrations/20261128150000_initial_core.sql`: primeiro desenho versionado do núcleo relacional e das políticas RLS. **Ainda não aplicado em banco.**
 
