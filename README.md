@@ -7,21 +7,25 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 ## Repositório hoje
 
 - `index.html`: página institucional estática e responsiva.
+- `PACOTE_MESTRE_CONTINUIDADE.md`: instrução principal para transferência e retomada do projeto.
+- `knowledge/DECISOES_E_HISTORICO.md`: base de conhecimento com decisões e histórico resumido; não é transcrição integral de conversas.
+- `docs/BACKUP_INVENTORY_AND_GAPS.md`: inventário do que está versionado e das lacunas de backup, inclusive mídias externas.
+- `docs/DISASTER_RECOVERY_RUNBOOK.md`: roteiro de recuperação em outro computador, instalação do ambiente local e retomada segura.
 - `docs/ARCHITECTURE.md`: arquitetura inicial do produto e do modelo multiempresa.
 - `docs/QA_PLAN.md`: critérios de validação, isolamento entre empresas e segurança.
 - `docs/LOCAL_VALIDATION.md`: preparação de ambiente local isolado, sem vincular projetos hospedados.
 - `docs/ADMIN_PANEL_SPEC.md`: escopo, fluxos e permissões do primeiro painel administrativo.
 - `docs/STORAGE_SECURITY_SPEC.md`: desenho de segurança para arquivos por tenant; bucket e policies ainda não criados.
 - `docs/DATA_LIFECYCLE_PRIVACY.md`: diretrizes documentais de minimização, proteção de dados de crianças, retenção e descarte; rotinas ainda não implementadas.
-- `docs/SAFETY_BACKUP_2026-11-28.md`: registro do ponto de restauração e instruções para recuperar o estado versionado.
+- `docs/SAFETY_BACKUP_2026-11-28.md`: registro do ponto de restauração e limites do backup.
 - `docs/INDEX_REVIEW.md`: revisão estática dos índices de chaves estrangeiras e limites da análise de desempenho.
 - `docs/PROVISIONING_SPEC.md`: contrato de provisionamento seguro de tenants e memberships; especificação, não implementação.
 - `docs/SECURITY_REVIEW.md`: revisão estática dos controles existentes e riscos ainda abertos; não substitui testes executados.
 - `docs/CATALOG_SPEC.md`: escopo de trabalho dos pacotes e adicionais, ainda sem preços e sem liberação comercial.
 - `docs/PILOT_RUNBOOK.md`: roteiro operacional e critérios de aprovação do evento-piloto de março de 2027.
-- `supabase/tests/001_core_security_contract.test.sql`: primeira suíte pgTAP de contrato (ainda não executada).
-- `supabase/tests/003_constraints_integrity.test.sql`: 15 testes de integridade referencial e constraints (ainda não executados).
-- `supabase/tests/002_multi_tenant_rls.test.sql`: testes comportamentais iniciais de isolamento e permissões (ainda não executados).
+- `supabase/tests/001_core_security_contract.test.sql`: primeira suíte pgTAP de contrato (ainda não executada com sucesso confirmado).
+- `supabase/tests/003_constraints_integrity.test.sql`: 15 testes de integridade referencial e constraints (ainda não executados com sucesso confirmado).
+- `supabase/tests/002_multi_tenant_rls.test.sql`: testes comportamentais iniciais de isolamento e permissões (ainda não executados com sucesso confirmado).
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, ainda não aplicados em banco.
 - `supabase/migrations/20261128150000_initial_core.sql`: primeiro desenho versionado do núcleo relacional e das políticas RLS. **Ainda não aplicado em banco.**
 
