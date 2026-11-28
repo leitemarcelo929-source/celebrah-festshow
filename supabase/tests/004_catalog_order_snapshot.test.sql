@@ -3,7 +3,7 @@
 -- Fixtures sintéticas e transação revertida ao final.
 
 begin;
-select plan(13);
+select plan(14);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -51,6 +51,15 @@ select is((select count(*)::int from public.service_packages where code like 'QA
   'usuário autenticado vê somente o pacote ativo do catálogo');
 select is((select count(*)::int from public.add_on_services where code like 'QA_%'), 1,
   'usuário autenticado vê somente o adicional ativo do catálogo');
+select throws_ok(
+  $insert into public.order_items
+      (tenant_id, order_id, package_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents)
+    select '55555555-5555-4555-8555-555555555555',
+           '55555555-1111-4111-8111-111111111111',
+           id, 'Pacote inativo', 1, 200, 200
+      from public.service_packages where code = 'QA_DRAFT_PACKAGE'$,
+  '55000', null,
+  'pacote em rascunho não pode ser adicionado a um pedido');
 select throws_ok(
   $$insert into public.service_packages (code, name, status) values ('QA_FORGED_PACKAGE', 'Tentativa', 'active')$$,
   '42501', null,
