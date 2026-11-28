@@ -21,6 +21,7 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `docs/INDEX_REVIEW.md`: revisão estática dos índices de chaves estrangeiras e limites da análise de desempenho.
 - `docs/PROVISIONING_SPEC.md`: contrato de provisionamento seguro de tenants e memberships; especificação, não implementação.
 - `docs/SECURITY_REVIEW.md`: revisão estática dos controles e resultados dos testes automatizados, com riscos ainda abertos.
+- `docs/STATE_TRANSITIONS_SPEC.md`: especificação pendente para proteger mudanças de estado; não implementada.
 - `docs/CATALOG_SPEC.md`: escopo de trabalho dos pacotes e adicionais, ainda sem preços e sem liberação comercial.
 - `docs/PILOT_RUNBOOK.md`: roteiro operacional e critérios de aprovação do evento-piloto de março de 2027.
 - `supabase/tests/001_core_security_contract.test.sql`: 28 verificações pgTAP de estrutura e privilégios.
