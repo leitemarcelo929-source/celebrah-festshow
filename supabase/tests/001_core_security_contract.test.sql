@@ -1,13 +1,13 @@
 -- CELEBRAH FESTSHOW — contrato mínimo de segurança do schema inicial.
 -- Executar em ambiente Supabase LOCAL após aplicar as migrations:
 --   supabase test db
--- Este arquivo verifica catálogo/ACL/RLS; não substitui testes comportamentais
--- de isolamento entre tenants estão em 002_multi_tenant_rls.test.sql.
+-- Este arquivo verifica catálogo/ACL/RLS e os índices adicionais de FK.
+-- Testes comportamentais de isolamento entre tenants estão em 002_multi_tenant_rls.test.sql.
 -- Nenhuma das duas suítes substitui testes de Auth/Storage/Edge Functions ponta a ponta.
 
 begin;
 
-select plan(27);
+select plan(28);
 
 select has_table('public', 'tenants', 'tenants existe');
 select has_table('public', 'memberships', 'memberships existe');
@@ -51,6 +51,18 @@ select ok(not has_table_privilege('anon', 'public.guests', 'SELECT'), 'anon não
 select ok(not has_table_privilege('anon', 'public.media_assets', 'SELECT'), 'anon não lê media_assets');
 select ok(not has_table_privilege('anon', 'public.reminder_jobs', 'SELECT'), 'anon não lê reminder_jobs');
 select ok(not has_table_privilege('anon', 'public.activity_logs', 'SELECT'), 'anon não lê activity_logs');
+
+select is(
+  (select count(*)::int from pg_indexes where schemaname = 'public' and indexname in (
+    'events_tenant_client_fk_idx', 'orders_tenant_client_fk_idx',
+    'orders_tenant_event_fk_idx', 'order_items_tenant_order_fk_idx',
+    'order_items_package_fk_idx', 'order_items_add_on_fk_idx',
+    'invitations_tenant_event_fk_idx', 'media_assets_tenant_event_fk_idx',
+    'reminder_jobs_tenant_event_guest_fk_idx', 'activity_logs_actor_user_fk_idx'
+  )),
+  10,
+  'os dez índices de suporte às FKs da migration aditiva existem'
+);
 
 select * from finish();
 
