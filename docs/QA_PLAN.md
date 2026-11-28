@@ -1,0 +1,44 @@
+# Plano de validação — núcleo multiempresa
+
+**Status:** casos definidos; ainda não executados porque não existe ambiente Supabase dedicado à CELEBRAH FESTSHOW.
+
+## Pré-requisitos
+- Ambiente de desenvolvimento isolado, sem dados reais.
+- Dois tenants de teste (A e B), com usuários owner/admin/operator/viewer separados.
+- Chaves de teste; nunca usar service role no navegador.
+- Dados sintéticos, sem telefones/e-mails reais.
+
+## Matriz de testes
+
+| ID | Cenário | Resultado obrigatório |
+|---|---|---|
+| DB-01 | Conferir criação das 13 tabelas operacionais | Todas existem |
+| DB-02 | Conferir RLS nas 13 tabelas | RLS habilitada em todas |
+| DB-03 | Consultar tabelas como anon | Nenhuma linha operacional acessível |
+| SEC-01 | Usuário do tenant A consulta clientes/eventos do tenant B | Zero linhas |
+| SEC-02 | Usuário do tenant A tenta inserir linha com tenant_id B | Bloqueado por RLS |
+| SEC-03 | Usuário do tenant A tenta alterar tenant_id de A para B | Bloqueado por WITH CHECK |
+| SEC-04 | Viewer tenta inserir/alterar/excluir cliente ou evento | Bloqueado |
+| SEC-05 | Operator tenta gerir memberships ou activity_logs | Bloqueado |
+| SEC-06 | Owner/Admin consultam activity_logs do próprio tenant | Permitido |
+| FK-01 | Pedido de A referencia cliente de B | Rejeitado pela FK composta |
+| FK-02 | Evento de A referencia cliente de B | Rejeitado pela FK composta |
+| FK-03 | Lembrete de A referencia convidado de B | Rejeitado pela FK composta |
+| CAT-01 | Consultar catálogo como authenticated | Somente itens active aparecem |
+| CAT-02 | Alterar catálogo como authenticated | Bloqueado por ausência de política de escrita |
+| CAT-03 | Criar pedido e alterar nome/preço no catálogo | Snapshot do item do pedido permanece igual |
+| TOK-01 | Criar dois convites com o mesmo hash de token | Rejeitado pelo índice único |
+| TOK-02 | Tentar RSVP via REST anon direto | Bloqueado; somente endpoint server-side poderá aceitar |
+| OPS-01 | Excluir evento com arquivos associados | Registros de referência de mídia são removidos em cascata; validar limpeza dos objetos no Storage separadamente |
+
+## Observações de segurança
+
+- A service role ignora RLS; qualquer função server-side que a utilize deve validar usuário, tenant, papel e escopo explicitamente.
+- Tokens públicos devem ser gerados com entropia criptográfica, apresentados uma única vez e armazenados apenas como hash.
+- Não registrar tokens, credenciais, conteúdo privado de convites ou dados pessoais completos nos logs.
+- A política de Storage será criada separadamente e deve validar o caminho do objeto contra o tenant/evento; RLS das tabelas não protege automaticamente os arquivos.
+- Testes de envio WhatsApp/e-mail devem usar sandbox ou destinatários controlados, nunca disparo real durante QA.
+
+## Gate de aprovação
+
+O núcleo só pode ser marcado como validado após execução documentada de todos os casos aplicáveis, correção dos defeitos e nova rodada de regressão. Até lá, status permanece **não validado / não pronto para produção**.
