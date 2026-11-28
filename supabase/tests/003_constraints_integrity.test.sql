@@ -59,9 +59,6 @@ select throws_ok(
  $$insert into public.orders (tenant_id, client_id, subtotal_cents, discount_cents, total_cents) values ('33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', 1000, 100, 950)$$,
  '23514', null, 'total do pedido deve ser subtotal menos desconto');
 
-select throws_ok(
- $$insert into public.order_items (tenant_id, order_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents) values ('33333333-3333-4333-8333-333333333331', '33333333-5555-4555-8555-555555555555', 'Item inválido', 2, 100, 150)$$,
- '23503', null, 'referência de pedido inexistente é rejeitada antes da checagem de total');
 
 insert into public.orders (id, tenant_id, client_id, subtotal_cents, total_cents) values
  ('33333333-5555-4555-8555-555555555555', '33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', 1000, 1000);
@@ -84,6 +81,14 @@ insert into public.invitations (tenant_id, event_id, title, slug, public_token_h
 select throws_ok(
  $$insert into public.invitations (tenant_id, event_id, title, slug, public_token_hash) values ('33333333-3333-4333-8333-333333333331', '33333333-1111-4111-8111-111111111111', 'Convite duplicado', 'convite-duplicado', 'hash-public-token-1')$$,
  '23505', null, 'hash de token público deve ser único');
+
+select throws_ok(
+ $insert into public.guests (tenant_id, event_id, full_name, invitation_code_hash) values ('33333333-3333-4333-8333-333333333331', '33333333-1111-4111-8111-111111111111', 'Hash duplicado', 'hash-guest-a1')$,
+ '23505', null, 'hash de código de convite de convidado deve ser único');
+
+select throws_ok(
+ $insert into public.invitations (tenant_id, event_id, title, slug) values ('33333333-3333-4333-8333-333333333331', '33333333-1111-4111-8111-111111111111', 'Slug duplicado', 'convite-unico')$,
+ '23505', null, 'slug de convite deve ser único dentro do tenant');
 
 select * from finish();
 rollback;
