@@ -14,7 +14,7 @@ insert into public.clients (id, tenant_id, full_name) values
  ('44444444-0000-4000-8000-000000000001', '44444444-4444-4444-8444-444444444441', 'Cliente FK B');
 
 insert into public.orders (id, tenant_id, client_id, subtotal_cents, total_cents) values
- ('44444444-2222-4222-8222-222222222222', '44444444-4444-4444-8444-444444444441', '44444444-0000-4000-8000-000000000001', 500, 500);
+ ('44444444-2222-4222-8222-222222222222', '44444444-4444-4444-8444-444444444441', '44444444-0000-4000-8000-000000000001', 0, 0);
 
 insert into public.events (id, tenant_id, client_id, title) values
  ('33333333-1111-4111-8111-111111111111', '33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', 'Evento A1'),
@@ -31,11 +31,11 @@ select throws_ok(
  '23503', null, 'evento não pode referenciar cliente de outro tenant');
 
 select throws_ok(
- $$insert into public.orders (tenant_id, client_id, subtotal_cents, total_cents) values ('33333333-3333-4333-8333-333333333331', '44444444-0000-4000-8000-000000000001', 1000, 1000)$$,
+ $$insert into public.orders (tenant_id, client_id, subtotal_cents, total_cents) values ('33333333-3333-4333-8333-333333333331', '44444444-0000-4000-8000-000000000001', 0, 0)$,
  '23503', null, 'pedido não pode referenciar cliente de outro tenant');
 
 select throws_ok(
- $$insert into public.orders (tenant_id, client_id, event_id, subtotal_cents, total_cents) values ('33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', '44444444-1111-4111-8111-111111111111', 1000, 1000)$$,
+ $$insert into public.orders (tenant_id, client_id, event_id, subtotal_cents, total_cents) values ('33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', '44444444-1111-4111-8111-111111111111', 0, 0)$,
  '23503', null, 'pedido não pode referenciar evento de outro tenant');
 
 select throws_ok(
@@ -64,7 +64,7 @@ select throws_ok(
 
 
 insert into public.orders (id, tenant_id, client_id, subtotal_cents, total_cents) values
- ('33333333-5555-4555-8555-555555555555', '33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', 1000, 1000);
+ ('33333333-5555-4555-8555-555555555555', '33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', 0, 0);
 
 select throws_ok(
  $$insert into public.order_items (tenant_id, order_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents) values ('33333333-3333-4333-8333-333333333331', '33333333-5555-4555-8555-555555555555', 'Item inválido', 2, 100, 150)$$,
