@@ -60,3 +60,51 @@ drop trigger if exists order_items_recalculate_order_totals on public.order_item
 create trigger order_items_recalculate_order_totals
 after insert or update or delete on public.order_items
 for each row execute function public.recalculate_order_totals_from_items();
+
+-- Impedir que o cliente grave snapshots agregados inconsistentes diretamente.
+create or replace function public.guard_order_totals_consistency()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_items_subtotal numeric;
+begin
+  if tg_op = 'INSERT' then
+    if new.subtotal_cents <> 0 or new.discount_cents <> 0 or new.total_cents <> 0 then
+      raise exception using
+        errcode = '23514',
+        message = 'Pedidos devem iniciar com valores zerados; os totais são derivados dos itens.';
+    end if;
+    return new;
+  end if;
+
+  if new.subtotal_cents is distinct from old.subtotal_cents
+     or new.total_cents is distinct from old.total_cents then
+    -- A atualização interna vem do trigger AFTER de order_items.
+    if pg_catalog.pg_trigger_depth() > 1 then
+      return new;
+    end if;
+
+    select coalesce(sum(oi.total_price_cents::numeric), 0)
+      into v_items_subtotal
+      from public.order_items as oi
+     where oi.order_id = old.id;
+
+    if new.subtotal_cents::numeric <> v_items_subtotal
+       or new.total_cents <> (v_items_subtotal - new.discount_cents) then
+      raise exception using
+        errcode = '23514',
+        message = 'Subtotal e total devem corresponder aos itens e ao desconto do pedido.';
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists orders_guard_totals_consistency on public.orders;
+
+create trigger orders_guard_totals_consistency
+before insert or update on public.orders
+for each row execute function public.guard_order_totals_consistency();
