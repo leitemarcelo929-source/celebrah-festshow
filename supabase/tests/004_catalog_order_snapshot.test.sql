@@ -20,7 +20,7 @@ insert into public.clients (id, tenant_id, full_name)
 values ('55555555-0000-4000-8000-000000000001', '55555555-5555-4555-8555-555555555555', 'Cliente Catálogo QA');
 
 insert into public.orders (id, tenant_id, client_id, subtotal_cents, total_cents)
-values ('55555555-1111-4111-8111-111111111111', '55555555-5555-4555-8555-555555555555', '55555555-0000-4000-8000-000000000001', 100, 100);
+values ('55555555-1111-4111-8111-111111111111', '55555555-5555-4555-8555-555555555555', '55555555-0000-4000-8000-000000000001', 0, 0);
 
 insert into public.service_packages (code, name, status, base_price_cents)
 values ('QA_ACTIVE_PACKAGE', 'Pacote ativo QA', 'active', 100),
