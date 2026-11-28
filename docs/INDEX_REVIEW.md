@@ -24,7 +24,7 @@ A migration `20261128170000_add_fk_indexes.sql` adiciona índices para:
 
 - Em 28/11/2026, a migration inicial e a migration de índices foram aplicadas com sucesso a um stack Supabase local e descartável no GitHub Actions.
 - A suíte estrutural/privilégios inclui verificações da existência dos dez índices adicionais de FK.
-- A execução mais recente das cinco suítes terminou com 88/88 testes aprovados: [workflow run #61](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46184546364). As quatro migrations foram aplicadas somente ao Supabase local descartável; não houve análise `EXPLAIN/ANALYZE` nem teste de carga.
+- A execução mais recente das cinco suítes terminou com 88/88 testes aprovados: [workflow run #72](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46185251337). As quatro migrations foram aplicadas somente ao Supabase local descartável; não houve análise `EXPLAIN/ANALYZE` nem teste de carga.
 - Isso comprova que as migrations foram aplicadas no PostgreSQL local e que os índices esperados estavam presentes nos cenários testados. Não comprova que cada índice melhora desempenho em produção.
 
 ## Limites
