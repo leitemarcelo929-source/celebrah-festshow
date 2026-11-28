@@ -23,7 +23,8 @@
 | SEC-06 | Owner/Admin consultam activity_logs do próprio tenant | Permitido |
 | FK-01 | Pedido de A referencia cliente de B | Rejeitado pela FK composta |
 | FK-02 | Evento de A referencia cliente de B | Rejeitado pela FK composta |
-| FK-03 | Lembrete de A referencia convidado de B | Rejeitado pela FK composta |
+| FK-03 | Lembrete de A referencia convidado de B (outro tenant) | Rejeitado pela FK composta |
+| FK-04 | Lembrete do evento A referencia convidado do evento B, mesmo tenant | Rejeitado pela FK composta (tenant_id, event_id, guest_id) |
 | CAT-01 | Consultar catálogo como authenticated | Somente itens active aparecem |
 | CAT-02 | Alterar catálogo como authenticated | Bloqueado por ausência de política de escrita |
 | CAT-03 | Criar pedido e alterar nome/preço no catálogo | Snapshot do item do pedido permanece igual |
