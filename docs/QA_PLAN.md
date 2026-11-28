@@ -7,7 +7,7 @@
 - Execução inicial: [run #22 — 59/59](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888).
 - Validação intermediária após proteção dos itens: [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814).
 - Validação final após reconciliação dos totais: [run #46 — 84/84 (marco anterior)](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199).
-- Validação ampliada: [run #61 — 90/90](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46184546364), incluindo quatro asserts sobre tentativas de UPDATE/DELETE do próprio membership.
+- Validação ampliada: [run #61 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46184546364), incluindo quatro asserts sobre tentativas de UPDATE/DELETE do próprio membership.
 - Regressão após endurecimento da guarda de totais (sem bypass por profundidade de trigger): [run #72 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46185251337).
 - Regressão adicional: [run #83 — 90/90](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46186262270), incluindo rejeição de atualização isolada do desconto sem consistência do total.
 - Job: `Local Supabase migrations and pgTAP` — concluído com sucesso.
