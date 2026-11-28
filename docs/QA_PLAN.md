@@ -55,6 +55,7 @@
 | CAT-01 a CAT-03 | Leitura de itens ativos, rejeição de inclusão de pacote inativo, ausência de escrita pelo cliente e proteção de snapshot/ciclo de vida | **Aprovado nos cenários pgTAP cobertos** |
 | ORD-01 | Consistência de quantidade × preço unitário × total | **Aprovado no cenário pgTAP** |
 | ORD-02 | Subtotal/total derivados dos itens, desconto limitado ao subtotal e rejeição de adulteração direta | **Aprovado na suíte pgTAP 005** |
+| ORD-03 | Alteração de desconto após o pedido sair de `draft` e regras de ajuste/estorno | **Pendente; regra comercial e guarda server-side ainda não definidas** |
 | TOK-01 | Unicidade de hash de token | **Aprovado nos cenários pgTAP** |
 | TOK-02 | RSVP público por endpoint server-side | **Pendente; endpoint ainda não implementado** |
 | TEN-01 a TEN-10 | Provisionamento autenticado, papel owner fixo, atomicidade, auditoria, slug concorrente, payload forjado e rate limit | **Pendente; Edge Function/RPC ainda não implementadas** |
@@ -90,4 +91,4 @@ O núcleo **não está aprovado para produção**. Os 88 testes locais validam o
 
 ## Transições de estado (STATE) — pendente
 
-Consultar [STATE_TRANSITIONS_SPEC.md](STATE_TRANSITIONS_SPEC.md). A cobertura obrigatória inclui bloqueio de escrita direta em `orders.status`, `events.status`, `invitations.status`, `reminder_jobs.status` e metadados reservados ao servidor; autorização por tenant/papel; máquina de estados aprovada; concorrência/idempotência; confirmação verificável de provedor; auditoria transacional e rollback. Não habilitar publicação, pagamentos ou envio real enquanto os critérios não forem implementados e aprovados.
+Consultar [STATE_TRANSITIONS_SPEC.md](STATE_TRANSITIONS_SPEC.md). A cobertura obrigatória inclui bloqueio de escrita direta em `orders.status`, `events.status`, `invitations.status`, `reminder_jobs.status`, `orders.discount_cents` após rascunho e metadados reservados ao servidor; autorização por tenant/papel; máquina de estados aprovada; concorrência/idempotência; confirmação verificável de provedor; auditoria transacional e rollback. Não habilitar publicação, pagamentos ou envio real enquanto os critérios não forem implementados e aprovados.
