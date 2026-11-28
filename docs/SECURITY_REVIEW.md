@@ -7,7 +7,9 @@
 
 Foram revisados a migration `20261128150000_initial_core.sql`, a migration de índices `20261128170000_add_fk_indexes.sql`, as três suítes pgTAP, o plano de QA e a especificação do painel.
 
-## Controles presentes no código e cobertos pelos testes
+## Controles presentes no código
+
+Os itens abaixo foram identificados por inspeção estática. A existência de uma policy no código não significa que todos os seus caminhos tenham sido cobertos por testes comportamentais.
 
 - RLS está habilitada nas 13 tabelas operacionais.
 - O papel `anon` não possui privilégio de leitura nas tabelas operacionais.
@@ -18,7 +20,7 @@ Foram revisados a migration `20261128150000_initial_core.sql`, a migration de í
 - Catálogo global só pode ser lido quando o item está `active`; não há policy de escrita para clientes.
 - FKs compostas impedem referências cruzadas entre tenants nos relacionamentos definidos.
 - O total de cada item do pedido é validado pela relação quantidade × preço unitário.
-- Os cenários automatizados das três suítes passaram: 28 verificações estruturais/privilégios, 16 comportamentais e 15 de constraints/integridade.
+- Os cenários automatizados das três suítes passaram: 28 verificações estruturais/privilégios, 16 comportamentais e 15 de constraints/integridade. A suíte de catálogo e o snapshot comercial ainda precisam de asserts dedicados.
 
 ## Evidência da execução
 
