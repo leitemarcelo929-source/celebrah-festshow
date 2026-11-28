@@ -54,6 +54,8 @@ O arquivo `supabase/tests/002_multi_tenant_rls.test.sql` adiciona 16 verificaç�
 
 A suíte foi adicionada ao repositório, mas **não foi executada**. A compatibilidade das fixtures com a versão local do schema Auth e o comportamento real do pgTAP ainda precisam ser confirmados rodando `supabase test db` no ambiente local isolado. Se algum teste falhar por estrutura/versão, corrigir e repetir antes de considerar qualquer controle validado.
 
+O arquivo `supabase/tests/003_constraints_integrity.test.sql` adiciona 15 verificações de integridade: FKs compostas entre tenants, relação evento/convidado em lembretes, constraints de descontos/totais/datas/quantidade e unicidade de hashes e slugs. A suíte está versionada, mas ainda não foi executada.
+
 ## Gate de aprovação
 
 O núcleo só pode ser marcado como validado após execução documentada de todos os casos aplicáveis, correção dos defeitos e nova rodada de regressão. Até lá, status permanece **não validado / não pronto para produção**.
