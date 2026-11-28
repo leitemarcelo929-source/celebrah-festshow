@@ -3,7 +3,7 @@
 -- Fixtures sintéticas e transação revertida ao final.
 
 begin;
-select plan(14);
+select plan(16);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -125,6 +125,21 @@ select throws_ok(
   $$delete from public.orders where id = '55555555-1111-4111-8111-111111111111'$$,
   '55000', null,
   'pedido pago não pode ser excluído pelo fluxo comum');
+
+insert into public.orders (id, tenant_id, client_id, subtotal_cents, total_cents)
+values ('55555555-3333-4333-8333-333333333333', '55555555-5555-4555-8555-555555555555', '55555555-0000-4000-8000-000000000001', 0, 0);
+insert into public.order_items
+  (id, tenant_id, order_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents)
+values
+  ('55555555-4444-4444-8444-444444444444', '55555555-5555-4555-8555-555555555555',
+   '55555555-3333-4333-8333-333333333333', 'Item para cascata QA', 1, 25, 25);
+select lives_ok(
+  $$delete from public.orders where id = '55555555-3333-4333-8333-333333333333'$$,
+  'pedido em rascunho pode ser removido com seus itens em cascata');
+select is(
+  (select count(*)::int from public.order_items where id = '55555555-4444-4444-8444-444444444444'),
+  0,
+  'itens do pedido em rascunho são removidos pela cascata');
 
 select * from finish();
 rollback;
