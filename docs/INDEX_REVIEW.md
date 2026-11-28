@@ -1,6 +1,6 @@
 # Revisão de índices e integridade referencial
 
-**Estado:** revisão estática do esquema; índices propostos versionados em migration aditiva. Nenhuma medição de desempenho foi executada.
+**Estado:** revisão estática complementada por aplicação das migrations e validação automatizada em Supabase local descartável. Nenhuma medição de desempenho foi executada.
 
 ## Motivação
 
@@ -20,13 +20,21 @@ A migration `20261128170000_add_fk_indexes.sql` adiciona índices para:
 
 Índices já existentes foram considerados: `memberships_tenant_user_key` atende o prefixo tenant/user; `guests_tenant_event_rsvp_idx` atende tenant/event; índices únicos de tokens e caminhos de mídia já cobrem seus respectivos identificadores.
 
+## Evidência de validação
+
+- Em 28/11/2026, a migration inicial e a migration de índices foram aplicadas com sucesso a um stack Supabase local e descartável no GitHub Actions.
+- A suíte estrutural/privilégios inclui verificações da existência dos dez índices adicionais de FK.
+- A execução completa das três suítes terminou com 59/59 testes aprovados: [workflow run 46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888).
+- Isso comprova que as migrations foram aplicadas no PostgreSQL local e que os índices esperados estavam presentes nos cenários testados. Não comprova que cada índice melhora desempenho em produção.
+
 ## Limites
 
 - A migration é aditiva e não altera registros nem policies RLS.
-- Não foram executados EXPLAIN/ANALYZE, testes de carga ou medições com volume real.
+- Não foram executados `EXPLAIN (ANALYZE, BUFFERS)`, testes de carga ou medições com volume representativo.
 - Índices aumentam custo de escrita e armazenamento; revisar com dados de uso após o piloto.
-- A aplicação e a validação devem ocorrer primeiro em Supabase local isolado.
+- Não aplicar em projeto Supabase hospedado nesta etapa.
+- Qualquer revisão de desempenho futura deve usar dados sintéticos representativos em ambiente isolado, registrar consultas e planos antes/depois e verificar regressão de escrita.
 
 ## Gate
 
-Não aplicar em projeto hospedado nesta etapa. Executar `supabase db reset` e `supabase test db` localmente, conferir criação dos índices no catálogo PostgreSQL e repetir testes de integridade.
+A integridade estrutural e a presença dos índices foram verificadas no ambiente local descartável. A adequação de desempenho permanece **não avaliada**. Reavaliar com métricas reais somente após existir ambiente dedicado e volume de teste controlado.
