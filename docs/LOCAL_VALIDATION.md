@@ -34,7 +34,7 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
    supabase db reset
    supabase test db
    ```
-6. Confira que os arquivos 001_core_security_contract.test.sql e 002_multi_tenant_rls.test.sql estão presentes em supabase/tests/.
+6. Confira que os arquivos 001_core_security_contract.test.sql, 002_multi_tenant_rls.test.sql e 003_constraints_integrity.test.sql estão presentes em supabase/tests/.
 7. Ao terminar:
    ```bash
    supabase stop
@@ -45,6 +45,7 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
 - As duas migrations estão versionadas, mas ainda não foram aplicadas a um banco.
 - A suíte 001 contém 28 verificações: existência das 13 tabelas, RLS, ausência de SELECT para `anon` e presença dos dez índices adicionais de FK.
 - A suíte 002 contém 16 verificações comportamentais para owner, admin, operator e viewer, incluindo leitura, escrita, auditoria e tentativa de mover registro entre tenants.
+- A suíte 003 contém 15 verificações de FKs compostas, constraints de pedidos/eventos/convidados e unicidade de tokens/slugs.
 - Storage, Auth ponta a ponta, Edge Functions, RSVP e integrações de mensagens continuam fora da cobertura executada.
 - Se algum comando falhar, registrar a versão da CLI e a mensagem de erro; não contornar vinculando o projeto Minecraft ou usando credenciais de produção.
 
