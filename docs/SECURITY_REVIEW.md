@@ -26,7 +26,7 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 
 ## Evidência da execução
 
-- GitHub Actions [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814), [run #46 — 84/84](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199) e [run #61 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46184546364), todos concluídos com sucesso.
+- GitHub Actions [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814), [run #46 — 84/84](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199) e [run #61 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46184546364) e [run #72 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46185251337), todos concluídos com sucesso.
 - O runner iniciou um stack Supabase local descartável, aplicou as quatro migrations e executou `supabase test db`.
 - Saída mais recente: `Files=5, Tests=88`; `All tests successful`; `Result: PASS`.
 - A suíte multi-tenant inclui quatro asserts adicionais: tentativa de UPDATE/DELETE do próprio membership via cliente e confirmação de que o papel e a linha permanecem inalterados.
