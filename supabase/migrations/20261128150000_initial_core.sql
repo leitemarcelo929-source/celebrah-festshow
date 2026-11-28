@@ -278,7 +278,6 @@ grant select, insert, update, delete on
   public.order_items, public.invitations, public.guests, public.media_assets,
   public.reminder_jobs, public.activity_logs
 to authenticated;
-grant usage, select on all sequences in schema public to authenticated;
 
 -- A conta só enxerga o próprio vínculo. Criação/gestão de vínculos é server-side.
 create policy memberships_select_self on public.memberships
