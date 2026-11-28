@@ -39,6 +39,13 @@ select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1
 select is((select count(*)::int from public.clients), 1, 'owner A só vê clientes do tenant A');
 select is((select count(*)::int from public.memberships), 1, 'owner A só vê seu próprio membership');
 select is((select count(*)::int from public.activity_logs), 1, 'owner A pode consultar auditoria do próprio tenant');
+select throws_ok(
+  $insert into public.clients (tenant_id, full_name)
+    values ('22222222-2222-4222-8222-222222222222', 'Tentativa cross-tenant')$,
+  '42501',
+  null,
+  'owner A não pode inserir cliente no tenant B'
+);
 reset role;
 
 -- Operator A: vê os dados do tenant, mas não a auditoria.
