@@ -33,7 +33,7 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 
 ## Riscos e decisões ainda abertos
 
-1. **Provisionamento de tenant e membership:** deve ocorrer exclusivamente em fluxo server-side confiável, detalhado em `docs/PROVISIONING_SPEC.md`. A função precisa validar identidade, impedir autoelevação, restringir a operação ao tenant correto e registrar auditoria.
+1. **Provisionamento de tenant e membership:** permanece não implementado. A especificação `docs/PROVISIONING_SPEC.md` agora define Edge Function autenticada com modo `user`, RPC transacional estreita, `auth.uid()` como única identidade, `search_path` vazio, revogação de EXECUTE de `PUBLIC`/`anon`, grant somente a `authenticated`, auditoria atômica e testes contra forja de payload/concorrência. A exceção `SECURITY DEFINER` ainda exige revisão de privilégios efetivos e testes antes de habilitar.
 2. **Administração da equipe:** owner/admin ainda não alteram memberships diretamente pelo cliente. Isso é intencional até existir endpoint seguro.
 3. **Catálogo:** ativação e alteração de preços ainda não possuem fluxo de gestão. Não conceder escrita direta ao frontend como atalho.
 4. **Storage:** RLS das tabelas não protege objetos armazenados. Buckets e policies por tenant/evento são pré-requisito para uploads.
