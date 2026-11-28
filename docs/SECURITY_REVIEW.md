@@ -44,7 +44,7 @@ Não considerar o núcleo seguro para produção apenas com base nesta revisão 
 
 ## Próxima sequência técnica
 
-1. Preparar fixtures automatizadas de dois tenants e quatro papéis.
-2. Executar testes de isolamento e autorização em Supabase local.
+1. Executar as suítes 001 e 002 em Supabase local e corrigir qualquer falha.
+2. Completar testes de constraints, Auth e operações CRUD com fixtures sintéticas.
 3. Implementar provisionamento server-side somente depois de validar o contrato e o ambiente.
 4. Implementar policies de Storage antes de qualquer upload.
