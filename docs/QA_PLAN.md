@@ -1,20 +1,21 @@
 # Plano de validação — núcleo multiempresa
 
-**Status:** as cinco suítes pgTAP foram executadas com sucesso em ambiente Supabase local isolado no GitHub Actions em 28/11/2026. Resultado final: **84/84 testes aprovados**. Isso não equivale a implantação remota nem valida módulos ainda não implementados.
+**Status:** as cinco suítes pgTAP foram executadas com sucesso em ambiente Supabase local isolado no GitHub Actions em 28/11/2026. Resultado mais recente: **88/88 testes aprovados**. Isso não equivale a implantação remota nem valida módulos ainda não implementados.
 
 ## Evidência da execução automatizada
 
 - Execução inicial: [run #22 — 59/59](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888).
 - Validação intermediária após proteção dos itens: [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814).
-- Validação final após reconciliação dos totais: [run #46 — 84/84](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199).
+- Validação final após reconciliação dos totais: [run #46 — 84/84 (marco anterior)](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199).
+- Validação ampliada: [run #61 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46184546364), incluindo quatro asserts sobre tentativas de UPDATE/DELETE do próprio membership.
 - Job: `Local Supabase migrations and pgTAP` — concluído com sucesso.
 - Stack Supabase: iniciado localmente no runner; banco descartável em `127.0.0.1:54322`.
 - Quatro migrations foram aplicadas com sucesso ao banco local, incluindo proteção do ciclo de vida dos itens e reconciliação automática dos totais dos pedidos.
 - Cinco suítes executadas: `001_core_security_contract.test.sql`, `002_multi_tenant_rls.test.sql`, `003_constraints_integrity.test.sql`, `004_catalog_order_snapshot.test.sql` e `005_order_totals_reconciliation.test.sql`.
-- Resultado final do comando: `Files=5, Tests=84`; `All tests successful`; `Result: PASS`.
+- Resultado final do comando: `Files=5, Tests=88`; `All tests successful`; `Result: PASS`.
 - O relatório da execução #46 foi arquivado como artefato do workflow, com retenção temporária de 14 dias.
 
-## Escopo coberto pelos 84 testes
+## Escopo coberto pelos 88 testes
 
 - Existência das 13 tabelas operacionais.
 - RLS habilitada nas 13 tabelas.
@@ -63,7 +64,7 @@
 
 ## Gate de aprovação
 
-O núcleo **não está aprovado para produção**. Os 84 testes locais validam os cenários automatizados de schema, RLS, integridade, ciclo de vida dos itens e reconciliação financeira; não substituem revisão independente, teste em ambiente dedicado, testes de Auth/Storage/Edge Functions, endpoints públicos, integrações, privacidade e regressão ponta a ponta. Corrigir defeitos encontrados e repetir a regressão antes de qualquer implantação.
+O núcleo **não está aprovado para produção**. Os 88 testes locais validam os cenários automatizados de schema, RLS, integridade, ciclo de vida dos itens e reconciliação financeira; não substituem revisão independente, teste em ambiente dedicado, testes de Auth/Storage/Edge Functions, endpoints públicos, integrações, privacidade e regressão ponta a ponta. Corrigir defeitos encontrados e repetir a regressão antes de qualquer implantação.
 
 ## Próxima sequência
 
