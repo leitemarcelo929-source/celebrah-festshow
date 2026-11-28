@@ -1,7 +1,7 @@
 # Revisão estática e evidências de testes — núcleo multiempresa
 
 **Data:** 28/11/2026  
-**Estado:** revisão do código versionado complementada por execução automatizada de 59 testes pgTAP em Supabase local isolado. Não é auditoria independente nem validação de produção.
+**Estado:** revisão do código versionado complementada por execução automatizada de 84 testes pgTAP em Supabase local isolado. Não é auditoria independente nem validação de produção.
 
 ## Escopo verificado
 
@@ -20,13 +20,15 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 - Catálogo global só pode ser lido quando o item está `active`; não há policy de escrita para clientes.
 - FKs compostas impedem referências cruzadas entre tenants nos relacionamentos definidos.
 - O total de cada item do pedido é validado pela relação quantidade × preço unitário.
-- Os cenários automatizados das três suítes passaram: 28 verificações estruturais/privilégios, 16 comportamentais e 15 de constraints/integridade. A suíte de catálogo e o snapshot comercial ainda precisam de asserts dedicados.
+- Os itens de pedido têm proteção de snapshot e ciclo de vida: referências e dados comerciais congelados, itens ativos exigidos na inclusão e alterações bloqueadas conforme o estado do pedido.
+- Os totais do pedido são recalculados a partir dos itens; a migration adiciona guardas contra totais inconsistentes inseridos ou alterados diretamente.
+- As cinco suítes pgTAP passaram: 84 verificações no total, incluindo testes de catálogo/snapshot e reconciliação dos totais.
 
 ## Evidência da execução
 
-- GitHub Actions run [46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888), job concluído com sucesso.
-- O runner iniciou um stack Supabase local descartável, aplicou as duas migrations e executou `supabase test db`.
-- Saída: `Files=3, Tests=59`; `All tests successful`; `Result: PASS`.
+- GitHub Actions [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814) e [run #46 — 84/84](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199), ambos concluídos com sucesso.
+- O runner iniciou um stack Supabase local descartável, aplicou as quatro migrations e executou `supabase test db`.
+- Saída final: `Files=5, Tests=84`; `All tests successful`; `Result: PASS`.
 - Nenhuma migration foi aplicada a projeto Supabase remoto ou ambiente de produção.
 
 ## Riscos e decisões ainda abertos
