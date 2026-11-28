@@ -76,3 +76,8 @@ O núcleo **não está aprovado para produção**. Os 88 testes locais validam o
 6. Implementar CRUD de clientes, eventos e pedidos com autorização por papel.
 7. Implementar convites públicos, RSVP e lembretes com endpoints server-side e testes ponta a ponta.
 8. Reexecutar segurança, privacidade, acessibilidade e experiência mobile em todo fluxo que for incluído no piloto.
+
+
+## Transições de estado (STATE) — pendente
+
+Consultar [STATE_TRANSITIONS_SPEC.md](STATE_TRANSITIONS_SPEC.md). A cobertura obrigatória inclui bloqueio de escrita direta em `orders.status`, `events.status`, `invitations.status`, `reminder_jobs.status` e metadados reservados ao servidor; autorização por tenant/papel; máquina de estados aprovada; concorrência/idempotência; confirmação verificável de provedor; auditoria transacional e rollback. Não habilitar publicação, pagamentos ou envio real enquanto os critérios não forem implementados e aprovados.
