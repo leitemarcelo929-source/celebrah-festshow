@@ -1,7 +1,7 @@
 # Revisão estática e evidências de testes — núcleo multiempresa
 
 **Data:** 28/11/2026  
-**Estado:** revisão do código versionado complementada por execução automatizada de 84 testes pgTAP em Supabase local isolado. Não é auditoria independente nem validação de produção.
+**Estado:** revisão do código versionado complementada por execução automatizada de 88 testes pgTAP em Supabase local isolado. Não é auditoria independente nem validação de produção.
 
 ## Escopo verificado
 
@@ -13,7 +13,7 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 
 - RLS está habilitada nas 13 tabelas operacionais.
 - O papel `anon` não possui privilégio de leitura nas tabelas operacionais.
-- A leitura de `memberships` é limitada ao próprio `user_id`; não existe policy de escrita para o cliente.
+- A leitura de `memberships` é limitada ao próprio `user_id`; não existe policy de escrita para o cliente; os testes agora confirmam que tentativas de UPDATE/DELETE do próprio membership não alteram o papel nem removem a associação.
 - A leitura de `tenants` depende de membership do usuário autenticado.
 - As tabelas operacionais usam o tenant derivado dos memberships visíveis ao usuário; escrita exige papel owner/admin/operator nos cenários testados.
 - `activity_logs` possui leitura restrita a owner/admin e não possui policy de escrita para clientes.
@@ -26,9 +26,10 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 
 ## Evidência da execução
 
-- GitHub Actions [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814) e [run #46 — 84/84](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199), ambos concluídos com sucesso.
+- GitHub Actions [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814), [run #46 — 84/84](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199) e [run #61 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46184546364), todos concluídos com sucesso.
 - O runner iniciou um stack Supabase local descartável, aplicou as quatro migrations e executou `supabase test db`.
-- Saída final: `Files=5, Tests=84`; `All tests successful`; `Result: PASS`.
+- Saída mais recente: `Files=5, Tests=88`; `All tests successful`; `Result: PASS`.
+- A suíte multi-tenant inclui quatro asserts adicionais: tentativa de UPDATE/DELETE do próprio membership via cliente e confirmação de que o papel e a linha permanecem inalterados.
 - Nenhuma migration foi aplicada a projeto Supabase remoto ou ambiente de produção.
 
 ## Riscos e decisões ainda abertos
@@ -54,7 +55,7 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 
 ## Gate de segurança
 
-**Não considerar o núcleo seguro para produção** apenas com base na revisão estática e nos 84 testes locais. Antes do piloto, implementar os módulos faltantes, validar em ambiente dedicado com usuários sintéticos de dois tenants, revisar Storage e endpoints server-side, realizar testes de privacidade e segurança, corrigir defeitos e repetir a regressão.
+**Não considerar o núcleo seguro para produção** apenas com base na revisão estática e nos 88 testes locais. Antes do piloto, implementar os módulos faltantes, validar em ambiente dedicado com usuários sintéticos de dois tenants, revisar Storage e endpoints server-side, realizar testes de privacidade e segurança, corrigir defeitos e repetir a regressão.
 
 ## Próxima sequência técnica
 
