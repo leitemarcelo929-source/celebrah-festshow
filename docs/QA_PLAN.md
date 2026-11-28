@@ -60,10 +60,11 @@ O núcleo só pode ser marcado como validado após execução documentada de tod
 
 ## Verificação automatizada versionada
 
-O arquivo `supabase/tests/001_core_security_contract.test.sql` contém 27 verificações pgTAP do contrato estrutural inicial:
+O arquivo `supabase/tests/001_core_security_contract.test.sql` contém 28 verificações pgTAP do contrato estrutural inicial:
 - existência das 13 tabelas;
 - RLS habilitada nas 13 tabelas;
-- ausência de privilégio `SELECT` do papel `anon` nas 13 tabelas operacionais.
+- ausência de privilégio `SELECT` do papel `anon` nas 13 tabelas operacionais;
+- presença dos dez índices adicionais de suporte às chaves estrangeiras.
 
 Executar somente em ambiente local/de desenvolvimento isolado, depois de instalar a Supabase CLI e iniciar o stack local com Docker:
 ```bash
