@@ -1,6 +1,6 @@
 -- Reconciliacao automatica do subtotal/total a partir dos itens.
 begin;
-select plan(9);
+select plan(11);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -29,6 +29,14 @@ select is((select subtotal_cents from public.orders where id = '66666666-1111-41
   'inserir item recalcula o subtotal do pedido');
 select is((select total_cents from public.orders where id = '66666666-1111-4111-8111-111111111111'), 200,
   'inserir item recalcula o total sem desconto');
+
+select throws_ok(
+  $update public.orders set discount_cents = 50
+      where id = '66666666-1111-4111-8111-111111111111'$,
+  '23514', null,
+  'alterar somente o desconto sem recalcular o total é rejeitado');
+select is((select discount_cents from public.orders where id = '66666666-1111-4111-8111-111111111111'), 0,
+  'desconto permanece inalterado após tentativa inconsistente');
 
 update public.orders set discount_cents = 50, total_cents = 150
 where id = '66666666-1111-4111-8111-111111111111';
