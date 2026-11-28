@@ -1,0 +1,111 @@
+# Especificação funcional — painel administrativo inicial
+
+**Estado:** especificação de produto e critérios de aceite. Não representa interface implementada.
+
+## Objetivo do primeiro painel
+
+Permitir que a equipe CELEBRAH FESTSHOW organize clientes, eventos e pedidos em um único ambiente autenticado, com separação rigorosa entre empresas (tenants). O primeiro corte deve priorizar operação interna e não expor funções incompletas aos clientes finais.
+
+## Princípios de interface
+
+- Interface responsiva, com prioridade para uso em notebook e celular.
+- Navegação simples: Visão geral, Clientes, Eventos, Pedidos, Catálogo e Equipe (Equipe somente para owner/admin).
+- Sempre mostrar o contexto da empresa ativa; nunca misturar dados de tenants.
+- Estados vazios devem orientar a próxima ação sem simular dados reais.
+- Ações destrutivas exigem confirmação e registro de auditoria.
+- Mensagens de erro devem ser claras, sem revelar SQL, tokens, chaves ou detalhes internos.
+- A interface não deve mostrar botões de recursos ainda não implementados.
+
+## Escopo do MVP administrativo
+
+### 1. Autenticação e sessão
+- Login por e-mail e senha via Supabase Auth.
+- Recuperação de senha por fluxo seguro.
+- Encerramento de sessão.
+- Rotas administrativas protegidas; sem sessão válida, redirecionar para login.
+- Nunca armazenar service role ou secret key no navegador.
+
+### 2. Contexto da empresa
+- Carregar apenas empresas em que o usuário possua membership.
+- Se houver mais de uma empresa, permitir seleção explícita.
+- Toda consulta e mutação operacional deve incluir tenant ativo e continuar protegida por RLS.
+- Não permitir que o navegador crie ou altere memberships diretamente.
+
+### 3. Visão geral
+- Indicadores básicos: eventos em preparação, próximos eventos, pedidos aguardando pagamento e tarefas pendentes.
+- Indicadores calculados apenas a partir dos dados do tenant ativo.
+- Estado vazio quando não houver registros; não inventar métricas.
+
+### 4. Clientes
+- Listar, pesquisar e cadastrar contratantes.
+- Campos iniciais: nome completo, e-mail, telefone e observações internas.
+- Validar formato de e-mail e normalizar telefone sem descartar o valor original informado.
+- Permitir editar e arquivar conforme política operacional definida; exclusão física não deve ser padrão.
+- Não exibir observações internas em páginas públicas.
+
+### 5. Eventos
+- Criar e editar evento ligado a um cliente do mesmo tenant.
+- Campos: título, tipo, tema, data/hora de início e fim, nome do local, endereço, link de mapa e status.
+- Validar fim igual ou posterior ao início.
+- Status iniciais: rascunho, em preparação, publicado, concluído e cancelado.
+- Publicação do convite não faz parte deste primeiro corte.
+
+### 6. Pedidos
+- Criar pedido para cliente e, opcionalmente, evento do mesmo tenant.
+- Adicionar itens a partir do catálogo aprovado ou como item personalizado com snapshot.
+- Guardar nome, quantidade, preço unitário e total no pedido.
+- Valores em centavos inteiros; moeda BRL por padrão.
+- Desconto não pode exceder subtotal; total deve ser subtotal menos desconto.
+- Não habilitar cobrança ou pagamento online no primeiro corte.
+
+### 7. Catálogo
+- Exibir somente pacotes/adicionais marcados como ativos.
+- Rascunhos e itens em avaliação não aparecem para operadores comuns.
+- Gestão de preços e ativação fica restrita a owner/admin e deve ter trilha de auditoria.
+- Enquanto escopo, preço, prazo, custo e margem não estiverem aprovados, os itens permanecem em rascunho.
+
+### 8. Equipe e permissões
+- Owner: titular e controle integral da empresa.
+- Admin: gestão operacional e de equipe conforme regras aprovadas.
+- Operator: clientes, eventos e pedidos; sem gestão de equipe ou auditoria.
+- Viewer: consulta sem alteração.
+- A criação, convite, alteração de papel e remoção de membership devem passar por endpoint server-side com validação de owner/admin, tenant e prevenção de autoelevação.
+- Toda mudança de permissão deve gerar log de auditoria.
+
+## Fora do primeiro corte
+
+- Página pública de convite.
+- RSVP público.
+- Disparo de WhatsApp ou e-mail.
+- Galeria pública, música e upload compartilhado.
+- Pagamentos e emissão fiscal.
+- Portal de autoatendimento para clientes.
+- Aplicativo nativo.
+
+Esses módulos só entram depois de especificação própria, implementação, testes de segurança e validação ponta a ponta.
+
+## Critérios de aceite
+
+1. Usuário sem sessão não acessa rotas administrativas.
+2. Usuário de tenant A não visualiza nem altera dados do tenant B.
+3. Viewer não cria, edita ou exclui registros operacionais.
+4. Operator não administra membros nem consulta auditoria restrita.
+5. Tenant ativo é explícito e não é confiado como autorização; RLS continua sendo a barreira real.
+6. Erros e estados vazios são tratados sem dados fictícios.
+7. Nenhum recurso fora do escopo aparece como funcional.
+8. A interface funciona em larguras mobile e desktop.
+9. Não há chaves secretas no bundle do frontend.
+10. Fluxos críticos são cobertos por testes automatizados e manuais antes de piloto.
+
+## Dependências técnicas
+
+- Ambiente Supabase dedicado e validado.
+- Migration revisada e aplicada primeiro em ambiente local.
+- Auth configurado e políticas de sessão testadas.
+- Funções server-side para provisionamento de tenant e memberships.
+- Políticas de Storage definidas antes de habilitar uploads.
+- Dados sintéticos para QA.
+
+## Regra de lançamento
+
+O painel só poderá ser considerado operacional após autenticação, permissões, isolamento multiempresa, operações CRUD, auditoria, testes mobile e regressão terem sido verificados em ambiente executável. Até lá, esta especificação é apenas planejamento versionado.
