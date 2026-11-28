@@ -3,7 +3,7 @@
 -- Fixtures sintéticas e transação revertida ao final.
 
 begin;
-select plan(11);
+select plan(13);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -103,9 +103,18 @@ select throws_ok(
   '55000', null,
   'não é possível alterar item depois que o pedido foi pago');
 select throws_ok(
-  $$delete from public.order_items where id = '55555555-2222-4222-8222-222222222222'$$,
+  $delete from public.order_items where id = '55555555-2222-4222-8222-222222222222'$,
   '55000', null,
   'não é possível remover item depois que o pedido foi pago');
+select throws_ok(
+  $update public.orders set status = 'draft'
+      where id = '55555555-1111-4111-8111-111111111111'$,
+  '55000', null,
+  'pedido pago não pode retornar ao estado de rascunho');
+select throws_ok(
+  $delete from public.orders where id = '55555555-1111-4111-8111-111111111111'$,
+  '55000', null,
+  'pedido pago não pode ser excluído pelo fluxo comum');
 
 select * from finish();
 rollback;
