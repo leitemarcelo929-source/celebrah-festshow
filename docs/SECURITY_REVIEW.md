@@ -41,6 +41,7 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 6. **Auditoria:** escrita do log deve ser server-side e não pode permitir que o cliente forje eventos.
 7. **Operações privilegiadas:** qualquer uso de service role ignora RLS e exige validação explícita de usuário, tenant, papel e ação.
 8. **Desempenho:** os testes não incluem carga, volume representativo nem análise de planos com `EXPLAIN (ANALYZE, BUFFERS)`.
+9. **Exposição da Data API:** a partir de 30/10/2026, novas tabelas não são automaticamente expostas na Data API. Ao criar o projeto dedicado, configurar explicitamente os schemas/tabelas que serão expostos e validar grants + RLS; não presumir que `GRANT` por si só publique uma tabela na API.
 
 ## Verificações ainda não realizadas
 
@@ -52,7 +53,7 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 
 ## Gate de segurança
 
-**Não considerar o núcleo seguro para produção** apenas com base na revisão estática e nos 59 testes locais. Antes do piloto, implementar os módulos faltantes, validar em ambiente dedicado com usuários sintéticos de dois tenants, revisar Storage e endpoints server-side, realizar testes de privacidade e segurança, corrigir defeitos e repetir a regressão.
+**Não considerar o núcleo seguro para produção** apenas com base na revisão estática e nos 84 testes locais. Antes do piloto, implementar os módulos faltantes, validar em ambiente dedicado com usuários sintéticos de dois tenants, revisar Storage e endpoints server-side, realizar testes de privacidade e segurança, corrigir defeitos e repetir a regressão.
 
 ## Próxima sequência técnica
 
