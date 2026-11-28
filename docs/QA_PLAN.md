@@ -43,11 +43,12 @@
 
 ## Testes comportamentais versionados
 
-O arquivo `supabase/tests/002_multi_tenant_rls.test.sql` adiciona 12 verificações comportamentais com fixtures sintéticas:
+O arquivo `supabase/tests/002_multi_tenant_rls.test.sql` adiciona 16 verificações comportamentais com fixtures sintéticas:
 - owner de A consulta somente os dados e vínculos de A;
 - owner de A não insere dados em B;
 - operator pode inserir cliente no próprio tenant, mas não consulta auditoria;
 - viewer consulta, mas não insere;
+- admin consulta auditoria, insere e atualiza no próprio tenant, mas não pode mover registros para outro tenant;
 - owner de B não enxerga clientes ou memberships de A;
 - owner não altera memberships diretamente pelo cliente.
 
