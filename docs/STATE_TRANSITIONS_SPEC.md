@@ -17,6 +17,8 @@ Impedir que um usuário com acesso de escrita a uma linha altere diretamente cam
 
 Campos associados também precisam de controle server-side: `invitations.published_at`, `reminder_jobs.attempts`, `last_error`, `provider_message_id` e quaisquer metadados de pagamento/entrega que venham a ser adicionados.
 
+Há um risco financeiro adjacente: `orders.discount_cents` pode ser alterado por staff fora do rascunho, desde que subtotal e total permaneçam aritmeticamente consistentes. A migration de reconciliação protege a soma, mas não define quando um desconto comercial pode ser alterado. Até existir regra aprovada para ajustes, estornos e reembolsos, a alteração de desconto após sair de `draft` deve permanecer bloqueada.
+
 ## Diretriz técnica proposta
 
 1. Não permitir que clientes autenticados façam UPDATE direto dos campos de estado ou metadados reservados ao servidor.
@@ -31,7 +33,7 @@ Campos associados também precisam de controle server-side: `invitations.publish
 
 Os enums atuais descrevem estados, mas não definem a máquina de estados. Não assumir uma sequência comercial sem decisão explícita. Antes de implementar, definir e aprovar:
 
-- Pedidos: em quais situações é permitido cancelar; quem confirma `paid`; como tratar pagamento parcial, falha, chargeback e reembolso; se um pedido entregue pode ser reembolsado; e se há reabertura.
+- Pedidos: em quais situações é permitido cancelar; quem confirma `paid`; como tratar pagamento parcial, falha, chargeback e reembolso; se um pedido entregue pode ser reembolsado; se há reabertura; e quando descontos podem ser concedidos ou ajustados depois de `draft`.
 - Eventos: quando um evento pode ser publicado/cancelado/concluído; se pode voltar a preparação; e quais pré-requisitos de convite e conteúdo são obrigatórios.
 - Convites: se `preview` pode retornar a `draft`; se um convite publicado pode ser editado, republicado ou arquivado; e como invalidar tokens antigos.
 - Lembretes: quando um job pode ser cancelado/reagendado/reprocessado; como tratar `processing` preso; e quais evidências autorizam `sent` ou `failed`.
@@ -41,6 +43,7 @@ Até essas decisões serem documentadas, manter publicação, confirmação de p
 ## Testes de aceitação obrigatórios (pendentes)
 
 - Cliente autenticado sem privilégio server-side não consegue alterar diretamente `status` nem metadados reservados nas quatro tabelas.
+- Descontos não podem ser alterados depois de `draft`, salvo por fluxo explícito de ajuste aprovado e auditado.
 - Usuário de outro tenant não consegue solicitar nem observar transição.
 - Papel sem autorização não consegue executar a operação.
 - Cada transição válida é aceita uma única vez; transição inválida, repetida ou concorrente é rejeitada de forma consistente.
