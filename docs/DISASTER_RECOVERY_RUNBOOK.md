@@ -92,7 +92,7 @@ A configuração local usa o identificador `celebrah-festshow-local`, PostgreSQL
 ### Evidências necessárias
 - Registrar versões de Git, Docker e Supabase CLI.
 - Guardar o resultado integral de `supabase db reset` e `supabase test db`.
-- Confirmar que os três arquivos de teste foram encontrados.
+- Confirmar que as cinco suítes pgTAP (001 a 005) foram encontradas.
 - Anotar quantos testes passaram/falharam e o código de saída.
 - Não dizer que os testes passaram se o comando não terminou com sucesso.
 
