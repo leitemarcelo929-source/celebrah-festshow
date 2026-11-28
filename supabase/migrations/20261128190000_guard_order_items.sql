@@ -8,6 +8,7 @@ set search_path = ''
 as $$
 declare
   v_order_status public.order_status;
+  v_catalog_status text;
 begin
   if tg_op = 'UPDATE' then
     if new.tenant_id is distinct from old.tenant_id
@@ -53,6 +54,28 @@ begin
     raise exception using
       errcode = '55000',
       message = 'Itens só podem ser incluídos, alterados ou removidos enquanto o pedido estiver em rascunho.';
+  end if;
+
+  if tg_op = 'INSERT' and new.package_id is not null then
+    select p.status into v_catalog_status
+      from public.service_packages as p
+     where p.id = new.package_id;
+    if v_catalog_status is distinct from 'active' then
+      raise exception using
+        errcode = '55000',
+        message = 'Somente pacotes ativos podem ser adicionados a um pedido.';
+    end if;
+  end if;
+
+  if tg_op = 'INSERT' and new.add_on_id is not null then
+    select a.status into v_catalog_status
+      from public.add_on_services as a
+     where a.id = new.add_on_id;
+    if v_catalog_status is distinct from 'active' then
+      raise exception using
+        errcode = '55000',
+        message = 'Somente adicionais ativos podem ser adicionados a um pedido.';
+    end if;
   end if;
 
   if tg_op = 'DELETE' then
