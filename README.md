@@ -26,9 +26,9 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `docs/PILOT_RUNBOOK.md`: roteiro operacional e critérios de aprovação do evento-piloto de março de 2027.
 - `supabase/tests/001_core_security_contract.test.sql`: 28 verificações pgTAP de estrutura e privilégios.
 - `supabase/tests/002_multi_tenant_rls.test.sql`: 20 verificações pgTAP comportamentais de isolamento e permissões.
-- `supabase/tests/003_constraints_integrity.test.sql`: verificações pgTAP de integridade e constraints.
-- `supabase/tests/004_catalog_order_snapshot.test.sql`: verificações pgTAP do catálogo, snapshots e ciclo de vida dos itens.
-- `supabase/tests/005_order_totals_reconciliation.test.sql`: verificações pgTAP da reconciliação dos totais dos pedidos.
+- `supabase/tests/003_constraints_integrity.test.sql`: 15 verificações pgTAP de integridade e constraints.
+- `supabase/tests/004_catalog_order_snapshot.test.sql`: 16 verificações pgTAP do catálogo, snapshots e ciclo de vida dos itens.
+- `supabase/tests/005_order_totals_reconciliation.test.sql`: 9 verificações pgTAP da reconciliação dos totais dos pedidos.
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras.
 - `supabase/migrations/20261128190000_guard_order_items.sql`: proteção de snapshots e ciclo de vida dos itens de pedido.
 - `supabase/migrations/20261128200000_reconcile_order_totals.sql`: reconciliação automática de subtotal e total com os itens.
