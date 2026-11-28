@@ -28,6 +28,12 @@ begin
     end if;
   end if;
 
+  -- A exclusão em cascata é disparada depois da remoção do pedido pai.
+  -- O trigger do pedido já validou que somente rascunhos podem ser excluídos.
+  if tg_op = 'DELETE' and pg_catalog.pg_trigger_depth() > 1 then
+    return old;
+  end if;
+
   if tg_op = 'INSERT' then
     select o.status
       into v_order_status
