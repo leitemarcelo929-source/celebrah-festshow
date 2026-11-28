@@ -109,16 +109,13 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', true);
 select throws_ok(
-  $insert into public.memberships (tenant_id, user_id, role)
-    values ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'owner')$,
+  'insert into public.memberships (tenant_id, user_id, role) values (''11111111-1111-4111-8111-111111111111'', ''aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'', ''owner'')',
   '42501',
   null,
   'owner não altera memberships diretamente pelo cliente'
 );
 select lives_ok(
-  $update public.memberships set role = 'admin'
-    where tenant_id = '11111111-1111-4111-8111-111111111111'
-      and user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'$,
+  'update public.memberships set role = ''admin'' where tenant_id = ''11111111-1111-4111-8111-111111111111'' and user_id = ''aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1''',
   'tentativa de atualizar membership não gera erro de SQL'
 );
 select is(
@@ -129,9 +126,7 @@ select is(
   'RLS impede alteração do papel do próprio membership'
 );
 select lives_ok(
-  $delete from public.memberships
-    where tenant_id = '11111111-1111-4111-8111-111111111111'
-      and user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'$,
+  'delete from public.memberships where tenant_id = ''11111111-1111-4111-8111-111111111111'' and user_id = ''aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1''',
   'tentativa de excluir membership não gera erro de SQL'
 );
 select is(
