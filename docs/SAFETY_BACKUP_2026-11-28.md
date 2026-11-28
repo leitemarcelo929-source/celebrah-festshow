@@ -26,12 +26,11 @@
 
 ## Estado de validação
 
-- As três suítes foram conferidas estaticamente quanto à contagem de asserts.
-- A suíte 003 teve dois delimitadores SQL corrigidos e recebeu um fixture adicional para validar referência cruzada de pedido entre tenants.
-- **As 59 verificações ainda não foram executadas com sucesso confirmado em PostgreSQL/Supabase.**
-- A execução conhecida do workflow 46160782640 foi cancelada durante a inicialização do stack Supabase local; não chegou a aplicar migrations nem executar pgTAP.
-- As migrations ainda não foram aplicadas em banco da CELEBRAH FESTSHOW.
-- Auth, Storage, Edge Functions e painéis operacionais ainda não estão implementados.
+- Em 28/11/2026, o workflow GitHub Actions [46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888) executou as três suítes em um stack Supabase local descartável.
+- As duas migrations foram aplicadas ao banco local e as **59/59 verificações passaram**: 28 estruturais/privilégios, 16 comportamentais e 15 de constraints/integridade.
+- O teste ocorreu no contexto do pull request #1 e não aplica alterações a banco Supabase remoto.
+- A branch de backup documenta o snapshot de segurança anterior; o resultado do CI não altera nem substitui esse snapshot.
+- Auth completo, Storage, Edge Functions, RSVP, lembretes e painéis operacionais ainda não estão implementados/testados ponta a ponta.
 - O único projeto Supabase conectado identificado anteriormente pertence ao projeto separado do convite Minecraft e não deve ser usado para este projeto.
 
 ## Materiais que não estão incluídos
