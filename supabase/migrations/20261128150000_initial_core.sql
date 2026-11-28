@@ -56,6 +56,7 @@ create table public.events (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (tenant_id, id),
+  check (ends_at is null or starts_at is null or ends_at >= starts_at),
   constraint events_client_same_tenant_fk
     foreign key (tenant_id, client_id) references public.clients(tenant_id, id)
 );
@@ -100,6 +101,8 @@ create table public.orders (
   updated_at timestamptz not null default now(),
   unique (tenant_id, id),
   foreign key (tenant_id, client_id) references public.clients(tenant_id, id),
+  check (discount_cents <= subtotal_cents),
+  check (total_cents = subtotal_cents - discount_cents),
   foreign key (tenant_id, event_id) references public.events(tenant_id, id)
 );
 
@@ -197,6 +200,8 @@ create table public.activity_logs (
   created_at timestamptz not null default now()
 );
 
+create unique index invitations_public_token_hash_uidx on public.invitations(public_token_hash) where public_token_hash is not null;
+create unique index guests_invitation_code_hash_uidx on public.guests(invitation_code_hash) where invitation_code_hash is not null;
 create index memberships_user_tenant_idx on public.memberships(user_id, tenant_id);
 create index clients_tenant_name_idx on public.clients(tenant_id, full_name);
 create index events_tenant_date_idx on public.events(tenant_id, starts_at);
