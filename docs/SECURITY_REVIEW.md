@@ -5,7 +5,7 @@
 
 ## Escopo verificado
 
-Foram revisados a migration `20261128150000_initial_core.sql`, a migration de índices `20261128170000_add_fk_indexes.sql`, as três suítes pgTAP, o plano de QA e a especificação do painel.
+Foram revisados as quatro migrations versionadas, as cinco suítes pgTAP, o plano de QA e a especificação do painel.
 
 ## Controles presentes no código
 
