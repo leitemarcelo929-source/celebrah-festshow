@@ -43,7 +43,7 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
 ## Estado confirmado e limites
 
 - Em 28/11/2026, as duas migrations foram aplicadas com sucesso a um stack Supabase local e descartável no GitHub Actions.
-- As três suítes foram executadas: 001 (28 testes estruturais/privilégios), 002 (16 testes comportamentais por tenant/papel) e 003 (15 testes de integridade/constraints).
+- As cinco suítes foram executadas na validação final: 001 (contrato estrutural/privilégios), 002 (isolamento multiempresa), 003 (constraints/integridade), 004 (catálogo/snapshot/ciclo de vida) e 005 (reconciliação de totais).
 - Resultado registrado no workflow [46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888): `Files=3, Tests=59`, `All tests successful`, `Result: PASS`.
 - O workflow não usa nem vincula projeto Supabase hospedado; nenhuma migration foi aplicada remotamente.
 - Storage, Auth ponta a ponta, Edge Functions, RSVP e integrações de mensagens continuam fora da cobertura executada.
@@ -63,4 +63,4 @@ O repositório agora contém `supabase/config.toml` e o workflow `.github/workfl
 4. publicar o log de testes como artefato por 14 dias;
 5. encerrar o stack local sem backup de containers.
 
-Esse workflow não usa nem vincula qualquer projeto Supabase hospedado. A execução de 28/11/2026 terminou com sucesso e seu resultado foi inspecionado: 59/59 testes passaram. Execuções futuras devem ser avaliadas individualmente. Se o workflow falhar antes de iniciar o banco, isso não conta como falha de assertion: é uma falha de ambiente/infraestrutura e deve ser diagnosticada separadamente.
+Esse workflow não usa nem vincula qualquer projeto Supabase hospedado. A execução final de 28/11/2026 [#46](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199) terminou com sucesso: 84/84 testes passaram (`Files=5, Tests=84`; `Result: PASS`). As quatro migrations foram aplicadas somente ao stack local descartável. Execuções futuras devem ser avaliadas individualmente. Se o workflow falhar antes de iniciar o banco, isso não conta como falha de assertion: é uma falha de ambiente/infraestrutura e deve ser diagnosticada separadamente.
