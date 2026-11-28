@@ -19,11 +19,15 @@
 - `supabase/config.toml`
 - `supabase/migrations/20261128150000_initial_core.sql`
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`
+- `supabase/migrations/20261128190000_guard_order_items.sql`
+- `supabase/migrations/20261128200000_reconcile_order_totals.sql`
 
 ### Testes
 - `supabase/tests/001_core_security_contract.test.sql`
 - `supabase/tests/002_multi_tenant_rls.test.sql`
 - `supabase/tests/003_constraints_integrity.test.sql`
+- `supabase/tests/004_catalog_order_snapshot.test.sql`
+- `supabase/tests/005_order_totals_reconciliation.test.sql`
 
 ### Documentação
 - `docs/ADMIN_PANEL_SPEC.md`
