@@ -83,11 +83,11 @@ select throws_ok(
  '23505', null, 'hash de token público deve ser único');
 
 select throws_ok(
- $insert into public.guests (tenant_id, event_id, full_name, invitation_code_hash) values ('33333333-3333-4333-8333-333333333331', '33333333-1111-4111-8111-111111111111', 'Hash duplicado', 'hash-guest-a1')$,
+ $$insert into public.guests (tenant_id, event_id, full_name, invitation_code_hash) values ('33333333-3333-4333-8333-333333333331', '33333333-1111-4111-8111-111111111111', 'Hash duplicado', 'hash-guest-a1')$,
  '23505', null, 'hash de código de convite de convidado deve ser único');
 
 select throws_ok(
- $insert into public.invitations (tenant_id, event_id, title, slug) values ('33333333-3333-4333-8333-333333333331', '33333333-1111-4111-8111-111111111111', 'Slug duplicado', 'convite-unico')$,
+ $$insert into public.invitations (tenant_id, event_id, title, slug) values ('33333333-3333-4333-8333-333333333331', '33333333-1111-4111-8111-111111111111', 'Slug duplicado', 'convite-unico')$,
  '23505', null, 'slug de convite deve ser único dentro do tenant');
 
 select * from finish();
