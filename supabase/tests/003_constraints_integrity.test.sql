@@ -31,11 +31,11 @@ select throws_ok(
  '23503', null, 'evento não pode referenciar cliente de outro tenant');
 
 select throws_ok(
- $$insert into public.orders (tenant_id, client_id, subtotal_cents, total_cents) values ('33333333-3333-4333-8333-333333333331', '44444444-0000-4000-8000-000000000001', 0, 0)$,
+ $$insert into public.orders (tenant_id, client_id, subtotal_cents, total_cents) values ('33333333-3333-4333-8333-333333333331', '44444444-0000-4000-8000-000000000001', 0, 0)$$,
  '23503', null, 'pedido não pode referenciar cliente de outro tenant');
 
 select throws_ok(
- $$insert into public.orders (tenant_id, client_id, event_id, subtotal_cents, total_cents) values ('33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', '44444444-1111-4111-8111-111111111111', 0, 0)$,
+ $$insert into public.orders (tenant_id, client_id, event_id, subtotal_cents, total_cents) values ('33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', '44444444-1111-4111-8111-111111111111', 0, 0)$$,
  '23503', null, 'pedido não pode referenciar evento de outro tenant');
 
 select throws_ok(
