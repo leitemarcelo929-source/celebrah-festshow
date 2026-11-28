@@ -1,0 +1,57 @@
+-- CELEBRAH FESTSHOW — contrato mínimo de segurança do schema inicial.
+-- Executar em ambiente Supabase LOCAL após aplicar as migrations:
+--   supabase test db
+-- Este arquivo verifica catálogo/ACL/RLS; não substitui testes comportamentais
+-- de isolamento entre tenants, que exigem fixtures Auth e devem ser adicionados
+-- antes de qualquer uso com dados reais.
+
+begin;
+
+select plan(27);
+
+select has_table('public', 'tenants', 'tenants existe');
+select has_table('public', 'memberships', 'memberships existe');
+select has_table('public', 'clients', 'clients existe');
+select has_table('public', 'events', 'events existe');
+select has_table('public', 'service_packages', 'service_packages existe');
+select has_table('public', 'add_on_services', 'add_on_services existe');
+select has_table('public', 'orders', 'orders existe');
+select has_table('public', 'order_items', 'order_items existe');
+select has_table('public', 'invitations', 'invitations existe');
+select has_table('public', 'guests', 'guests existe');
+select has_table('public', 'media_assets', 'media_assets existe');
+select has_table('public', 'reminder_jobs', 'reminder_jobs existe');
+select has_table('public', 'activity_logs', 'activity_logs existe');
+
+select ok(
+  (select count(*) = 13
+   from pg_class c
+   join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public'
+     and c.relkind = 'r'
+     and c.relname in (
+       'tenants','memberships','clients','events','service_packages',
+       'add_on_services','orders','order_items','invitations','guests',
+       'media_assets','reminder_jobs','activity_logs'
+     )
+     and c.relrowsecurity),
+  'RLS está habilitada nas 13 tabelas operacionais'
+);
+
+select ok(not has_table_privilege('anon', 'public.tenants', 'SELECT'), 'anon não lê tenants');
+select ok(not has_table_privilege('anon', 'public.memberships', 'SELECT'), 'anon não lê memberships');
+select ok(not has_table_privilege('anon', 'public.clients', 'SELECT'), 'anon não lê clients');
+select ok(not has_table_privilege('anon', 'public.events', 'SELECT'), 'anon não lê events');
+select ok(not has_table_privilege('anon', 'public.service_packages', 'SELECT'), 'anon não lê service_packages');
+select ok(not has_table_privilege('anon', 'public.add_on_services', 'SELECT'), 'anon não lê add_on_services');
+select ok(not has_table_privilege('anon', 'public.orders', 'SELECT'), 'anon não lê orders');
+select ok(not has_table_privilege('anon', 'public.order_items', 'SELECT'), 'anon não lê order_items');
+select ok(not has_table_privilege('anon', 'public.invitations', 'SELECT'), 'anon não lê invitations');
+select ok(not has_table_privilege('anon', 'public.guests', 'SELECT'), 'anon não lê guests');
+select ok(not has_table_privilege('anon', 'public.media_assets', 'SELECT'), 'anon não lê media_assets');
+select ok(not has_table_privilege('anon', 'public.reminder_jobs', 'SELECT'), 'anon não lê reminder_jobs');
+select ok(not has_table_privilege('anon', 'public.activity_logs', 'SELECT'), 'anon não lê activity_logs');
+
+select * from finish();
+
+rollback;
