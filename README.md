@@ -17,6 +17,7 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `docs/CATALOG_SPEC.md`: escopo de trabalho dos pacotes e adicionais, ainda sem preços e sem liberação comercial.
 - `docs/PILOT_RUNBOOK.md`: roteiro operacional e critérios de aprovação do evento-piloto de março de 2027.
 - `supabase/tests/001_core_security_contract.test.sql`: primeira suíte pgTAP de contrato (ainda não executada).
+- `supabase/tests/003_constraints_integrity.test.sql`: 15 testes de integridade referencial e constraints (ainda não executados).
 - `supabase/tests/002_multi_tenant_rls.test.sql`: testes comportamentais iniciais de isolamento e permissões (ainda não executados).
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, ainda não aplicados em banco.
 - `supabase/migrations/20261128150000_initial_core.sql`: primeiro desenho versionado do núcleo relacional e das políticas RLS. **Ainda não aplicado em banco.**
