@@ -41,6 +41,18 @@
 - A política de Storage será criada separadamente e deve validar o caminho do objeto contra o tenant/evento; RLS das tabelas não protege automaticamente os arquivos.
 - Testes de envio WhatsApp/e-mail devem usar sandbox ou destinatários controlados, nunca disparo real durante QA.
 
+## Testes comportamentais versionados
+
+O arquivo `supabase/tests/002_multi_tenant_rls.test.sql` adiciona 12 verificações comportamentais com fixtures sintéticas:
+- owner de A consulta somente os dados e vínculos de A;
+- owner de A não insere dados em B;
+- operator pode inserir cliente no próprio tenant, mas não consulta auditoria;
+- viewer consulta, mas não insere;
+- owner de B não enxerga clientes ou memberships de A;
+- owner não altera memberships diretamente pelo cliente.
+
+A suíte foi adicionada ao repositório, mas **não foi executada**. A compatibilidade das fixtures com a versão local do schema Auth e o comportamento real do pgTAP ainda precisam ser confirmados rodando `supabase test db` no ambiente local isolado. Se algum teste falhar por estrutura/versão, corrigir e repetir antes de considerar qualquer controle validado.
+
 ## Gate de aprovação
 
 O núcleo só pode ser marcado como validado após execução documentada de todos os casos aplicáveis, correção dos defeitos e nova rodada de regressão. Até lá, status permanece **não validado / não pronto para produção**.
