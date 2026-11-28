@@ -39,6 +39,14 @@
 | STO-05 | Bucket privado consultado por `anon` | Sem acesso |
 | STO-06 | Upload com MIME type/tamanho fora da política | Rejeitado no bucket e no servidor |
 
+| PRIV-01 | Convite público contém telefone, e-mail, endereço residencial ou escola sem necessidade | Revisão bloqueia publicação |
+| PRIV-02 | Convite de evento infantil é publicado sem revisão específica de melhor interesse e autorização aplicável | Publicação bloqueada até revisão |
+| PRIV-03 | Prazo de retenção de convidados/arquivos é atingido | Dados e objetos são eliminados ou anonimizados conforme política aprovada |
+| PRIV-04 | Link público é despublicado ou revogado | Token deixa de permitir acesso e RSVP |
+| PRIV-05 | Titular solicita acesso, correção ou eliminação | Solicitação é verificada, tratada e registrada com acesso restrito |
+| PRIV-06 | Backup é restaurado após exclusão solicitada | Rotina reaplica exclusões/anonimizações pendentes |
+| PRIV-07 | Exportação de dados é criada para suporte | Arquivo tem acesso limitado, prazo de expiração e descarte registrado |
+
 ## Observações de segurança
 
 - A service role ignora RLS; qualquer função server-side que a utilize deve validar usuário, tenant, papel e escopo explicitamente.
@@ -46,6 +54,9 @@
 - Não registrar tokens, credenciais, conteúdo privado de convites ou dados pessoais completos nos logs.
 - A política de Storage será criada conforme `docs/STORAGE_SECURITY_SPEC.md` e deve validar bucket, caminho completo, registro `media_assets` e membership; RLS das tabelas não protege automaticamente os arquivos.
 - Testes de envio WhatsApp/e-mail devem usar sandbox ou destinatários controlados, nunca disparo real durante QA.
+
+
+- Os casos PRIV-01 a PRIV-07 derivam de `docs/DATA_LIFECYCLE_PRIVACY.md`. São requisitos de QA futuros; não há rotinas de retenção, descarte, solicitações ou resposta a incidentes implementadas ainda.
 
 ## Testes comportamentais versionados
 
