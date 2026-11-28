@@ -10,6 +10,7 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `docs/ARCHITECTURE.md`: arquitetura inicial do produto e do modelo multiempresa.
 - `docs/QA_PLAN.md`: critérios de validação, isolamento entre empresas e segurança.
 - `docs/LOCAL_VALIDATION.md`: preparação de ambiente local isolado, sem vincular projetos hospedados.
+- `docs/ADMIN_PANEL_SPEC.md`: escopo, fluxos e permissões do primeiro painel administrativo.
 - `supabase/tests/001_core_security_contract.test.sql`: primeira suíte pgTAP de contrato (ainda não executada).
 - `supabase/migrations/20261128150000_initial_core.sql`: primeiro desenho versionado do núcleo relacional e das políticas RLS. **Ainda não aplicado em banco.**
 
