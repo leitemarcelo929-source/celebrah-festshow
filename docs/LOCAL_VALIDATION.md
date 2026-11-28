@@ -52,3 +52,15 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
 ## Gate para ambiente hospedado
 
 Somente depois de validar localmente, revisar a migration, concluir os testes de isolamento e confirmar um projeto Supabase dedicado de desenvolvimento é que se deve considerar qualquer implantação remota. A implantação remota exige projeto correto, backup/ambiente descartável e revisão explícita das migrations.
+
+## Execução automatizada no GitHub Actions
+
+O repositório agora contém `supabase/config.toml` e o workflow `.github/workflows/database-tests.yml`. Em cada push ou pull request para `main`, o GitHub Actions deve:
+
+1. iniciar um Supabase local e descartável no runner;
+2. aplicar as migrations com `supabase db reset`;
+3. executar as suítes com `supabase test db`;
+4. publicar o log de testes como artefato por 14 dias;
+5. encerrar o stack local sem backup de containers.
+
+Esse workflow não usa nem vincula qualquer projeto Supabase hospedado. O resultado só poderá ser considerado execução real depois que a execução do GitHub Actions terminar e seu log for inspecionado. Se o workflow falhar antes de iniciar o banco, isso não conta como falha de assertion: é uma falha de ambiente/infraestrutura e deve ser diagnosticada separadamente.
