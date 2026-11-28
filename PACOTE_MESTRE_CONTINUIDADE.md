@@ -150,7 +150,10 @@ Ler todos estes documentos antes de alterar arquitetura:
 - `docs/QA_PLAN.md` — matriz de testes;
 - `docs/LOCAL_VALIDATION.md` — instruções de validação local e workflow;
 - `docs/DATA_LIFECYCLE_PRIVACY.md` — privacidade, minimização, dados de crianças, retenção proposta, direitos e incidentes; prazos são propostas e não parecer jurídico;
-- `docs/SAFETY_BACKUP_2026-11-28.md` — manifesto do backup de segurança.
+- `docs/SAFETY_BACKUP_2026-11-28.md` — manifesto do backup de segurança;
+- `knowledge/DECISOES_E_HISTORICO.md` — base de conhecimento e decisões consolidadas; síntese, não transcrição integral;
+- `docs/BACKUP_INVENTORY_AND_GAPS.md` — inventário de arquivos preservados e lacunas de mídia, conversas e serviços externos;
+- `docs/DISASTER_RECOVERY_RUNBOOK.md` — manual passo a passo para recuperar o projeto em outro computador.
 
 ## 7. Proteção de dados, segurança e limites obrigatórios
 
@@ -173,11 +176,12 @@ Existe um projeto independente do convite Minecraft, com outro repositório/ambi
 ## 9. Backup e recuperação
 
 - Branch de backup: `backup-2026-11-28-1534`
+- SHA consolidado em 28/11/2026 após adicionar as três camadas de recuperação: `ee2ea0153c2a477a88e84caa075cbabc20e0d270`
 - URL do backup ZIP: https://github.com/leitemarcelo929-source/celebrah-festshow/archive/refs/heads/backup-2026-11-28-1534.zip
 - Manifesto: https://github.com/leitemarcelo929-source/celebrah-festshow/blob/main/docs/SAFETY_BACKUP_2026-11-28.md
 - Repositório: https://github.com/leitemarcelo929-source/celebrah-festshow
 
-O backup versionado preserva os arquivos do repositório no commit indicado pela branch. Ele não contém banco remoto, credenciais, contas externas, histórico integral de conversas, nem arquivos externos que nunca foram adicionados ao Git. Não presumir que o ZIP substitui backup de banco ou cópia de segredos. Segredos não devem ser incluídos no ZIP.
+O backup versionado preserva os arquivos do repositório no commit indicado pela branch. A base de conhecimento é um resumo das decisões e do histórico disponíveis, não uma exportação integral de conversas. A árvore Git inspecionada não continha arquivos de mídia; fotos, artes, vídeos, áudios e arquivos externos não adicionados ao Git não estão incluídos. O backup também não contém banco remoto, credenciais ou contas externas. Não presumir que o ZIP substitui backup de banco ou cópia de segredos. Consulte `docs/BACKUP_INVENTORY_AND_GAPS.md` e `docs/DISASTER_RECOVERY_RUNBOOK.md`. Segredos não devem ser incluídos no ZIP.
 
 Após cada marco importante:
 1. verificar alterações;
