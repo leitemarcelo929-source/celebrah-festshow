@@ -54,7 +54,7 @@ delete from public.order_items where id = '66666666-3333-4333-8333-333333333333'
 select is((select subtotal_cents from public.orders where id = '66666666-1111-4111-8111-111111111111'), 200,
   'excluir item recalcula o subtotal');
 
-update public.orders set discount_cents = 150
+update public.orders set discount_cents = 150, total_cents = 50
 where id = '66666666-1111-4111-8111-111111111111';
 select throws_ok(
   $$delete from public.order_items where id = '66666666-2222-4222-8222-222222222222'$$,
