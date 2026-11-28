@@ -118,7 +118,8 @@ create table public.order_items (
   total_price_cents integer not null check (total_price_cents >= 0),
   created_at timestamptz not null default now(),
   foreign key (tenant_id, order_id) references public.orders(tenant_id, id) on delete cascade,
-  check (num_nonnulls(package_id, add_on_id) <= 1)
+  check (num_nonnulls(package_id, add_on_id) <= 1),
+  check (total_price_cents::bigint = quantity::bigint * unit_price_cents::bigint)
 );
 
 create table public.invitations (
