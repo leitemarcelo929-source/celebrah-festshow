@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(12);
+select plan(16);
 
 -- Usuários e dados de teste criados como papel de teste privilegiado.
 insert into auth.users
@@ -14,6 +14,7 @@ values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'authenticated', 'authenticated', 'owner-a@test.invalid', '', now(), now(), now()),
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', 'authenticated', 'authenticated', 'operator-a@test.invalid', '', now(), now(), now()),
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3', 'authenticated', 'authenticated', 'viewer-a@test.invalid', '', now(), now(), now()),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4', 'authenticated', 'authenticated', 'admin-a@test.invalid', '', now(), now(), now()),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1', 'authenticated', 'authenticated', 'owner-b@test.invalid', '', now(), now(), now());
 
 insert into public.tenants (id, name, slug) values
@@ -24,6 +25,7 @@ insert into public.memberships (tenant_id, user_id, role) values
   ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'owner'),
   ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', 'operator'),
   ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3', 'viewer'),
+  ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4', 'admin'),
   ('22222222-2222-4222-8222-222222222222', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1', 'owner');
 
 insert into public.clients (id, tenant_id, full_name) values
@@ -70,6 +72,29 @@ select throws_ok(
   '42501',
   null,
   'viewer não pode inserir cliente'
+);
+reset role;
+
+-- Admin A: pode operar e consultar auditoria do tenant, sem acesso ao tenant B.
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4', true);
+select is((select count(*)::int from public.activity_logs), 1, 'admin A pode consultar auditoria do próprio tenant');
+select lives_ok(
+  $insert into public.clients (tenant_id, full_name)
+    values ('11111111-1111-4111-8111-111111111111', 'Cliente criado pelo admin')$,
+  'admin A pode inserir cliente no próprio tenant'
+);
+select lives_ok(
+  $update public.clients set full_name = 'Cliente A atualizado'
+    where id = 'aaaaaaaa-0000-4000-8000-000000000001'$,
+  'admin A pode atualizar cliente do próprio tenant'
+);
+select throws_ok(
+  $update public.clients set tenant_id = '22222222-2222-4222-8222-222222222222'
+    where id = 'aaaaaaaa-0000-4000-8000-000000000001'$,
+  '42501',
+  null,
+  'admin A não pode mover registro para tenant B'
 );
 reset role;
 
