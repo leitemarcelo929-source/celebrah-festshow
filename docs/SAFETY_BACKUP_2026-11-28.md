@@ -3,13 +3,14 @@
 - **Data do ponto de restauração:** 28/11/2026
 - **Repositório:** `leitemarcelo929-source/celebrah-festshow`
 - **Branch de segurança:** `backup/2026-11-28-1534`
-- **Commit-base preservado:** `f6a3086228a086741cf063e09b6dc381d1f96e95`
+- **Commit inicial preservado:** `f6a3086228a086741cf063e09b6dc381d1f96e95`
+- **Última atualização do snapshot de segurança:** `5cafffb7f3557c785058997531197a46ddd05c30` (inclui configuração e workflow de testes locais)
 - **Projeto:** desenvolvimento interno; não é ambiente de produção.
 - **Credenciais:** nenhuma senha, chave secreta, token privado ou dado pessoal real deve ser incluído neste arquivo ou em arquivos de backup.
 
 ## Conteúdo preservado
 
-O ponto de restauração corresponde ao estado integral do repositório no commit-base, incluindo:
+O branch de segurança preserva o estado integral do repositório até o commit de atualização indicado acima, incluindo:
 
 - página institucional `index.html` e `README.md`;
 - arquitetura e especificações do painel administrativo e catálogo;
