@@ -32,13 +32,19 @@
 | TOK-01 | Criar dois convites com o mesmo hash de token | Rejeitado pelo índice único |
 | TOK-02 | Tentar RSVP via REST anon direto | Bloqueado; somente endpoint server-side poderá aceitar |
 | OPS-01 | Excluir evento com arquivos associados | Registros de referência de mídia são removidos em cascata; validar limpeza dos objetos no Storage separadamente |
+| STO-01 | Usuário A tenta ler objeto do tenant B | Bloqueado |
+| STO-02 | Viewer tenta enviar ou excluir arquivo | Bloqueado |
+| STO-03 | Operator tenta gravar objeto com caminho de tenant B | Bloqueado |
+| STO-04 | Objeto sem registro `media_assets` correspondente | Não pode ser lido nem gravado |
+| STO-05 | Bucket privado consultado por `anon` | Sem acesso |
+| STO-06 | Upload com MIME type/tamanho fora da política | Rejeitado no bucket e no servidor |
 
 ## Observações de segurança
 
 - A service role ignora RLS; qualquer função server-side que a utilize deve validar usuário, tenant, papel e escopo explicitamente.
 - Tokens públicos devem ser gerados com entropia criptográfica, apresentados uma única vez e armazenados apenas como hash.
 - Não registrar tokens, credenciais, conteúdo privado de convites ou dados pessoais completos nos logs.
-- A política de Storage será criada separadamente e deve validar o caminho do objeto contra o tenant/evento; RLS das tabelas não protege automaticamente os arquivos.
+- A política de Storage será criada conforme `docs/STORAGE_SECURITY_SPEC.md` e deve validar bucket, caminho completo, registro `media_assets` e membership; RLS das tabelas não protege automaticamente os arquivos.
 - Testes de envio WhatsApp/e-mail devem usar sandbox ou destinatários controlados, nunca disparo real durante QA.
 
 ## Testes comportamentais versionados
