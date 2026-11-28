@@ -21,13 +21,13 @@
 - especificações de provisionamento e segurança do Storage;
 - diretrizes de ciclo de vida e privacidade;
 - migrations SQL do núcleo e dos índices;
-- três suítes pgTAP (28 + 16 + 15 = 59 verificações escritas);
+- cinco suítes pgTAP (84 verificações na execução final; inclui catálogo/snapshot/ciclo de vida e reconciliação dos totais);
 - workflow GitHub Actions e configuração local Supabase.
 
 ## Estado de validação
 
-- Em 28/11/2026, o workflow GitHub Actions [46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888) executou as três suítes em um stack Supabase local descartável.
-- As duas migrations foram aplicadas ao banco local e as **59/59 verificações passaram**: 28 estruturais/privilégios, 16 comportamentais e 15 de constraints/integridade.
+- Em 28/11/2026, o workflow GitHub Actions [run #46](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199) executou as cinco suítes em um stack Supabase local descartável.
+- As quatro migrations foram aplicadas ao banco local e as **84/84 verificações passaram** (`Files=5, Tests=84`; `Result: PASS`). Execuções anteriores: 59/59 (#22) e 75/75 (#39). Nenhuma migration foi aplicada a banco remoto.
 - O teste ocorreu no contexto do pull request #1 e não aplica alterações a banco Supabase remoto.
 - A branch de backup documenta o snapshot de segurança anterior; o resultado do CI não altera nem substitui esse snapshot.
 - Auth completo, Storage, Edge Functions, RSVP, lembretes e painéis operacionais ainda não estão implementados/testados ponta a ponta.
