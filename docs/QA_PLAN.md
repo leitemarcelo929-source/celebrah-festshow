@@ -1,19 +1,20 @@
 # Plano de validação — núcleo multiempresa
 
-**Status:** as três suítes pgTAP versionadas foram executadas com sucesso em ambiente Supabase local isolado no GitHub Actions em 28/11/2026. Resultado: **59/59 testes aprovados**. Isso não equivale a implantação remota nem valida módulos ainda não implementados.
+**Status:** as cinco suítes pgTAP foram executadas com sucesso em ambiente Supabase local isolado no GitHub Actions em 28/11/2026. Resultado final: **84/84 testes aprovados**. Isso não equivale a implantação remota nem valida módulos ainda não implementados.
 
 ## Evidência da execução automatizada
 
-- Workflow run: [46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888) (execução #22).
-- Branch testada: `fix/ci-preserve-database-test-runs`; execução de pull request contra a base `main`.
+- Execução inicial: [run #22 — 59/59](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888).
+- Validação intermediária após proteção dos itens: [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814).
+- Validação final após reconciliação dos totais: [run #46 — 84/84](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199).
 - Job: `Local Supabase migrations and pgTAP` — concluído com sucesso.
 - Stack Supabase: iniciado localmente no runner; banco descartável em `127.0.0.1:54322`.
-- Migrations `20261128150000_initial_core.sql` e `20261128170000_add_fk_indexes.sql`: aplicadas com sucesso ao banco local.
-- Suítes executadas: `001_core_security_contract.test.sql` (28), `002_multi_tenant_rls.test.sql` (16) e `003_constraints_integrity.test.sql` (15).
-- Resultado do comando: `Files=3, Tests=59`; `All tests successful`; `Result: PASS`.
-- Relatório do job foi arquivado como artefato do workflow, com retenção temporária de 14 dias.
+- Quatro migrations foram aplicadas com sucesso ao banco local, incluindo proteção do ciclo de vida dos itens e reconciliação automática dos totais dos pedidos.
+- Cinco suítes executadas: `001_core_security_contract.test.sql`, `002_multi_tenant_rls.test.sql`, `003_constraints_integrity.test.sql`, `004_catalog_order_snapshot.test.sql` e `005_order_totals_reconciliation.test.sql`.
+- Resultado final do comando: `Files=5, Tests=84`; `All tests successful`; `Result: PASS`.
+- O relatório da execução #46 foi arquivado como artefato do workflow, com retenção temporária de 14 dias.
 
-## Escopo coberto pelos 59 testes
+## Escopo coberto pelos 84 testes
 
 - Existência das 13 tabelas operacionais.
 - RLS habilitada nas 13 tabelas.
@@ -22,6 +23,8 @@
 - Cenários sintéticos de leitura e escrita por tenant e por papel (owner, admin, operator e viewer) cobertos pela suíte comportamental.
 - Integridade referencial entre tenants e entre evento/convidado.
 - Constraints de valores, quantidades e totais.
+- Imutabilidade dos snapshots comerciais dos itens de pedido e restrições de alteração/exclusão conforme o estado do pedido.
+- Recalculo do subtotal/total a partir dos itens, validação do desconto, rejeição de adulteração direta e proteção contra exclusão que deixaria desconto maior que subtotal.
 - Unicidade de hashes de tokens e slugs nos cenários cobertos.
 
 ## Pré-requisitos para as próximas fases
@@ -56,7 +59,7 @@
 
 ## Gate de aprovação
 
-O núcleo **não está aprovado para produção**. Os 59 testes locais são uma primeira validação automatizada de schema, RLS e integridade, não substituem revisão independente, teste em ambiente dedicado, testes de Auth/Storage/Edge Functions, endpoints públicos, integrações, privacidade e regressão ponta a ponta. Corrigir defeitos encontrados e repetir a regressão antes de qualquer implantação.
+O núcleo **não está aprovado para produção**. Os 84 testes locais validam os cenários automatizados de schema, RLS, integridade, ciclo de vida dos itens e reconciliação financeira; não substituem revisão independente, teste em ambiente dedicado, testes de Auth/Storage/Edge Functions, endpoints públicos, integrações, privacidade e regressão ponta a ponta. Corrigir defeitos encontrados e repetir a regressão antes de qualquer implantação.
 
 ## Próxima sequência
 
