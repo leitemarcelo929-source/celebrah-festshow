@@ -8,12 +8,13 @@
 - Validação intermediária após proteção dos itens: [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814).
 - Validação final após reconciliação dos totais: [run #46 — 84/84 (marco anterior)](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199).
 - Validação ampliada: [run #61 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46184546364), incluindo quatro asserts sobre tentativas de UPDATE/DELETE do próprio membership.
+- Regressão após endurecimento da guarda de totais (sem bypass por profundidade de trigger): [run #72 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46185251337).
 - Job: `Local Supabase migrations and pgTAP` — concluído com sucesso.
 - Stack Supabase: iniciado localmente no runner; banco descartável em `127.0.0.1:54322`.
 - Quatro migrations foram aplicadas com sucesso ao banco local, incluindo proteção do ciclo de vida dos itens e reconciliação automática dos totais dos pedidos.
 - Cinco suítes executadas: `001_core_security_contract.test.sql`, `002_multi_tenant_rls.test.sql`, `003_constraints_integrity.test.sql`, `004_catalog_order_snapshot.test.sql` e `005_order_totals_reconciliation.test.sql`.
 - Resultado final do comando: `Files=5, Tests=88`; `All tests successful`; `Result: PASS`.
-- O relatório da execução #61 foi arquivado como artefato do workflow, com retenção temporária de 14 dias.
+- O relatório da execução #72 foi arquivado como artefato do workflow, com retenção temporária de 14 dias.
 
 ## Escopo coberto pelos 88 testes
 
