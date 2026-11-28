@@ -43,7 +43,7 @@
 - `operator`: produção e atendimento operacional.
 - `viewer`: consulta sem alteração.
 
-A gestão de vínculos e os registros de auditoria ficam restritos ao servidor. A matriz fina de permissões será validada antes da abertura a clientes.
+A gestão de vínculos e os registros de auditoria ficam restritos ao servidor. O provisionamento inicial foi especificado como Edge Function autenticada que chama uma RPC transacional estreita; a RPC usa somente `auth.uid()` como identidade, papel inicial fixo `owner`, `search_path` vazio e EXECUTE restrito. A especificação está em `docs/PROVISIONING_SPEC.md`; nenhuma função foi implementada ou publicada. A matriz fina de permissões será validada antes da abertura a clientes.
 
 ## Validação já executada
 
