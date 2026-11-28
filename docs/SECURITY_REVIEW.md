@@ -1,0 +1,50 @@
+# Revisão estática de segurança — núcleo multiempresa
+
+**Data:** 28/11/2026  
+**Estado:** revisão do código versionado; não é auditoria executada em banco.
+
+## Escopo verificado
+
+Foram revisados a migration `20261128150000_initial_core.sql`, o contrato pgTAP inicial, o plano de QA e a especificação do painel.
+
+## Controles presentes no código
+
+- RLS está habilitada nas 13 tabelas operacionais.
+- O papel `anon` recebe revogação explícita de privilégios nas tabelas operacionais.
+- `authenticated` recebe privilégios SQL de tabela, mas a autorização efetiva depende das policies RLS.
+- A leitura de `memberships` é limitada ao próprio `user_id`; não existe policy de escrita para o cliente.
+- A leitura de `tenants` depende de membership do usuário autenticado.
+- As tabelas operacionais usam o tenant derivado dos memberships visíveis ao usuário; escrita exige papel owner/admin/operator.
+- `activity_logs` só possui policy de leitura para owner/admin e não possui policy de escrita para clientes.
+- Catálogo global só pode ser lido quando o item está `active`; não há policy de escrita para clientes autenticados.
+- FKs compostas impedem referências cruzadas entre tenants em clientes, eventos, pedidos, itens, convites, convidados e lembretes.
+- O total de cada item do pedido é validado pela relação quantidade × preço unitário.
+
+## Riscos e decisões ainda abertos
+
+1. **Provisionamento de tenant e membership:** deve ocorrer exclusivamente em função server-side confiável. A função precisa validar a identidade do solicitante, impedir autoelevação, restringir a operação ao tenant correto e registrar auditoria.
+2. **Administração da equipe:** a migration atual não permite que owner/admin alterem memberships diretamente pelo cliente. Isso é intencional até existir endpoint seguro; a interface não deve exibir gestão de equipe funcional antes dele.
+3. **Catálogo:** ativação e alteração de preços ainda não possuem fluxo de gestão. Não conceder escrita direta ao frontend como atalho.
+4. **Storage:** RLS das tabelas não protege os objetos armazenados. Buckets e policies por tenant/evento são pré-requisito para uploads.
+5. **Convites e RSVP públicos:** não existe acesso direto de `anon`. O endpoint futuro deve validar hash do token, estado publicado, limite de tentativas, escopo do evento e campos permitidos.
+6. **Auditoria:** o log não pode ser aceito como confiável se o cliente puder forjar eventos. Escrita deve ser server-side e os dados registrados devem ser minimizados.
+7. **Operações privilegiadas:** qualquer uso de service role ignora RLS e exige validação explícita de usuário, tenant, papel e ação.
+
+## Verificações ainda não realizadas
+
+- A migration não foi aplicada nem executada.
+- A suíte pgTAP de 27 verificações não foi executada.
+- Isolamento comportamental entre dois tenants não foi comprovado.
+- Matriz owner/admin/operator/viewer ainda não foi exercitada em banco.
+- Não houve teste de Auth, Storage, Edge Functions, RSVP ou integrações externas.
+
+## Gate de segurança
+
+Não considerar o núcleo seguro para produção apenas com base nesta revisão estática. Antes do piloto, executar testes em Supabase local isolado com usuários sintéticos de dois tenants, validar leitura/escrita por papel, constraints, Auth, Storage e endpoints server-side; corrigir e repetir a regressão.
+
+## Próxima sequência técnica
+
+1. Preparar fixtures automatizadas de dois tenants e quatro papéis.
+2. Executar testes de isolamento e autorização em Supabase local.
+3. Implementar provisionamento server-side somente depois de validar o contrato e o ambiente.
+4. Implementar policies de Storage antes de qualquer upload.
