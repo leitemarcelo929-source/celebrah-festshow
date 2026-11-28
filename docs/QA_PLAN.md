@@ -46,6 +46,8 @@
 | ORD-02 | Subtotal/total derivados dos itens, desconto limitado ao subtotal e rejeição de adulteração direta | **Aprovado na suíte pgTAP 005** |
 | TOK-01 | Unicidade de hash de token | **Aprovado nos cenários pgTAP** |
 | TOK-02 | RSVP público por endpoint server-side | **Pendente; endpoint ainda não implementado** |
+| TEN-01 a TEN-10 | Provisionamento autenticado, papel owner fixo, atomicidade, auditoria, slug concorrente, payload forjado e rate limit | **Pendente; Edge Function/RPC ainda não implementadas** |
+| TEAM-01 a TEAM-06 | Convites, mudanças de papel, prevenção de autoelevação e proteção do último owner | **Pendente; gestão de equipe ainda não implementada** |
 | STO-01 a STO-06 | Isolamento, upload, MIME type, tamanho e acesso ao Storage | **Pendente; bucket/policies ainda não implementados** |
 | PRIV-01 a PRIV-07 | Privacidade, retenção, descarte, solicitações e restauração | **Requisitos documentados; rotinas e testes pendentes** |
 | OPS-01 | Exclusão de objetos associados a evento no Storage | **Pendente; Storage ainda não implementado** |
