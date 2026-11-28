@@ -34,7 +34,8 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
    supabase db reset
    supabase test db
    ```
-6. Ao terminar:
+6. Confira que os arquivos 001_core_security_contract.test.sql e 002_multi_tenant_rls.test.sql estão presentes em supabase/tests/.
+7. Ao terminar:
    ```bash
    supabase stop
    ```
@@ -42,8 +43,9 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
 ## Estado esperado e limites
 
 - A migration inicial está versionada, mas ainda não foi aplicada a um banco.
-- O teste pgTAP inicial verifica a existência das 13 tabelas, RLS habilitada e ausência de privilégio SELECT para `anon`.
-- A suíte ainda não cobre o isolamento comportamental entre tenants, os papéis, Storage, Auth, Edge Functions, RSVP ou integrações de mensagens.
+- A suíte 001 verifica a existência das 13 tabelas, RLS habilitada e ausência de privilégio SELECT para `anon`.
+- A suíte 002 contém 16 verificações comportamentais para owner, admin, operator e viewer, incluindo leitura, escrita, auditoria e tentativa de mover registro entre tenants.
+- Storage, Auth ponta a ponta, Edge Functions, RSVP e integrações de mensagens continuam fora da cobertura executada.
 - Se algum comando falhar, registrar a versão da CLI e a mensagem de erro; não contornar vinculando o projeto Minecraft ou usando credenciais de produção.
 
 ## Gate para ambiente hospedado
