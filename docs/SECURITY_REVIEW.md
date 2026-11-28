@@ -22,13 +22,13 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 - O total de cada item do pedido é validado pela relação quantidade × preço unitário.
 - Os itens de pedido têm proteção de snapshot e ciclo de vida: referências e dados comerciais congelados, itens ativos exigidos na inclusão e alterações bloqueadas conforme o estado do pedido.
 - Os totais do pedido são recalculados a partir dos itens; a migration adiciona guardas contra totais inconsistentes inseridos ou alterados diretamente.
-- As cinco suítes pgTAP passaram: **88/88 verificações**, incluindo testes de catálogo/snapshot, bloqueio de alteração/exclusão do próprio membership e reconciliação dos totais.
+- As cinco suítes pgTAP passaram: **90/90 verificações**, incluindo testes de catálogo/snapshot, bloqueio de alteração/exclusão do próprio membership e reconciliação dos totais.
 
 ## Evidência da execução
 
-- GitHub Actions [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814), [run #46 — 84/84](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199) e [run #61 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46184546364) e [run #72 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46185251337), todos concluídos com sucesso.
+- GitHub Actions [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814), [run #46 — 84/84](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199) e [run #61 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46184546364) e [run #72 — 88/88](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46185251337) e [run #83 — 90/90](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46186262270), todos concluídos com sucesso.
 - O runner iniciou um stack Supabase local descartável, aplicou as quatro migrations e executou `supabase test db`.
-- Saída mais recente: `Files=5, Tests=88`; `All tests successful`; `Result: PASS`.
+- Saída mais recente: `Files=5, Tests=90`; `All tests successful`; `Result: PASS`.
 - A suíte multi-tenant inclui quatro asserts adicionais: tentativa de UPDATE/DELETE do próprio membership via cliente e confirmação de que o papel e a linha permanecem inalterados.
 - Nenhuma migration foi aplicada a projeto Supabase remoto ou ambiente de produção.
 
