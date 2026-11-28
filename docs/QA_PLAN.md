@@ -13,15 +13,25 @@
 - Quatro migrations foram aplicadas com sucesso ao banco local, incluindo proteção do ciclo de vida dos itens e reconciliação automática dos totais dos pedidos.
 - Cinco suítes executadas: `001_core_security_contract.test.sql`, `002_multi_tenant_rls.test.sql`, `003_constraints_integrity.test.sql`, `004_catalog_order_snapshot.test.sql` e `005_order_totals_reconciliation.test.sql`.
 - Resultado final do comando: `Files=5, Tests=88`; `All tests successful`; `Result: PASS`.
-- O relatório da execução #46 foi arquivado como artefato do workflow, com retenção temporária de 14 dias.
+- O relatório da execução #61 foi arquivado como artefato do workflow, com retenção temporária de 14 dias.
 
 ## Escopo coberto pelos 88 testes
+
+| Suíte | Cobertura | Asserts |
+|---|---|---:|
+| 001 | Contrato estrutural e privilégios | 28 |
+| 002 | Isolamento multiempresa e permissões | 20 |
+| 003 | Constraints e integridade | 15 |
+| 004 | Catálogo, snapshots e ciclo de vida dos itens | 16 |
+| 005 | Reconciliação de totais dos pedidos | 9 |
+| **Total** | **Cinco suítes pgTAP** | **88** |
 
 - Existência das 13 tabelas operacionais.
 - RLS habilitada nas 13 tabelas.
 - Ausência de privilégio de leitura do papel `anon` nas tabelas operacionais.
 - Presença dos índices adicionais de suporte às chaves estrangeiras.
 - Cenários sintéticos de leitura e escrita por tenant e por papel (owner, admin, operator e viewer) cobertos pela suíte comportamental.
+- Bloqueio de UPDATE/DELETE do próprio membership pelo cliente, com confirmação de que papel e associação permanecem inalterados.
 - Integridade referencial entre tenants e entre evento/convidado.
 - Constraints de valores, quantidades e totais.
 - Imutabilidade dos snapshots comerciais dos itens de pedido e restrições de alteração/exclusão conforme o estado do pedido.
