@@ -28,6 +28,7 @@
 | CAT-01 | Consultar catálogo como authenticated | Somente itens active aparecem |
 | CAT-02 | Alterar catálogo como authenticated | Bloqueado por ausência de política de escrita |
 | CAT-03 | Criar pedido e alterar nome/preço no catálogo | Snapshot do item do pedido permanece igual |
+| ORD-01 | Item com quantidade × preço unitário diferente do total | Rejeitado pela CHECK constraint |
 | TOK-01 | Criar dois convites com o mesmo hash de token | Rejeitado pelo índice único |
 | TOK-02 | Tentar RSVP via REST anon direto | Bloqueado; somente endpoint server-side poderá aceitar |
 | OPS-01 | Excluir evento com arquivos associados | Registros de referência de mídia são removidos em cascata; validar limpeza dos objetos no Storage separadamente |
