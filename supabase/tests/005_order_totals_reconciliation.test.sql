@@ -31,8 +31,8 @@ select is((select total_cents from public.orders where id = '66666666-1111-4111-
   'inserir item recalcula o total sem desconto');
 
 select throws_ok(
-  $update public.orders set discount_cents = 50
-      where id = '66666666-1111-4111-8111-111111111111'$,
+  $$update public.orders set discount_cents = 50
+      where id = '66666666-1111-4111-8111-111111111111'$$,
   '23514', null,
   'alterar somente o desconto sem recalcular o total é rejeitado');
 select is((select discount_cents from public.orders where id = '66666666-1111-4111-8111-111111111111'), 0,
