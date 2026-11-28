@@ -42,3 +42,17 @@
 ## Gate de aprovação
 
 O núcleo só pode ser marcado como validado após execução documentada de todos os casos aplicáveis, correção dos defeitos e nova rodada de regressão. Até lá, status permanece **não validado / não pronto para produção**.
+
+## Verificação automatizada versionada
+
+O arquivo `supabase/tests/001_core_security_contract.test.sql` contém 27 verificações pgTAP do contrato estrutural inicial:
+- existência das 13 tabelas;
+- RLS habilitada nas 13 tabelas;
+- ausência de privilégio `SELECT` do papel `anon` nas 13 tabelas operacionais.
+
+Executar somente em ambiente local/de desenvolvimento isolado, depois de instalar a Supabase CLI e iniciar o stack local com Docker:
+```bash
+supabase test db
+```
+
+**Limite importante:** a suíte atual é um primeiro teste de contrato (estrutura e privilégios). Ela ainda não comprova isolamento comportamental entre tenants, bloqueio por papel, constraints com fixtures reais, Storage, Edge Functions ou RSVP. Esses testes continuam obrigatórios antes de produção.
