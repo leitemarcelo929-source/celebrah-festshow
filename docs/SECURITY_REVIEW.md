@@ -64,3 +64,8 @@ Os itens abaixo foram identificados por inspeção estática. A existência de u
 3. Implementar policies de Storage antes de habilitar uploads.
 4. Implementar operações CRUD e endpoints públicos com testes por papel/tenant.
 5. Executar testes de integração, privacidade, carga e revisão independente antes de produção.
+
+
+## Transições de estado — risco pendente
+
+A especificação [STATE_TRANSITIONS_SPEC.md](STATE_TRANSITIONS_SPEC.md) registra os campos e entidades afetados, a diretriz técnica e os testes obrigatórios. Os enums atuais não definem a máquina de estados; decisões de produto continuam pendentes. Até implementar e testar controles server-side, não habilitar publicação, confirmação de pagamento, entrega ou envio real. A restrição atual do ciclo de vida dos pedidos não substitui a proteção completa dos estados de eventos, convites e lembretes.
