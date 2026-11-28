@@ -3,8 +3,6 @@
 -- Acesso público a RSVP/convites deverá ocorrer por Edge Functions com tokens opacos,
 -- nunca por políticas anon diretamente nas tabelas operacionais.
 
-create extension if not exists pgcrypto;
-
 create type public.member_role as enum ('owner', 'admin', 'operator', 'viewer');
 create type public.event_status as enum ('draft', 'in_preparation', 'published', 'completed', 'cancelled');
 create type public.rsvp_status as enum ('pending', 'confirmed', 'declined', 'maybe');
@@ -167,7 +165,7 @@ create table public.media_assets (
   created_at timestamptz not null default now(),
   unique (tenant_id, id),
   unique (storage_bucket, storage_path),
-  foreign key (tenant_id, event_id) references public.events(tenant_id, id) on delete set null
+  foreign key (tenant_id, event_id) references public.events(tenant_id, id) on delete cascade
 );
 
 create table public.reminder_jobs (
@@ -236,6 +234,22 @@ create trigger guests_set_updated_at before update on public.guests
 for each row execute function public.set_updated_at();
 create trigger reminder_jobs_set_updated_at before update on public.reminder_jobs
 for each row execute function public.set_updated_at();
+
+
+-- Catálogo interno inicial: rascunhos sem preço e sem disponibilidade comercial.
+insert into public.service_packages (code, name, description, status) values
+  ('ARTE_DIGITAL', 'Arte Digital', 'Convite digital em imagem para compartilhamento.', 'draft'),
+  ('ESSENCIAL', 'Essencial', 'Página personalizada com informações principais do evento.', 'draft'),
+  ('INTERATIVO', 'Interativo', 'Convite online com recursos interativos a validar.', 'draft'),
+  ('RSVP', 'RSVP', 'Convite com confirmação de presença, sujeito a testes.', 'draft'),
+  ('COMPLETO', 'Completo', 'Experiência ampliada de organização do evento.', 'draft'),
+  ('PREMIUM', 'Premium', 'Projeto exclusivo sob escopo e avaliação técnica.', 'draft');
+
+insert into public.add_on_services (code, name, description, status) values
+  ('MINI_FILME', 'Mini Filme', 'Adicional audiovisual em avaliação.', 'draft'),
+  ('CONVITE_ANIMADO', 'Convite Animado', 'Versão animada do convite em avaliação.', 'draft'),
+  ('GALERIA_FOTOS', 'Galeria de Fotos', 'Galeria digital vinculada ao evento.', 'draft'),
+  ('AGRADECIMENTO_DIGITAL', 'Agradecimento Digital', 'Peça digital de agradecimento pós-evento.', 'draft');
 
 -- RLS habilitada em todas as tabelas expostas no schema public.
 alter table public.tenants enable row level security;
