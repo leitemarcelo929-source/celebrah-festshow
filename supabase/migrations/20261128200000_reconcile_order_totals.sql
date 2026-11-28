@@ -81,11 +81,8 @@ begin
 
   if new.subtotal_cents is distinct from old.subtotal_cents
      or new.total_cents is distinct from old.total_cents then
-    -- A atualização interna vem do trigger AFTER de order_items.
-    if pg_catalog.pg_trigger_depth() > 1 then
-      return new;
-    end if;
-
+    -- A atualização interna e qualquer alteração direta precisam refletir
+    -- exatamente a soma atual dos itens e o desconto informado.
     select coalesce(sum(oi.total_price_cents::numeric), 0)
       into v_items_subtotal
       from public.order_items as oi
