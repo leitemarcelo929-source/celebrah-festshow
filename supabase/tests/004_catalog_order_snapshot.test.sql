@@ -54,7 +54,7 @@ select is((select count(*)::int from public.add_on_services where code like 'QA_
 reset role;
 set local role service_role;
 select throws_ok(
-  $insert into public.order_items
+  $stmt$insert into public.order_items
       (tenant_id, order_id, package_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents)
     select '55555555-5555-4555-8555-555555555555',
            '55555555-1111-4111-8111-111111111111',
