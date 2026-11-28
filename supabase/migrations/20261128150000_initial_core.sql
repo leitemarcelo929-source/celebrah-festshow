@@ -271,6 +271,14 @@ alter table public.media_assets enable row level security;
 alter table public.reminder_jobs enable row level security;
 alter table public.activity_logs enable row level security;
 
+-- Remover privilégios herdados/defaults do papel público nas tabelas operacionais.
+revoke all on table
+  public.tenants, public.memberships, public.clients, public.events,
+  public.service_packages, public.add_on_services, public.orders,
+  public.order_items, public.invitations, public.guests, public.media_assets,
+  public.reminder_jobs, public.activity_logs
+from anon;
+
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on
   public.tenants, public.memberships, public.clients, public.events,
