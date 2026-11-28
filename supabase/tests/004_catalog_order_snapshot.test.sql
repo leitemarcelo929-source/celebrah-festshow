@@ -59,7 +59,7 @@ select throws_ok(
     select '55555555-5555-4555-8555-555555555555',
            '55555555-1111-4111-8111-111111111111',
            id, 'Pacote inativo', 1, 200, 200
-      from public.service_packages where code = 'QA_DRAFT_PACKAGE'$,
+      from public.service_packages where code = 'QA_DRAFT_PACKAGE'$stmt$,
   '55000', null,
   'pacote em rascunho não pode ser adicionado a um pedido');
 set local role authenticated;
