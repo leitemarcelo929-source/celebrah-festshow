@@ -22,7 +22,7 @@ Foram revisados a migration `20261128150000_initial_core.sql`, o contrato pgTAP 
 
 ## Riscos e decisões ainda abertos
 
-1. **Provisionamento de tenant e membership:** deve ocorrer exclusivamente em função server-side confiável. A função precisa validar a identidade do solicitante, impedir autoelevação, restringir a operação ao tenant correto e registrar auditoria.
+1. **Provisionamento de tenant e membership:** deve ocorrer exclusivamente em fluxo server-side confiável, detalhado em docs/PROVISIONING_SPEC.md. A função precisa validar a identidade do solicitante, impedir autoelevação, restringir a operação ao tenant correto e registrar auditoria.
 2. **Administração da equipe:** a migration atual não permite que owner/admin alterem memberships diretamente pelo cliente. Isso é intencional até existir endpoint seguro; a interface não deve exibir gestão de equipe funcional antes dele.
 3. **Catálogo:** ativação e alteração de preços ainda não possuem fluxo de gestão. Não conceder escrita direta ao frontend como atalho.
 4. **Storage:** RLS das tabelas não protege os objetos armazenados. Buckets e policies por tenant/evento são pré-requisito para uploads.
@@ -33,7 +33,7 @@ Foram revisados a migration `20261128150000_initial_core.sql`, o contrato pgTAP 
 ## Verificações ainda não realizadas
 
 - A migration não foi aplicada nem executada.
-- A suíte pgTAP de 27 verificações não foi executada.
+- A suíte estrutural de 27 verificações e a suíte comportamental de 16 verificações não foram executadas.
 - Isolamento comportamental entre dois tenants não foi comprovado.
 - Matriz owner/admin/operator/viewer ainda não foi exercitada em banco.
 - Não houve teste de Auth, Storage, Edge Functions, RSVP ou integrações externas.
