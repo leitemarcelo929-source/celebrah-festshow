@@ -29,7 +29,13 @@ jobs:
           version: latest
 
       - name: Start isolated local Supabase stack
-        run: supabase start > /dev/null 2>&1
+        shell: bash
+        run: |
+          if ! supabase start > supabase-start.log 2>&1; then
+            echo 'Supabase local stack failed to start. Redacted diagnostic follows:'
+            tail -n 60 supabase-start.log | sed -E 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9._-]+)/[REDACTED]/g'
+            exit 1
+          fi
 
       - name: Apply migrations to local database
         run: supabase db reset
@@ -45,7 +51,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: celebrah-database-test-report
-          path: database-test-results.log
+          path: |
+            database-test-results.log
+            supabase-start.log
           if-no-files-found: ignore
           retention-days: 14
 
