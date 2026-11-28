@@ -47,7 +47,7 @@ A gestão de vínculos e os registros de auditoria ficam restritos ao servidor. 
 
 ## Validação já executada
 
-Em 28/11/2026, o GitHub Actions iniciou um stack Supabase local descartável, aplicou as migrations iniciais e executou as três suítes pgTAP: 59/59 testes passaram. O resultado valida os contratos estruturais, os cenários comportamentais e as constraints expressamente cobertos pelos testes. Não significa implantação remota, auditoria independente, validação de Storage/Auth/Edge Functions ou prontidão para produção. Evidência: [workflow run 46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888).
+Em 28/11/2026, o GitHub Actions iniciou um stack Supabase local descartável, aplicou as quatro migrations e executou as cinco suítes pgTAP: **84/84 testes passaram**. A cobertura inclui estrutura/privilégios, isolamento multiempresa, constraints, catálogo/snapshot/ciclo de vida dos itens e reconciliação dos totais dos pedidos. Evidências: [run #39 — 75/75](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46181801814) e [run #46 — 84/84](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199). O resultado valida somente os cenários expressamente cobertos pelos testes. Não significa implantação remota, auditoria independente, validação de Storage/Auth/Edge Functions ou prontidão para produção.
 
 ## Limites e pendências antes de produção
 
