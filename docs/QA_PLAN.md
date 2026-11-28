@@ -41,8 +41,9 @@
 | DB-01 a DB-03 | Estrutura das 13 tabelas, RLS e ausência de leitura anon | **Aprovado nas suítes locais** |
 | SEC-01 a SEC-06 | Isolamento entre tenants e permissões por papel nos casos automatizados | **Aprovado nos cenários pgTAP** |
 | FK-01 a FK-04 | Integridade referencial entre tenants/eventos/convidados | **Aprovado nos cenários pgTAP** |
-| CAT-01 a CAT-03 | Leitura restrita a itens ativos, ausência de escrita pelo cliente e snapshot comercial | **Pendente; não há asserts específicos de catálogo nas suítes atuais** |
+| CAT-01 a CAT-03 | Leitura de itens ativos, rejeição de inclusão de pacote inativo, ausência de escrita pelo cliente e proteção de snapshot/ciclo de vida | **Aprovado nos cenários pgTAP cobertos** |
 | ORD-01 | Consistência de quantidade × preço unitário × total | **Aprovado no cenário pgTAP** |
+| ORD-02 | Subtotal/total derivados dos itens, desconto limitado ao subtotal e rejeição de adulteração direta | **Aprovado na suíte pgTAP 005** |
 | TOK-01 | Unicidade de hash de token | **Aprovado nos cenários pgTAP** |
 | TOK-02 | RSVP público por endpoint server-side | **Pendente; endpoint ainda não implementado** |
 | STO-01 a STO-06 | Isolamento, upload, MIME type, tamanho e acesso ao Storage | **Pendente; bucket/policies ainda não implementados** |
