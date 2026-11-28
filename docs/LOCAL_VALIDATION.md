@@ -1,0 +1,51 @@
+# Validação local segura — CELEBRAH FESTSHOW
+
+**Objetivo:** preparar um ambiente PostgreSQL/Supabase local e isolado para validar o núcleo antes de qualquer conexão com um projeto hospedado.
+
+## Regras de segurança
+
+- Não vincular este repositório ao projeto Supabase do convite Minecraft.
+- Não executar `supabase link`, `supabase db push` ou aplicar migrations em projeto hospedado nesta etapa.
+- Não inserir dados pessoais reais; usar somente dados sintéticos.
+- Nunca colocar `service_role`, secret keys ou senhas no código, no navegador ou no Git.
+- Não criar projeto hospedado pago nem habilitar serviços pagos como parte desta validação local.
+
+## Preparação local
+
+Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
+
+1. Abra um terminal na raiz deste repositório.
+2. Confira as opções e a versão instalada:
+   ```bash
+   supabase --version
+   supabase --help
+   ```
+3. Inicialize a configuração local do Supabase, caso ainda não exista:
+   ```bash
+   supabase init
+   ```
+   Isso prepara a configuração local. Não escolha nem informe um project ref hospedado.
+4. Inicie o stack local:
+   ```bash
+   supabase start
+   ```
+5. Aplique as migrations apenas no banco local e execute os testes:
+   ```bash
+   supabase db reset
+   supabase test db
+   ```
+6. Ao terminar:
+   ```bash
+   supabase stop
+   ```
+
+## Estado esperado e limites
+
+- A migration inicial está versionada, mas ainda não foi aplicada a um banco.
+- O teste pgTAP inicial verifica a existência das 13 tabelas, RLS habilitada e ausência de privilégio SELECT para `anon`.
+- A suíte ainda não cobre o isolamento comportamental entre tenants, os papéis, Storage, Auth, Edge Functions, RSVP ou integrações de mensagens.
+- Se algum comando falhar, registrar a versão da CLI e a mensagem de erro; não contornar vinculando o projeto Minecraft ou usando credenciais de produção.
+
+## Gate para ambiente hospedado
+
+Somente depois de validar localmente, revisar a migration, concluir os testes de isolamento e confirmar um projeto Supabase dedicado de desenvolvimento é que se deve considerar qualquer implantação remota. A implantação remota exige projeto correto, backup/ambiente descartável e revisão explícita das migrations.
