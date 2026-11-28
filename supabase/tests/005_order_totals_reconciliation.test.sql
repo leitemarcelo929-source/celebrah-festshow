@@ -43,8 +43,8 @@ select is((select subtotal_cents from public.orders where id = '66666666-1111-41
 select is((select total_cents from public.orders where id = '66666666-1111-4111-8111-111111111111'), 250,
   'total é recalculado como subtotal menos desconto');
 select throws_ok(
-  $update public.orders set subtotal_cents = 999, total_cents = 999
-      where id = '66666666-1111-4111-8111-111111111111'$,
+  $$update public.orders set subtotal_cents = 999, total_cents = 999
+      where id = '66666666-1111-4111-8111-111111111111'$$,
   '23514', null,
   'não é permitido adulterar diretamente subtotal e total do pedido');
 select is((select subtotal_cents from public.orders where id = '66666666-1111-4111-8111-111111111111'), 300,
