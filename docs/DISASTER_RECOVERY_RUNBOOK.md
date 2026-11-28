@@ -96,7 +96,7 @@ A configuração local usa o identificador `celebrah-festshow-local`, PostgreSQL
 - Anotar quantos testes passaram/falharam e o código de saída.
 - Não dizer que os testes passaram se o comando não terminou com sucesso.
 
-**Estado confirmado em 28/11/2026:** a execução GitHub Actions [46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888) iniciou um stack Supabase local descartável, aplicou as duas migrations e executou as três suítes pgTAP. Resultado: 59/59 testes aprovados (28 estruturais/privilégios, 16 comportamentais e 15 de integridade). A execução anterior 46160782640 foi cancelada durante a inicialização e não conta como teste.
+**Estado confirmado em 28/11/2026:** a execução final GitHub Actions [#46](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46183284199) iniciou um stack Supabase local descartável, aplicou as quatro migrations e executou as cinco suítes pgTAP. Resultado: **84/84 testes aprovados** (`Files=5, Tests=84`; `Result: PASS`). As execuções anteriores #22 (59/59) e #39 (75/75) são marcos intermediários. Nenhuma migration foi aplicada a banco remoto.
 
 ## 6. Retomar o trabalho na ordem segura
 
