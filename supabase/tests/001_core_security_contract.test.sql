@@ -2,8 +2,8 @@
 -- Executar em ambiente Supabase LOCAL após aplicar as migrations:
 --   supabase test db
 -- Este arquivo verifica catálogo/ACL/RLS; não substitui testes comportamentais
--- de isolamento entre tenants, que exigem fixtures Auth e devem ser adicionados
--- antes de qualquer uso com dados reais.
+-- de isolamento entre tenants estão em 002_multi_tenant_rls.test.sql.
+-- Nenhuma das duas suítes substitui testes de Auth/Storage/Edge Functions ponta a ponta.
 
 begin;
 
