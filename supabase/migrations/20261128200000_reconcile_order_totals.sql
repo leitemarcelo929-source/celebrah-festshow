@@ -80,6 +80,7 @@ begin
   end if;
 
   if new.subtotal_cents is distinct from old.subtotal_cents
+     or new.discount_cents is distinct from old.discount_cents
      or new.total_cents is distinct from old.total_cents then
     -- A atualização interna e qualquer alteração direta precisam refletir
     -- exatamente a soma atual dos itens e o desconto informado.
