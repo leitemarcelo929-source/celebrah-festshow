@@ -10,9 +10,11 @@ on:
 permissions:
   contents: read
 
+# Preserve an active database validation run when another commit arrives.
+# New runs wait in the same concurrency group instead of cancelling the current run.
 concurrency:
   group: database-tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   pgTAP:
