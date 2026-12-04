@@ -1,4 +1,4 @@
-/* Camada visual da referência CELEBRAH — preserva o conteúdo e os componentes existentes. */
+/* Camada visual CELEBRAH — ajuste de identidade sem ocultar conteúdo ou reutilizar captura antiga como arte. */
 :root {
   --plum: #21052f;
   --plum2: #350b45;
@@ -21,6 +21,7 @@ body { background: var(--plum); }
   background:
     radial-gradient(ellipse at 68% 35%, #b44d9a88 0, transparent 36%),
     radial-gradient(ellipse at 96% 76%, #b9792e66 0, transparent 25%),
+    radial-gradient(ellipse at 12% 70%, #61235f88 0, transparent 35%),
     linear-gradient(110deg, #1c0529, #40104d 58%, #21052f);
 }
 .hero:after {
@@ -28,7 +29,7 @@ body { background: var(--plum); }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, #1b0526aa 0%, transparent 52%, #1b052633 100%);
+  background: linear-gradient(90deg, #1b052622 0%, transparent 52%, #1b052622 100%);
 }
 .hero h1 em {
   color: #ffd45f;
@@ -36,13 +37,17 @@ body { background: var(--plum); }
 }
 .hero-visual {
   border-radius: 24px;
-  background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
-  background-repeat: no-repeat;
-  background-size: 218% auto;
-  background-position: 67% 17%;
+  background:
+    radial-gradient(ellipse at 50% 35%, #f5c45a33 0, transparent 44%),
+    radial-gradient(ellipse at 78% 75%, #c45a9a44 0, transparent 42%);
   filter: drop-shadow(0 15px 28px #100319aa);
 }
-.hero-visual > * { visibility: hidden; }
+/* Mantém a família, o telefone e os detalhes ilustrativos visíveis até recebermos a arte final. */
+.hero-visual > * { visibility: visible; }
+.phone {
+  background: linear-gradient(155deg, #4a2259, #171023 75%);
+  box-shadow: 0 22px 55px #09030dbb, 0 0 0 1px var(--gold);
+}
 .feature-strip {
   background: linear-gradient(90deg, #1b0526, #351044, #1b0526);
   border-top: 1px solid #f0c65c77;
@@ -65,27 +70,26 @@ body { background: var(--plum); }
 }
 .invite-art {
   background-repeat: no-repeat;
-  background-size: 100% auto;
-  text-indent: -9999px;
+  text-indent: 0;
 }
 .invite-art:after { border-color: #ffe7a088; }
 .invite-art.castle {
-  background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
-  background-position: 8% 100%;
+  background:
+    radial-gradient(circle at 50% 30%, #f9dc93, #7b4b9e 42%, #131b4a);
 }
 .invite-art.rose {
-  background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
-  background-position: 42% 100%;
+  background:
+    radial-gradient(circle at 50% 20%, #ffddca, #a63d59 55%, #270f2b);
 }
 .invite-art.night {
-  background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
-  background-position: 72% 100%;
+  background:
+    radial-gradient(circle at 50% 20%, #e6b54d, #3a1c40 55%, #090710);
 }
 .invite h3 { color: #fff5d8; }
 .package-teaser {
   background:
-    linear-gradient(145deg, #35103fdd, #21052fef),
-    url('../../Captura%20de%20tela%202026-11-16%20213656.png') right bottom / auto 100% no-repeat;
+    radial-gradient(ellipse at 90% 15%, #9b5a7a55, transparent 38%),
+    linear-gradient(145deg, #35103f, #21052f);
   border-color: #e9bd5c;
   box-shadow: 0 10px 30px #12041c88;
 }
@@ -105,7 +109,8 @@ body { background: var(--plum); }
 }
 @media (max-width: 620px) {
   .hero-visual {
-    background-size: 218% auto;
-    background-position: 67% 17%;
+    background:
+      radial-gradient(ellipse at 50% 35%, #f5c45a33 0, transparent 44%),
+      radial-gradient(ellipse at 78% 75%, #c45a9a44 0, transparent 42%);
   }
 }
