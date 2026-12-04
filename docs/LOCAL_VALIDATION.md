@@ -34,20 +34,20 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
    supabase db reset
    supabase test db
    ```
-6. Confira que os arquivos 001_core_security_contract.test.sql, 002_multi_tenant_rls.test.sql e 003_constraints_integrity.test.sql estão presentes em supabase/tests/.
+6. Confira que as cinco suítes 001 a 005 estão presentes em `supabase/tests/`.
 7. Ao terminar:
    ```bash
    supabase stop
    ```
 
-## Estado esperado e limites
+## Estado confirmado e limites
 
-- As duas migrations estão versionadas, mas ainda não foram aplicadas a um banco.
-- A suíte 001 contém 28 verificações: existência das 13 tabelas, RLS, ausência de SELECT para `anon` e presença dos dez índices adicionais de FK.
-- A suíte 002 contém 16 verificações comportamentais para owner, admin, operator e viewer, incluindo leitura, escrita, auditoria e tentativa de mover registro entre tenants.
-- A suíte 003 contém 15 verificações de FKs compostas, constraints de pedidos/eventos/convidados e unicidade de tokens/slugs.
+- Em 28/11/2026, as quatro migrations foram aplicadas com sucesso a um stack Supabase local e descartável no GitHub Actions.
+- As cinco suítes foram executadas na validação final: 001 (contrato estrutural/privilégios), 002 (isolamento multiempresa), 003 (constraints/integridade), 004 (catálogo/snapshot/ciclo de vida) e 005 (reconciliação de totais).
+- Resultado registrado no workflow [46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888): `Files=3, Tests=59`, `All tests successful`, `Result: PASS`.
+- O workflow não usa nem vincula projeto Supabase hospedado; nenhuma migration foi aplicada remotamente.
 - Storage, Auth ponta a ponta, Edge Functions, RSVP e integrações de mensagens continuam fora da cobertura executada.
-- Se algum comando falhar, registrar a versão da CLI e a mensagem de erro; não contornar vinculando o projeto Minecraft ou usando credenciais de produção.
+- Para repetir a validação, registrar versão da CLI e resultado integral; não contornar falhas vinculando o projeto Minecraft ou usando credenciais de produção.
 
 ## Gate para ambiente hospedado
 
@@ -63,4 +63,4 @@ O repositório agora contém `supabase/config.toml` e o workflow `.github/workfl
 4. publicar o log de testes como artefato por 14 dias;
 5. encerrar o stack local sem backup de containers.
 
-Esse workflow não usa nem vincula qualquer projeto Supabase hospedado. O resultado só poderá ser considerado execução real depois que a execução do GitHub Actions terminar e seu log for inspecionado. Se o workflow falhar antes de iniciar o banco, isso não conta como falha de assertion: é uma falha de ambiente/infraestrutura e deve ser diagnosticada separadamente.
+Esse workflow não usa nem vincula qualquer projeto Supabase hospedado. A execução mais recente de 28/11/2026 [#72](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46185251337) terminou com sucesso: 88/88 testes passaram (`Files=5, Tests=88`; `Result: PASS`). As execuções #61 (88/88) e #46 (84/84) são marcos anteriores. As quatro migrations foram aplicadas somente ao stack local descartável. Execuções futuras devem ser avaliadas individualmente. Se o workflow falhar antes de iniciar o banco, isso não conta como falha de assertion: é uma falha de ambiente/infraestrutura e deve ser diagnosticada separadamente.

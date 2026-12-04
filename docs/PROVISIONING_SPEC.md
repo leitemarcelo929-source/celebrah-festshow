@@ -6,61 +6,92 @@
 
 Criar uma empresa (tenant) e seu primeiro vínculo (membership) sem permitir que o navegador escolha seu próprio papel, associe-se a uma empresa alheia ou eleve privilégios.
 
-O frontend nunca recebe nem utiliza a chave service_role ou uma secret key. A operação privilegiada fica em função server-side isolada, com autenticação obrigatória e validação explícita. Não criar policy de INSERT/UPDATE em memberships como atalho.
+O frontend nunca recebe nem utiliza chave `service_role` ou secret key. O fluxo será autenticado, server-side e atômico. Não criar policy de INSERT/UPDATE em `memberships` como atalho.
 
-## Fluxo proposto
+## Arquitetura escolhida
 
 1. O usuário autentica pelo Supabase Auth.
-2. O cliente chama a função de provisionamento com o nome pretendido da empresa e, opcionalmente, um slug solicitado.
-3. A função valida o JWT com o mecanismo oficial de Auth e obtém o usuário pelo token validado; não confia em user_id, role, tenant_id ou claims editáveis enviados no corpo.
-4. A função valida formato, tamanho, normalização e disponibilidade do nome/slug.
-5. Em uma única transação no banco, cria o tenant e cria exatamente um membership inicial com papel owner para o usuário autenticado.
-6. A função grava um evento de auditoria com ator, tenant, ação e metadados mínimos.
+2. A Edge Function exige JWT de usuário válido. A implementação deve seguir o padrão oficial atual `withSupabase({ auth: 'user' })` de `@supabase/server`, mantendo a verificação de JWT habilitada por padrão. O handler usa a identidade validada em `ctx.userClaims`; não decodifica JWT manualmente nem confia em dados de identidade enviados no JSON.
+3. A Edge Function valida método, content-type, tamanho do corpo, campos permitidos, limites de nome/slug e proteção contra abuso.
+4. A Edge Function chama uma RPC dedicada usando o cliente do usuário (`ctx.supabase`), mantendo o contexto JWT do usuário na chamada.
+5. A RPC cria tenant, membership inicial e evento de auditoria em uma única transação.
+6. A RPC obtém o usuário por `auth.uid()`; não recebe `user_id`, `actor_user_id`, `tenant_id` ou papel do cliente.
 7. A resposta retorna somente identificadores e dados não sensíveis necessários para a interface.
 
-## Regras obrigatórias
+Referências oficiais consultadas em 28/11/2026:
+- [Supabase — Securing Edge Functions](https://supabase.com/docs/guides/functions/auth): modo `user`, identidade validada em `ctx.userClaims` e cliente RLS-scoped.
+- [Supabase — Database Functions](https://supabase.com/docs/guides/database/functions): diferenças entre `SECURITY INVOKER` e `SECURITY DEFINER`, search_path vazio e restrição explícita de EXECUTE.
 
-- O papel inicial é fixo em owner; o cliente não pode enviar nem escolher papel.
-- O usuário inicial é sempre o sujeito autenticado do JWT validado.
-- Não aceitar tenant_id existente para anexar o solicitante a uma empresa arbitrária.
-- Não aceitar criação de outros memberships neste endpoint.
-- Não aceitar que um owner altere seu próprio papel ou remova o último owner por este fluxo.
-- Operações de equipe futuras terão endpoint próprio, com autorização server-side, checagem do papel do ator e proteção contra autoelevação.
-- Slugs devem ser normalizados e únicos; colisões devem retornar erro controlado sem revelar dados de outra empresa.
-- A criação do tenant e do membership deve ser atômica: falha em uma etapa reverte tudo.
-- Auditoria deve ser gerada no servidor; nunca confiar em actor_user_id, tenant_id ou ação informados pelo navegador.
-- Rate limit e proteção contra abuso devem ser aplicados antes de liberar o endpoint.
-- Mensagens de erro não devem revelar SQL, tokens, chaves ou existência de dados privados.
+## Contrato da RPC privilegiada
 
-## Contrato de entrada e saída
+A criação de tenant exige uma operação privilegiada porque o cliente não possui policy de escrita em `tenants`, `memberships` ou `activity_logs`. Se a implementação usar uma função `SECURITY DEFINER`, aplicar obrigatoriamente todos estes controles:
 
-Entrada mínima: name obrigatório e slug opcional. Limites de tamanho e normalização serão fixados na implementação.
+- Função estreita, dedicada somente à criação inicial de um tenant; não reutilizar para gestão geral de equipe.
+- `SET search_path = ''` e referências totalmente qualificadas a todos os objetos.
+- Validar `auth.uid()` no corpo; recusar quando nulo.
+- Papel inicial fixo em `owner`; não aceitar papel como argumento.
+- Usuário inicial sempre igual a `auth.uid()`.
+- Não aceitar `tenant_id` existente, `user_id`, `role`, `actor_user_id`, `created_at` ou metadados de auditoria no payload.
+- Revogar EXECUTE de `PUBLIC` e `anon`; conceder somente a `authenticated`. Conferir privilégios efetivos após a migration.
+- Não criar função privilegiada genérica, dynamic SQL, identificadores de tabela/campo vindos do cliente ou leitura de dados privados desnecessários.
+- A transação deve inserir tenant, membership e audit log; qualquer falha deve reverter todas as inserções.
+- A função não pode anexar o usuário a tenant preexistente.
+- Não depender de `user_metadata` para autorização.
 
-Não aceitar no payload: user_id, role, tenant_id, actor_user_id, created_at ou campos internos de auditoria.
+A função `SECURITY DEFINER` é uma exceção deliberada e de superfície mínima, não um mecanismo para contornar RLS em consultas comuns. O fluxo normal da aplicação continua usando o cliente RLS-scoped do usuário.
 
-Saída mínima: tenant_id recém-criado, membership_id recém-criado, role owner e nome/slug normalizados.
+## Validação e normalização
 
-## Estratégia de implementação
+- Nome obrigatório, texto simples, trim, limite máximo de 120 caracteres; rejeitar vazio ou caracteres de controle.
+- Slug opcional. Se ausente, gerar no servidor a partir do nome; normalizar para minúsculas, hífens e caracteres ASCII permitidos.
+- Validar slug final com expressão restrita e limite de tamanho; nunca concatenar valor do cliente em SQL.
+- A constraint UNIQUE de `tenants.slug` é a proteção definitiva contra concorrência. Colisão retorna conflito genérico e não revela nome/dados de outro tenant.
+- Repetição da mesma solicitação não pode gerar múltiplos tenants ou memberships acidentais. Definir chave de idempotência ou contrato explícito de conflito antes da liberação.
+- Limitar frequência e tamanho das requisições na Edge Function/gateway; monitorar abuso sem registrar JWT, chaves ou payloads desnecessários.
 
-- Usar uma única transação SQL para tenant, membership e auditoria.
-- Preferir função de banco com privilégios mínimos e search_path fixo, ou Edge Function com transação RPC dedicada; não espalhar múltiplas gravações independentes.
-- Se SECURITY DEFINER for realmente necessária, mantê-la em schema não exposto, fixar search_path, validar auth.uid() no corpo e revogar EXECUTE de PUBLIC/roles não autorizados. Não usar SECURITY DEFINER apenas para contornar RLS.
-- Nunca devolver ou registrar tokens de sessão, chaves, senhas ou conteúdo sensível.
-- A função deve ser idempotente ou tratar repetição com erro controlado; chamadas repetidas não podem criar memberships duplicados.
+## Auditoria
+
+- A RPC grava `activity_logs` no mesmo commit, com `actor_user_id = auth.uid()`, tenant criado, ação fixa e metadados mínimos.
+- O cliente não escolhe ator, tenant, ação nem conteúdo de auditoria.
+- Falha na auditoria reverte o provisionamento; não permitir tenant criado sem trilha de auditoria.
+- Não registrar token, senha, chave, conteúdo de convite ou informação pessoal não necessária.
+
+## Contrato HTTP
+
+Entrada permitida: `name` obrigatório e `slug` opcional.
+
+Campos proibidos: `user_id`, `actor_user_id`, `tenant_id`, `role`, `created_at`, `status`, `membership_id` e campos internos.
+
+Saída mínima: `tenant_id`, `membership_id`, papel fixo `owner`, nome e slug normalizados.
+
+Erros externos devem ser genéricos e estáveis (não autenticado, payload inválido, conflito de slug, limite de requisições, erro interno). Não devolver SQL, stack trace, nomes de constraints, tokens ou existência de registros privados.
+
+## Gestão de equipe — fluxo separado
+
+- Convites e mudanças de papel terão endpoints próprios.
+- Cada chamada valida JWT, tenant ativo, membership e papel do ator no servidor.
+- Somente owner/admin autorizados podem convidar/alterar papéis dentro da política aprovada.
+- Impedir autoelevação, alteração do próprio papel por fluxo comum e remoção/rebaixamento do último owner.
+- Não permitir que o cliente escolha livremente `tenant_id` e papel sem verificação server-side.
+- Toda alteração de membership gera auditoria server-side na mesma transação.
 
 ## Testes de aceite antes de habilitar
 
-- Sem JWT, a função recusa a chamada.
-- JWT inválido/expirado é recusado.
-- user_id, role e tenant_id forjados no payload são ignorados ou rejeitados.
-- Usuário autenticado cria um tenant e exatamente um membership owner para si.
-- Duas chamadas simultâneas com slug igual não criam duplicidade.
-- Falha na gravação do membership reverte a criação do tenant.
-- Não é possível anexar usuário a tenant preexistente por este endpoint.
-- Nenhuma chave privilegiada aparece no bundle frontend, logs ou resposta.
-- Auditoria identifica o ator autenticado e o tenant criado.
-- Rate limit e erros genéricos são verificados.
+- Sem JWT, JWT inválido ou expirado: chamada recusada antes da operação.
+- Corpo com `user_id`, `role`, `tenant_id` ou `actor_user_id` forjados: rejeitado ou ignorado sem alterar a identidade/autoridade real.
+- Usuário autenticado cria exatamente um tenant e um membership owner para si.
+- O usuário não consegue criar membership em tenant preexistente por este endpoint.
+- Papel inicial não pode ser alterado via payload.
+- Slug malformado, nome vazio, caracteres de controle e corpo acima do limite são recusados.
+- Duas chamadas concorrentes com o mesmo slug não criam duplicidade.
+- Repetição/idempotência tem resultado definido e não cria memberships extras.
+- Falha no membership ou na auditoria reverte o tenant.
+- `anon` e `PUBLIC` não executam a RPC; `authenticated` executa somente com JWT válido.
+- Tentativas de abuso são limitadas e erros não revelam detalhes internos.
+- Nenhuma chave privilegiada aparece no bundle, resposta, log ou artefato de build.
+- Testes de dois usuários e dois tenants confirmam ausência de acesso cruzado.
+- Gestão de equipe não permite autoelevação nem remoção do último owner.
 
 ## Gate
 
-Esta especificação não habilita provisionamento real. A implementação depende da execução da suíte local, revisão final da migration e ambiente Supabase dedicado. Até lá, criação de tenant e gestão de equipe permanecem indisponíveis na interface.
+Esta especificação não habilita provisionamento real. A implementação depende de migration criada pelo fluxo oficial da CLI, testes pgTAP e de integração no Supabase local descartável, revisão dos privilégios efetivos e ambiente Supabase dedicado. Até lá, criação de tenant e gestão de equipe permanecem indisponíveis na interface.
