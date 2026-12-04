@@ -1,4 +1,5 @@
-/* Camada visual da referência CELEBRAH — usa a arte de referência já presente no repositório. */
+/* CELEBRAH FESTSHOW — camada de identidade visual baseada na referência aprovada.
+   Mantém o HTML, os textos e os controles existentes. */
 :root {
   --plum: #21052f;
   --plum2: #350b45;
@@ -35,7 +36,7 @@ body { background: var(--plum); }
   color: #ffd45f;
   text-shadow: 0 0 22px #edb83d55;
 }
-/* Recorta a área família + celular da imagem de referência, sem usar a captura inteira como página. */
+/* Recorte da família e do convite no celular a partir da imagem de referência já versionada na raiz. */
 .hero-visual {
   border-radius: 24px;
   background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
@@ -78,7 +79,7 @@ body { background: var(--plum); }
 .invite h3 { color: #fff5d8; }
 .package-teaser {
   background:
-    linear-gradient(145deg, #35103fdd, #21052fef),
+    linear-gradient(145deg, #35103f88, #21052f99),
     url('../../Captura%20de%20tela%202026-11-16%20213656.png') right bottom / auto 100% no-repeat;
   border-color: #e9bd5c;
   box-shadow: 0 10px 30px #12041c88;
@@ -97,10 +98,19 @@ body { background: var(--plum); }
   border-color: #d9b45f;
   box-shadow: 0 8px 25px #10031955;
 }
+@media (max-width: 900px) {
+  .home-columns { grid-template-columns: 1fr; }
+  .package-teaser { min-height: 220px; }
+}
 @media (max-width: 620px) {
   .hero-visual {
     background-size: 300% auto;
     background-position: 53% 24%;
   }
   .invite-art { background-size: 496% auto; }
+  .package-teaser {
+    background:
+      linear-gradient(145deg, #35103f66, #21052f77),
+      url('../../Captura%20de%20tela%202026-11-16%20213656.png') right bottom / auto 100% no-repeat;
+  }
 }
