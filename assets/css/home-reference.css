@@ -1,5 +1,6 @@
-/* CELEBRAH FESTSHOW — camada de identidade visual baseada na referência aprovada.
-   Mantém o HTML, os textos e os controles existentes. */
+/* CELEBRAH FESTSHOW — correção da homepage usando a referência aprovada.
+   A imagem Captura de tela 2026-11-16 213656.png está na raiz do repositório.
+   Mantém os elementos HTML, textos, navegação e ações existentes. */
 :root {
   --plum: #21052f;
   --plum2: #350b45;
@@ -32,20 +33,29 @@ body { background: var(--plum); }
   pointer-events: none;
   background: linear-gradient(90deg, #1b052622 0%, transparent 52%, #1b052622 100%);
 }
+.hero h1 {
+  font-size: clamp(50px, 5.2vw, 84px);
+  line-height: .99;
+  max-width: 720px;
+}
 .hero h1 em {
   color: #ffd45f;
   text-shadow: 0 0 22px #edb83d55;
 }
-/* Recorte da família e do convite no celular a partir da imagem de referência já versionada na raiz. */
+/* Recorte real da família, telefone e taças na imagem de referência. */
 .hero-visual {
-  border-radius: 24px;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 2.42 / 1;
+  border-radius: 0;
   background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
   background-repeat: no-repeat;
-  background-size: 218% auto;
-  background-position: 66% 59%;
+  background-size: 155% auto;
+  background-position: 100% 18%;
   filter: drop-shadow(0 15px 28px #100319aa);
 }
-.hero-visual > * { visibility: hidden; }
+.hero-visual > * { display: none !important; }
 .feature-strip {
   background: linear-gradient(90deg, #1b0526, #351044, #1b0526);
   border-top: 1px solid #f0c65c77;
@@ -70,7 +80,8 @@ body { background: var(--plum); }
   background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
   background-repeat: no-repeat;
   background-size: 496% auto;
-  text-indent: -9999px;
+  color: transparent;
+  text-shadow: none;
 }
 .invite-art:after { border-color: #ffe7a088; }
 .invite-art.castle { background-position: 3.5% 95%; }
@@ -79,8 +90,8 @@ body { background: var(--plum); }
 .invite h3 { color: #fff5d8; }
 .package-teaser {
   background:
-    linear-gradient(145deg, #35103f88, #21052f99),
-    url('../../Captura%20de%20tela%202026-11-16%20213656.png') right bottom / auto 100% no-repeat;
+    linear-gradient(145deg, #35103f55, #21052f77),
+    url('../../Captura%20de%20tela%202026-11-16%20213656.png') 100% 94% / 300% auto no-repeat;
   border-color: #e9bd5c;
   box-shadow: 0 10px 30px #12041c88;
 }
@@ -99,18 +110,21 @@ body { background: var(--plum); }
   box-shadow: 0 8px 25px #10031955;
 }
 @media (max-width: 900px) {
+  .hero-visual { aspect-ratio: 2.15 / 1; }
   .home-columns { grid-template-columns: 1fr; }
   .package-teaser { min-height: 220px; }
 }
 @media (max-width: 620px) {
+  .hero h1 { font-size: 42px; }
   .hero-visual {
-    background-size: 300% auto;
-    background-position: 53% 24%;
+    aspect-ratio: 2.05 / 1;
+    background-size: 190% auto;
+    background-position: 94% 18%;
   }
   .invite-art { background-size: 496% auto; }
   .package-teaser {
     background:
       linear-gradient(145deg, #35103f66, #21052f77),
-      url('../../Captura%20de%20tela%202026-11-16%20213656.png') right bottom / auto 100% no-repeat;
+      url('../../Captura%20de%20tela%202026-11-16%20213656.png') 100% 94% / 300% auto no-repeat;
   }
 }
