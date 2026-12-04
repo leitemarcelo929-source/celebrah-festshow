@@ -1,0 +1,111 @@
+/* Camada visual da referência CELEBRAH — preserva o conteúdo e os componentes existentes. */
+:root {
+  --plum: #21052f;
+  --plum2: #350b45;
+  --gold: #f5c64e;
+  --gold2: #ffe7a0;
+}
+body { background: var(--plum); }
+.topbar {
+  background: linear-gradient(100deg, #17031f 0%, #2a0738 55%, #180321 100%);
+  border-bottom-color: #e8b94a88;
+  box-shadow: 0 5px 24px #09010d88;
+}
+.brand-star { text-shadow: 0 0 12px #f4c64f, 0 0 28px #d58b27aa; }
+.nav button.active, .nav button:hover {
+  background: linear-gradient(120deg, #ffe28a, #e9aa2d);
+  box-shadow: 0 0 16px #e9ad3c66;
+}
+.quote { box-shadow: inset 0 0 0 1px #f5d77a22; }
+.hero {
+  background:
+    radial-gradient(ellipse at 68% 35%, #b44d9a88 0, transparent 36%),
+    radial-gradient(ellipse at 96% 76%, #b9792e66 0, transparent 25%),
+    linear-gradient(110deg, #1c0529, #40104d 58%, #21052f);
+}
+.hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #1b0526aa 0%, transparent 52%, #1b052633 100%);
+}
+.hero h1 em {
+  color: #ffd45f;
+  text-shadow: 0 0 22px #edb83d55;
+}
+.hero-visual {
+  border-radius: 24px;
+  background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
+  background-repeat: no-repeat;
+  background-size: 218% auto;
+  background-position: 67% 17%;
+  filter: drop-shadow(0 15px 28px #100319aa);
+}
+.hero-visual > * { visibility: hidden; }
+.feature-strip {
+  background: linear-gradient(90deg, #1b0526, #351044, #1b0526);
+  border-top: 1px solid #f0c65c77;
+  border-bottom: 1px solid #f0c65c77;
+}
+.feature { border-right-color: #d7b86a55; }
+.feature b {
+  color: #ffe18a;
+  text-shadow: 0 0 12px #efb83f99;
+}
+.home-bottom {
+  background:
+    radial-gradient(ellipse at 92% 35%, #7b315c55, transparent 35%),
+    linear-gradient(130deg, #21052f, #3a1049);
+}
+.home-title { color: #ffe7a0; text-shadow: 0 2px 12px #f0bb4c44; }
+.invite {
+  border: 1px solid #f5cf64;
+  box-shadow: 0 0 0 1px #f5cf6422, 0 9px 25px #100319aa;
+}
+.invite-art {
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  text-indent: -9999px;
+}
+.invite-art:after { border-color: #ffe7a088; }
+.invite-art.castle {
+  background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
+  background-position: 8% 100%;
+}
+.invite-art.rose {
+  background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
+  background-position: 42% 100%;
+}
+.invite-art.night {
+  background-image: url('../../Captura%20de%20tela%202026-11-16%20213656.png');
+  background-position: 72% 100%;
+}
+.invite h3 { color: #fff5d8; }
+.package-teaser {
+  background:
+    linear-gradient(145deg, #35103fdd, #21052fef),
+    url('../../Captura%20de%20tela%202026-11-16%20213656.png') right bottom / auto 100% no-repeat;
+  border-color: #e9bd5c;
+  box-shadow: 0 10px 30px #12041c88;
+}
+.package-teaser h2 { color: #ffe7a0; }
+.btn.gold {
+  background: linear-gradient(110deg, #ffe28a, #e6a52b);
+  box-shadow: 0 7px 22px #12051b88, 0 0 16px #f0bd4d44;
+}
+.page-content {
+  background:
+    radial-gradient(ellipse at 90% 0%, #71366c66, transparent 38%),
+    linear-gradient(145deg, #21052f, #351044 70%, #1c0828);
+}
+.package, .about-box {
+  border-color: #d9b45f;
+  box-shadow: 0 8px 25px #10031955;
+}
+@media (max-width: 620px) {
+  .hero-visual {
+    background-size: 218% auto;
+    background-position: 67% 17%;
+  }
+}
