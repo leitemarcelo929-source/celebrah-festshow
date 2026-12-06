@@ -116,12 +116,11 @@ Foram escritos 3 conjuntos pgTAP:
 - 003: 15 asserts;
 - **Total: 59 asserts escritos.**
 
-O terceiro conjunto passou por revisão estática: delimitadores SQL incorretos foram corrigidos e foi incluído um pedido real do tenant B para tornar significativo um teste de referência cruzada entre tenants. Isso foi revisão estática, não execução PostgreSQL.
+A terceira suíte passou por revisão e correção dos delimitadores SQL. Em 06/12/2026, as três suítes foram executadas em PostgreSQL/Supabase local descartável pelo GitHub Actions, com **59/59 testes aprovados**.
 
-Foi criada uma GitHub Action para iniciar um Supabase local isolado, aplicar migrações e executar os testes. A execução mais recente conhecida foi o workflow **46160782640**. O job terminou como **cancelled** durante a etapa “Start isolated local Supabase stack”; as etapas de aplicar migrações e executar pgTAP foram ignoradas. Portanto:
+A automação foi ajustada e executada com sucesso. No workflow [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935), o Supabase local iniciou, as migrations foram aplicadas, as três suítes passaram e o stack foi encerrado. O artefato confirmou `Files=3, Tests=59` e `Result: PASS`.
 
-**Resultado atual: 59 testes escritos; 0 testes confirmados como executados com sucesso em PostgreSQL.**  
-Não declarar que o banco ou os testes passaram. Próxima tarefa: diagnosticar por que a inicialização local do Supabase ficou presa/cancelada, ajustar o workflow e repetir até obter um resultado real. Guardar logs e artefato de teste.
+**Resultado atual: 59/59 testes pgTAP aprovados em ambiente local descartável.** Isso não significa que o banco esteja implantado em projeto remoto ou pronto para produção.
 
 ### 5.4 Site, autenticação, armazenamento e painéis
 
@@ -195,11 +194,9 @@ Após cada marco importante:
 
 Executar na ordem, mantendo evidências:
 
-1. Diagnosticar a etapa de inicialização do Supabase no GitHub Actions; ajustar timeouts, logs e dependências conforme evidência.
-2. Conseguir executar as migrações em ambiente local isolado e rodar os 59 asserts pgTAP. Corrigir falhas reais e repetir.
-3. Fazer revisão de segurança da migração e dos testes após execução real.
-4. Definir e implementar autenticação e fluxo seguro de provisionamento.
-5. Implementar Storage privado, buckets e políticas com testes de acesso.
+1. Atualizar e reconciliar as PRs pendentes de proteção de snapshots e reconciliação dos totais dos pedidos (#5 e #6), mantendo dependência e regressão completa.
+2. Revisar e implementar Auth e provisionamento server-side com testes de aceite.
+3. Implementar Storage privado, buckets e políticas com testes de acesso.
 6. Implementar Edge Functions para acesso público por token, RSVP e lembretes.
 7. Implementar painéis administrativos e operacionais.
 8. Implementar biblioteca de modelos e motor central de convites.
