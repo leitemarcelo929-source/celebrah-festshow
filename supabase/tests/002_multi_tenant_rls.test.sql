@@ -43,7 +43,7 @@ select is((select count(*)::int from public.memberships), 1, 'owner A só vê se
 select is((select count(*)::int from public.activity_logs), 1, 'owner A pode consultar auditoria do próprio tenant');
 select throws_ok(
   $$insert into public.clients (tenant_id, full_name)
-    values ('22222222-2222-4222-8222-222222222222', 'Tentativa cross-tenant')$,
+    values ('22222222-2222-4222-8222-222222222222', 'Tentativa cross-tenant')$$,
   '42501',
   null,
   'owner A não pode inserir cliente no tenant B'
@@ -57,7 +57,7 @@ select is((select count(*)::int from public.clients), 1, 'operator A vê cliente
 select is((select count(*)::int from public.activity_logs), 0, 'operator A não consulta activity_logs');
 select lives_ok(
   $$insert into public.clients (tenant_id, full_name)
-    values ('11111111-1111-4111-8111-111111111111', 'Cliente criado pelo operator')$,
+    values ('11111111-1111-4111-8111-111111111111', 'Cliente criado pelo operator')$$,
   'operator A pode inserir cliente no próprio tenant'
 );
 reset role;
@@ -68,7 +68,7 @@ select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3
 select is((select count(*)::int from public.clients), 2, 'viewer A vê somente o cliente do tenant A, incluindo o inserido pelo operator');
 select throws_ok(
   $$insert into public.clients (tenant_id, full_name)
-    values ('11111111-1111-4111-8111-111111111111', 'Tentativa viewer')$,
+    values ('11111111-1111-4111-8111-111111111111', 'Tentativa viewer')$$,
   '42501',
   null,
   'viewer não pode inserir cliente'
@@ -81,7 +81,7 @@ select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4
 select is((select count(*)::int from public.activity_logs), 1, 'admin A pode consultar auditoria do próprio tenant');
 select lives_ok(
   $$insert into public.clients (tenant_id, full_name)
-    values ('11111111-1111-4111-8111-111111111111', 'Cliente criado pelo admin')$,
+    values ('11111111-1111-4111-8111-111111111111', 'Cliente criado pelo admin')$$,
   'admin A pode inserir cliente no próprio tenant'
 );
 select lives_ok(
@@ -110,7 +110,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', true);
 select throws_ok(
   $$insert into public.memberships (tenant_id, user_id, role)
-    values ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'owner')$,
+    values ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'owner')$$,
   '42501',
   null,
   'owner não altera memberships diretamente pelo cliente'
