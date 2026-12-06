@@ -10,7 +10,6 @@ declare
   v_order_id uuid;
   v_subtotal numeric;
   v_discount integer;
-  v_order_exists boolean;
 begin
   if tg_op = 'DELETE' then
     v_order_id := old.order_id;
