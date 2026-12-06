@@ -68,9 +68,8 @@ E quatro adicionais em avaliação:
 - Foram criadas três suítes pgTAP, com 28 + 16 + 15 = **59 verificações escritas**.
 - A terceira suíte passou por revisão estática: correção de delimitadores SQL e inclusão de fixture do tenant B para tornar significativo o teste de referência cruzada de pedidos.
 - O workflow GitHub Actions para Supabase local foi criado.
-- A execução conhecida do workflow **46160782640** foi cancelada durante “Start isolated local Supabase stack”; migrações e testes não foram executados nessa execução.
-- Resultado honesto: **59 verificações escritas; zero execuções confirmadas com sucesso em PostgreSQL**.
-- As migrations ainda não foram aplicadas em banco da CELEBRAH FESTSHOW.
+- Em 06/12/2026, o workflow [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935) iniciou Supabase local descartável, aplicou as migrations e executou as três suítes com **59/59 verificações aprovadas** (28 + 16 + 15). O artefato registrou `Files=3, Tests=59` e `Result: PASS`.
+- As migrations foram aplicadas somente no ambiente local temporário do GitHub Actions; não há aplicação em projeto Supabase remoto/produção confirmada.
 - A documentação de privacidade/ciclo de vida, segurança do Storage, provisionamento, painel, catálogo, QA e piloto descreve planos e especificações, não prova de implementação.
 
 ## 6. Regras de segurança, privacidade e operação
