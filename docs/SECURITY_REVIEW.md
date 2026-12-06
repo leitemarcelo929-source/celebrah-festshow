@@ -5,7 +5,7 @@
 
 ## Escopo verificado
 
-Foram revisados a migration `20261128150000_initial_core.sql`, o contrato pgTAP inicial, o plano de QA e a especificação do painel.
+Foram revisados as migrations do núcleo, dos índices, das proteções de snapshots/ciclo de vida e da reconciliação de totais, as cinco suítes pgTAP, o plano de QA e as especificações de provisionamento e painel.
 
 ## Controles presentes no código
 
