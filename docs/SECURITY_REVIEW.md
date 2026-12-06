@@ -30,12 +30,16 @@ Foram revisados a migration `20261128150000_initial_core.sql`, o contrato pgTAP 
 6. **Auditoria:** o log não pode ser aceito como confiável se o cliente puder forjar eventos. Escrita deve ser server-side e os dados registrados devem ser minimizados.
 7. **Operações privilegiadas:** qualquer uso de service role ignora RLS e exige validação explícita de usuário, tenant, papel e ação.
 
+## Evidências automatizadas confirmadas em 06/12/2026
+
+As migrations foram aplicadas em um Supabase local descartável no GitHub Actions e as três suítes pgTAP passaram: 001 (28/28), 002 (16/16) e 003 (15/15), total **59/59**. Evidência: [workflow 47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935). Isso confirma os contratos e cenários exercitados pelas suítes, não uma implantação remota.
+
 ## Verificações ainda não realizadas
 
-- A migration não foi aplicada nem executada.
-- A suíte estrutural de 27 verificações e a suíte comportamental de 16 verificações não foram executadas.
-- Isolamento comportamental entre dois tenants não foi comprovado.
-- Matriz owner/admin/operator/viewer ainda não foi exercitada em banco.
+- As migrations foram aplicadas somente no banco local temporário do workflow; não foram aplicadas em projeto Supabase remoto.
+- As suítes estruturais, comportamentais e de integridade passaram com 28, 16 e 15 verificações, respectivamente.
+- Os cenários de isolamento comportamental entre tenants cobertos pela suíte 002 passaram; fluxos não cobertos continuam sem comprovação.
+- Os papéis e operações exercitados na suíte 002 passaram; isso não equivale a homologação completa de todas as telas e fluxos de cada papel.
 - Não houve teste de Auth, Storage, Edge Functions, RSVP ou integrações externas.
 
 ## Gate de segurança
@@ -44,7 +48,7 @@ Não considerar o núcleo seguro para produção apenas com base nesta revisão 
 
 ## Próxima sequência técnica
 
-1. Executar as suítes 001 e 002 em Supabase local e corrigir qualquer falha.
-2. Completar testes de constraints, Auth e operações CRUD com fixtures sintéticas.
+1. Revisar e integrar, após atualização de base e nova regressão, as proteções pendentes de snapshots e reconciliação de totais dos pedidos (PRs #5 e #6).
+2. Implementar e testar provisionamento server-side, Auth e operações CRUD com fixtures sintéticas.
 3. Implementar provisionamento server-side somente depois de validar o contrato e o ambiente.
 4. Implementar policies de Storage antes de qualquer upload.

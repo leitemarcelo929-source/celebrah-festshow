@@ -42,10 +42,10 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
 
 ## Estado esperado e limites
 
-- As duas migrations estão versionadas, mas ainda não foram aplicadas a um banco.
-- A suíte 001 contém 28 verificações: existência das 13 tabelas, RLS, ausência de SELECT para `anon` e presença dos dez índices adicionais de FK.
-- A suíte 002 contém 16 verificações comportamentais para owner, admin, operator e viewer, incluindo leitura, escrita, auditoria e tentativa de mover registro entre tenants.
-- A suíte 003 contém 15 verificações de FKs compostas, constraints de pedidos/eventos/convidados e unicidade de tokens/slugs.
+- As duas migrations do núcleo foram aplicadas com sucesso em Supabase local descartável pelo GitHub Actions em 06/12/2026; não foram aplicadas em projeto remoto/produção.
+- A suíte 001 contém 28 verificações: existência das 13 tabelas, RLS, ausência de SELECT para `anon` e presença dos dez índices adicionais de FK. Resultado em 06/12/2026: **28/28 aprovados**.
+- A suíte 002 contém 16 verificações comportamentais para owner, admin, operator e viewer, incluindo leitura, escrita, auditoria e tentativa de mover registro entre tenants. Resultado em 06/12/2026: **16/16 aprovados**.
+- A suíte 003 contém 15 verificações de FKs compostas, constraints de pedidos/eventos/convidados e unicidade de tokens/slugs. Resultado em 06/12/2026: **15/15 aprovados**.
 - Storage, Auth ponta a ponta, Edge Functions, RSVP e integrações de mensagens continuam fora da cobertura executada.
 - Se algum comando falhar, registrar a versão da CLI e a mensagem de erro; não contornar vinculando o projeto Minecraft ou usando credenciais de produção.
 
@@ -63,4 +63,4 @@ O repositório agora contém `supabase/config.toml` e o workflow `.github/workfl
 4. publicar o log de testes como artefato por 14 dias;
 5. encerrar o stack local sem backup de containers.
 
-Esse workflow não usa nem vincula qualquer projeto Supabase hospedado. O resultado só poderá ser considerado execução real depois que a execução do GitHub Actions terminar e seu log for inspecionado. Se o workflow falhar antes de iniciar o banco, isso não conta como falha de assertion: é uma falha de ambiente/infraestrutura e deve ser diagnosticada separadamente.
+Esse workflow não usa nem vincula qualquer projeto Supabase hospedado. Em 06/12/2026, a execução [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935) concluiu todas as etapas e o artefato `database-test-results.log` registrou `Files=3, Tests=59` e `Result: PASS`. Se uma execução futura falhar antes de iniciar o banco, isso deve ser classificado como falha de ambiente/infraestrutura, não como falha de assertion.

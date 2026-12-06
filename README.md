@@ -23,15 +23,17 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `docs/SECURITY_REVIEW.md`: revisão estática dos controles existentes e riscos ainda abertos; não substitui testes executados.
 - `docs/CATALOG_SPEC.md`: escopo de trabalho dos pacotes e adicionais, ainda sem preços e sem liberação comercial.
 - `docs/PILOT_RUNBOOK.md`: roteiro operacional e critérios de aprovação do evento-piloto de março de 2027.
-- `supabase/tests/001_core_security_contract.test.sql`: primeira suíte pgTAP de contrato (ainda não executada com sucesso confirmado).
-- `supabase/tests/003_constraints_integrity.test.sql`: 15 testes de integridade referencial e constraints (ainda não executados com sucesso confirmado).
-- `supabase/tests/002_multi_tenant_rls.test.sql`: testes comportamentais iniciais de isolamento e permissões (ainda não executados com sucesso confirmado).
-- `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, ainda não aplicados em banco.
+- `supabase/tests/001_core_security_contract.test.sql`: suíte pgTAP estrutural — 28 verificações aprovadas na execução local isolada de 06/12/2026.
+- `supabase/tests/003_constraints_integrity.test.sql`: suíte pgTAP de integridade referencial e constraints — 15 verificações aprovadas em 06/12/2026.
+- `supabase/tests/002_multi_tenant_rls.test.sql`: suíte pgTAP comportamental de isolamento e permissões — 16 verificações aprovadas em 06/12/2026.
+- `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, aplicados e testados somente no Supabase local descartável; não implantados em projeto remoto.
 - `supabase/migrations/20261128150000_initial_core.sql`: primeiro desenho versionado do núcleo relacional e das políticas RLS. **Ainda não aplicado em banco.**
 
 ## Estado real
 
-A página institucional foi construída e há registro de deploy automatizado bem-sucedido no GitHub Pages. A validação visual da URL pública em navegador/dispositivos ainda está pendente.
+A página institucional foi construída e publicada no GitHub Pages; o deploy mais recente após a integração do PR #8 foi concluído com sucesso em 06/12/2026. A conferência visual pública em diferentes navegadores e dispositivos continua sendo uma etapa de QA.
+
+Em 06/12/2026, as três suítes pgTAP foram executadas em Supabase local descartável pelo GitHub Actions: **59/59 verificações aprovadas** (28 + 16 + 15), execução [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935). As migrations foram aplicadas somente nesse banco local temporário; não existe implantação remota/produção confirmada.
 
 A plataforma operacional ainda não está implementada. Este repositório não deve ser interpretado como prova de que RSVP, lembretes, painéis, galeria, música, pagamentos ou outras integrações já funcionem.
 

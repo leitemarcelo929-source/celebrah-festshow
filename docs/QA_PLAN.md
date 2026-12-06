@@ -1,6 +1,6 @@
 # Plano de validação — núcleo multiempresa
 
-**Status:** casos definidos; ainda não executados porque não existe ambiente Supabase dedicado à CELEBRAH FESTSHOW.
+**Status:** três suítes automatizadas executadas com sucesso em Supabase local descartável pelo GitHub Actions em 06/12/2026: **59/59 verificações aprovadas**. Isso valida somente os cenários cobertos pelas três suítes; não significa que o núcleo esteja pronto para produção.
 
 ## Pré-requisitos
 - Ambiente de desenvolvimento isolado, sem dados reais.
@@ -69,13 +69,13 @@ O arquivo `supabase/tests/002_multi_tenant_rls.test.sql` adiciona 16 verificaç�
 - owner de B não enxerga clientes ou memberships de A;
 - owner não altera memberships diretamente pelo cliente.
 
-A suíte foi adicionada ao repositório, mas **não foi executada**. A compatibilidade das fixtures com a versão local do schema Auth e o comportamento real do pgTAP ainda precisam ser confirmados rodando `supabase test db` no ambiente local isolado. Se algum teste falhar por estrutura/versão, corrigir e repetir antes de considerar qualquer controle validado.
+A suíte foi executada em 06/12/2026 no workflow [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935), com resultado **16/16 aprovados**. O teste comprova os comportamentos exercitados com fixtures sintéticas nessa versão do schema; não substitui testes de Auth ponta a ponta, Storage ou funções server-side.
 
-O arquivo `supabase/tests/003_constraints_integrity.test.sql` adiciona 15 verificações de integridade: FKs compostas entre tenants, relação evento/convidado em lembretes, constraints de descontos/totais/datas/quantidade e unicidade de hashes e slugs. A suíte está versionada, mas ainda não foi executada.
+O arquivo `supabase/tests/003_constraints_integrity.test.sql` adiciona 15 verificações de integridade: FKs compostas entre tenants, relação evento/convidado em lembretes, constraints de descontos/totais/datas/quantidade e unicidade de hashes e slugs. A suíte foi executada em 06/12/2026 no workflow [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935), com resultado **15/15 aprovados**.
 
 ## Gate de aprovação
 
-O núcleo só pode ser marcado como validado após execução documentada de todos os casos aplicáveis, correção dos defeitos e nova rodada de regressão. Até lá, status permanece **não validado / não pronto para produção**.
+As três suítes versionadas passaram: 001 (28/28), 002 (16/16) e 003 (15/15), totalizando **59/59** no workflow [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935). O núcleo continua **não pronto para produção**: permanecem fora desta execução os testes de Auth ponta a ponta, Storage, Edge Functions, RSVP público, integrações de mensagens, privacidade operacional, provisionamento e fluxos completos.
 
 ## Verificação automatizada versionada
 
@@ -90,4 +90,4 @@ Executar somente em ambiente local/de desenvolvimento isolado, depois de instala
 supabase test db
 ```
 
-**Limite importante:** a suíte atual é um primeiro teste de contrato (estrutura e privilégios). Ela ainda não comprova isolamento comportamental entre tenants, bloqueio por papel, constraints com fixtures reais, Storage, Edge Functions ou RSVP. Esses testes continuam obrigatórios antes de produção.
+**Limite importante:** a suíte atual é um primeiro teste de contrato (estrutura e privilégios). A execução combinada também passou pelas suítes 002 e 003, que cobrem cenários comportamentais e constraints com fixtures sintéticas. Ainda não comprova Auth ponta a ponta, Storage, Edge Functions, RSVP público, integrações externas ou operação completa em produção; esses testes continuam obrigatórios.
