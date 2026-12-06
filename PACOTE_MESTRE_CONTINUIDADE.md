@@ -110,17 +110,17 @@ Há uma migração adicional com 10 índices para chaves estrangeiras.
 
 ### 5.3 Testes automatizados
 
-Foram escritos 3 conjuntos pgTAP:
-- 001: 28 asserts;
-- 002: 16 asserts;
-- 003: 15 asserts;
-- **Total: 59 asserts escritos.**
+Foram escritos 5 conjuntos pgTAP:
+- 001: 28 asserts — contrato estrutural;
+- 002: 20 asserts — isolamento e permissões multi-tenant;
+- 003: 15 asserts — integridade e constraints;
+- 004: 16 asserts — catálogo, snapshots e ciclo de vida dos pedidos;
+- 005: 11 asserts — reconciliação de subtotal, desconto e total;
+- **Total: 90 asserts.**
 
-A terceira suíte passou por revisão e correção dos delimitadores SQL. Em 06/12/2026, as três suítes foram executadas em PostgreSQL/Supabase local descartável pelo GitHub Actions, com **59/59 testes aprovados**.
+Em 06/12/2026, a regressão completa foi executada em PostgreSQL/Supabase local descartável pelo GitHub Actions após as quatro migrations. A execução [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932) iniciou o Supabase local, aplicou as quatro migrations, executou as cinco suítes e encerrou o stack. O artefato confirmou `Files=5, Tests=90` e `Result: PASS`.
 
-A automação foi ajustada e executada com sucesso. No workflow [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935), o Supabase local iniciou, as migrations foram aplicadas, as três suítes passaram e o stack foi encerrado. O artefato confirmou `Files=3, Tests=59` e `Result: PASS`.
-
-**Resultado atual: 59/59 testes pgTAP aprovados em ambiente local descartável.** Isso não significa que o banco esteja implantado em projeto remoto ou pronto para produção.
+**Resultado atual: 90/90 testes pgTAP aprovados em ambiente local descartável.** As proteções de snapshots/ciclo de vida e reconciliação de totais foram integradas à `main` pela PR #6. Isso não significa que o banco esteja implantado em projeto remoto ou pronto para produção.
 
 ### 5.4 Site, autenticação, armazenamento e painéis
 
@@ -194,9 +194,8 @@ Após cada marco importante:
 
 Executar na ordem, mantendo evidências:
 
-1. Atualizar e reconciliar as PRs pendentes de proteção de snapshots e reconciliação dos totais dos pedidos (#5 e #6), mantendo dependência e regressão completa.
-2. Revisar e implementar Auth e provisionamento server-side com testes de aceite.
-3. Implementar Storage privado, buckets e políticas com testes de acesso.
+1. Revisar e implementar Auth e provisionamento server-side com testes de aceite.
+2. Implementar Storage privado, buckets e políticas com testes de acesso.
 6. Implementar Edge Functions para acesso público por token, RSVP e lembretes.
 7. Implementar painéis administrativos e operacionais.
 8. Implementar biblioteca de modelos e motor central de convites.

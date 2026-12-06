@@ -24,16 +24,21 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `docs/CATALOG_SPEC.md`: escopo de trabalho dos pacotes e adicionais, ainda sem preços e sem liberação comercial.
 - `docs/PILOT_RUNBOOK.md`: roteiro operacional e critérios de aprovação do evento-piloto de março de 2027.
 - `supabase/tests/001_core_security_contract.test.sql`: suíte pgTAP estrutural — 28 verificações aprovadas na execução local isolada de 06/12/2026.
-- `supabase/tests/003_constraints_integrity.test.sql`: suíte pgTAP de integridade referencial e constraints — 15 verificações aprovadas em 06/12/2026.
-- `supabase/tests/002_multi_tenant_rls.test.sql`: suíte pgTAP comportamental de isolamento e permissões — 16 verificações aprovadas em 06/12/2026.
+- `supabase/tests/001_core_security_contract.test.sql`: suíte estrutural — 28 verificações aprovadas.
+- `supabase/tests/002_multi_tenant_rls.test.sql`: suíte comportamental de isolamento/permissões — 20 verificações aprovadas.
+- `supabase/tests/003_constraints_integrity.test.sql`: suíte de integridade referencial/constraints — 15 verificações aprovadas.
+- `supabase/tests/004_catalog_order_snapshot.test.sql`: catálogo ativo, snapshots e ciclo de vida dos pedidos — 16 verificações aprovadas.
+- `supabase/tests/005_order_totals_reconciliation.test.sql`: reconciliação automática de subtotal, desconto e total — 11 verificações aprovadas.
+- `supabase/migrations/20261128190000_guard_order_items.sql`: proteções de snapshots e ciclo de vida dos itens.
+- `supabase/migrations/20261128200000_reconcile_order_totals.sql`: cálculo e validação dos totais a partir dos itens.
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, aplicados e testados somente no Supabase local descartável; não implantados em projeto remoto.
-- `supabase/migrations/20261128150000_initial_core.sql`: primeiro desenho versionado do núcleo relacional e das políticas RLS. **Ainda não aplicado em banco.**
+- `supabase/migrations/20261128150000_initial_core.sql`: núcleo relacional inicial e políticas RLS, aplicados somente em Supabase local descartável no CI.
 
 ## Estado real
 
 A página institucional foi construída e publicada no GitHub Pages; o deploy mais recente após a integração do PR #8 foi concluído com sucesso em 06/12/2026. A conferência visual pública em diferentes navegadores e dispositivos continua sendo uma etapa de QA.
 
-Em 06/12/2026, as três suítes pgTAP foram executadas em Supabase local descartável pelo GitHub Actions: **59/59 verificações aprovadas** (28 + 16 + 15), execução [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935). As migrations foram aplicadas somente nesse banco local temporário; não existe implantação remota/produção confirmada.
+Em 06/12/2026, as cinco suítes pgTAP foram executadas após as quatro migrations em Supabase local descartável pelo GitHub Actions: **90/90 verificações aprovadas** (28 + 20 + 15 + 16 + 11), execução [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932). As migrations foram aplicadas somente nesse banco local temporário; não existe implantação remota/produção confirmada.
 
 A plataforma operacional ainda não está implementada. Este repositório não deve ser interpretado como prova de que RSVP, lembretes, painéis, galeria, música, pagamentos ou outras integrações já funcionem.
 

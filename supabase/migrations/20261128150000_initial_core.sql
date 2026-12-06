@@ -1,5 +1,5 @@
 -- CELEBRAH FESTSHOW — núcleo multiempresa (MVP)
--- Esta migration é versionada no repositório; ainda NÃO foi aplicada a um projeto Supabase.
+-- Aplicada somente em Supabase local descartável no CI em 06/12/2026; não aplicada a projeto remoto/produção.
 -- Acesso público a RSVP/convites deverá ocorrer por Edge Functions com tokens opacos,
 -- nunca por políticas anon diretamente nas tabelas operacionais.
 

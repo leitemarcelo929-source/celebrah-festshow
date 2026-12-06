@@ -1,6 +1,6 @@
 # Plano de validação — núcleo multiempresa
 
-**Status:** três suítes automatizadas executadas com sucesso em Supabase local descartável pelo GitHub Actions em 06/12/2026: **59/59 verificações aprovadas**. Isso valida somente os cenários cobertos pelas três suítes; não significa que o núcleo esteja pronto para produção.
+**Status:** cinco suítes automatizadas executadas com sucesso após quatro migrations em Supabase local descartável pelo GitHub Actions em 06/12/2026: **90/90 verificações aprovadas**. Isso valida somente os cenários cobertos pelas suítes; não significa que o núcleo esteja pronto para produção.
 
 ## Pré-requisitos
 - Ambiente de desenvolvimento isolado, sem dados reais.
@@ -60,7 +60,7 @@
 
 ## Testes comportamentais versionados
 
-O arquivo `supabase/tests/002_multi_tenant_rls.test.sql` adiciona 16 verificações comportamentais com fixtures sintéticas:
+O arquivo `supabase/tests/002_multi_tenant_rls.test.sql` adiciona 20 verificações comportamentais com fixtures sintéticas:
 - owner de A consulta somente os dados e vínculos de A;
 - owner de A não insere dados em B;
 - operator pode inserir cliente no próprio tenant, mas não consulta auditoria;
@@ -69,13 +69,15 @@ O arquivo `supabase/tests/002_multi_tenant_rls.test.sql` adiciona 16 verificaç�
 - owner de B não enxerga clientes ou memberships de A;
 - owner não altera memberships diretamente pelo cliente.
 
-A suíte foi executada em 06/12/2026 no workflow [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935), com resultado **16/16 aprovados**. O teste comprova os comportamentos exercitados com fixtures sintéticas nessa versão do schema; não substitui testes de Auth ponta a ponta, Storage ou funções server-side.
+A suíte foi executada em 06/12/2026 no workflow [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932), com resultado **20/20 aprovados**. Foram acrescentados testes de tentativa de atualização e exclusão do próprio membership; o teste comprova somente os cenários exercitados com fixtures sintéticas e não substitui testes de Auth ponta a ponta, Storage ou funções server-side.
 
-O arquivo `supabase/tests/003_constraints_integrity.test.sql` adiciona 15 verificações de integridade: FKs compostas entre tenants, relação evento/convidado em lembretes, constraints de descontos/totais/datas/quantidade e unicidade de hashes e slugs. A suíte foi executada em 06/12/2026 no workflow [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935), com resultado **15/15 aprovados**.
+O arquivo `supabase/tests/003_constraints_integrity.test.sql` adiciona 15 verificações de integridade: FKs compostas entre tenants, relação evento/convidado em lembretes, constraints de descontos/totais/datas/quantidade e unicidade de hashes e slugs. A suíte foi executada em 06/12/2026 no workflow [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932), com resultado **15/15 aprovados**.
+
+Os arquivos `004_catalog_order_snapshot.test.sql` e `005_order_totals_reconciliation.test.sql` adicionam, respectivamente, 16 verificações de catálogo/snapshots/ciclo de vida e 11 verificações de reconciliação financeira. Ambas passaram no workflow [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932).
 
 ## Gate de aprovação
 
-As três suítes versionadas passaram: 001 (28/28), 002 (16/16) e 003 (15/15), totalizando **59/59** no workflow [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935). O núcleo continua **não pronto para produção**: permanecem fora desta execução os testes de Auth ponta a ponta, Storage, Edge Functions, RSVP público, integrações de mensagens, privacidade operacional, provisionamento e fluxos completos.
+As cinco suítes passaram: 001 (28/28), 002 (20/20), 003 (15/15), 004 (16/16) e 005 (11/11), totalizando **90/90** no workflow [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932). O núcleo continua **não pronto para produção**: permanecem fora desta execução os testes de Auth ponta a ponta, Storage, Edge Functions, RSVP público, integrações de mensagens, privacidade operacional, provisionamento e fluxos completos.
 
 ## Verificação automatizada versionada
 

@@ -1,7 +1,7 @@
 # Revisão estática de segurança — núcleo multiempresa
 
 **Data:** 28/11/2026  
-**Estado:** revisão do código versionado; não é auditoria executada em banco.
+**Estado:** revisão estática complementada por testes automatizados limitados em Supabase local descartável; não é auditoria independente nem homologação de produção.
 
 ## Escopo verificado
 
@@ -32,15 +32,15 @@ Foram revisados a migration `20261128150000_initial_core.sql`, o contrato pgTAP 
 
 ## Evidências automatizadas confirmadas em 06/12/2026
 
-As migrations foram aplicadas em um Supabase local descartável no GitHub Actions e as três suítes pgTAP passaram: 001 (28/28), 002 (16/16) e 003 (15/15), total **59/59**. Evidência: [workflow 47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935). Isso confirma os contratos e cenários exercitados pelas suítes, não uma implantação remota.
+As quatro migrations foram aplicadas em Supabase local descartável no GitHub Actions e as cinco suítes pgTAP passaram: 001 (28/28), 002 (20/20), 003 (15/15), 004 (16/16) e 005 (11/11), total **90/90**. Evidência: [workflow 47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932). Isso confirma somente os contratos e cenários exercitados pelas suítes, não uma implantação remota.
 
 ## Verificações ainda não realizadas
 
 - As migrations foram aplicadas somente no banco local temporário do workflow; não foram aplicadas em projeto Supabase remoto.
-- As suítes estruturais, comportamentais e de integridade passaram com 28, 16 e 15 verificações, respectivamente.
+- Os cenários exercitados de snapshots de itens, ciclo de vida dos pedidos e reconciliação de totais passaram nas suítes 004 e 005.
 - Os cenários de isolamento comportamental entre tenants cobertos pela suíte 002 passaram; fluxos não cobertos continuam sem comprovação.
-- Os papéis e operações exercitados na suíte 002 passaram; isso não equivale a homologação completa de todas as telas e fluxos de cada papel.
-- Não houve teste de Auth, Storage, Edge Functions, RSVP ou integrações externas.
+- Os papéis e operações exercitados nas suítes passaram; isso não equivale a homologação completa de todas as telas e fluxos de cada papel.
+- Não houve teste de Auth ponta a ponta, Storage, Edge Functions, RSVP público ou integrações externas.
 
 ## Gate de segurança
 
@@ -48,7 +48,7 @@ Não considerar o núcleo seguro para produção apenas com base nesta revisão 
 
 ## Próxima sequência técnica
 
-1. Revisar e integrar, após atualização de base e nova regressão, as proteções pendentes de snapshots e reconciliação de totais dos pedidos (PRs #5 e #6).
-2. Implementar e testar provisionamento server-side, Auth e operações CRUD com fixtures sintéticas.
-3. Implementar provisionamento server-side somente depois de validar o contrato e o ambiente.
-4. Implementar policies de Storage antes de qualquer upload.
+1. Implementar e testar provisionamento server-side, Auth e operações CRUD com fixtures sintéticas.
+2. Implementar policies de Storage antes de qualquer upload.
+3. Implementar Edge Functions para convites/RSVP com validação de tokens e limites de tentativa.
+4. Executar testes ponta a ponta dos fluxos e da matriz de permissões antes de considerar qualquer ambiente remoto.
