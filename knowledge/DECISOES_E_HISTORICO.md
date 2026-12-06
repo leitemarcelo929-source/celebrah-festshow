@@ -68,8 +68,8 @@ E quatro adicionais em avaliação:
 - Foram criadas três suítes pgTAP, com 28 + 16 + 15 = **59 verificações escritas**.
 - A terceira suíte passou por revisão estática: correção de delimitadores SQL e inclusão de fixture do tenant B para tornar significativo o teste de referência cruzada de pedidos.
 - O workflow GitHub Actions para Supabase local foi criado.
-- Em 06/12/2026, o workflow [47692103935](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47692103935) iniciou Supabase local descartável, aplicou as migrations e executou as três suítes com **59/59 verificações aprovadas** (28 + 16 + 15). O artefato registrou `Files=3, Tests=59` e `Result: PASS`.
-- As migrations foram aplicadas somente no ambiente local temporário do GitHub Actions; não há aplicação em projeto Supabase remoto/produção confirmada.
+- Em 06/12/2026, as quatro migrations foram aplicadas em Supabase local descartável e as cinco suítes pgTAP passaram com **90/90 verificações** (28 + 20 + 15 + 16 + 11). Evidência: workflow [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932), artefato `Files=5, Tests=90`, `Result: PASS`.
+- As proteções de snapshots/ciclo de vida e reconciliação de totais foram integradas à `main` pela PR #6. Nenhuma migration foi aplicada a projeto Supabase remoto/produção.
 - A documentação de privacidade/ciclo de vida, segurança do Storage, provisionamento, painel, catálogo, QA e piloto descreve planos e especificações, não prova de implementação.
 
 ## 6. Regras de segurança, privacidade e operação
