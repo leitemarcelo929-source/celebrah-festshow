@@ -85,13 +85,13 @@ select lives_ok(
   'admin A pode inserir cliente no próprio tenant'
 );
 select lives_ok(
-  $update public.clients set full_name = 'Cliente A atualizado'
-    where id = 'aaaaaaaa-0000-4000-8000-000000000001'$$,
+  $$update public.clients set full_name = 'Cliente A atualizado'
+    where id = 'aaaaaaaa-0000-4000-8000-000000000001'$$$,
   'admin A pode atualizar cliente do próprio tenant'
 );
 select throws_ok(
-  $update public.clients set tenant_id = '22222222-2222-4222-8222-222222222222'
-    where id = 'aaaaaaaa-0000-4000-8000-000000000001'$$,
+  $$update public.clients set tenant_id = '22222222-2222-4222-8222-222222222222'
+    where id = 'aaaaaaaa-0000-4000-8000-000000000001'$$$,
   '42501',
   null,
   'admin A não pode mover registro para tenant B'
