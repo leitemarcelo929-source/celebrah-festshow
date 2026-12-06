@@ -63,4 +63,4 @@ Saída mínima: tenant_id recém-criado, membership_id recém-criado, role owner
 
 ## Gate
 
-Esta especificação não habilita provisionamento real. A implementação depende da execução da suíte local, revisão final da migration e ambiente Supabase dedicado. Até lá, criação de tenant e gestão de equipe permanecem indisponíveis na interface.
+Esta especificação não habilita provisionamento real. O núcleo SQL e as cinco suítes pgTAP foram validados em Supabase local descartável (90/90), mas ainda faltam a implementação server-side, testes de Auth ponta a ponta, revisão de segurança e um ambiente Supabase dedicado. Até concluir esses gates, criação de tenant e gestão de equipe permanecem indisponíveis na interface.
