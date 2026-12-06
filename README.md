@@ -26,7 +26,7 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `supabase/tests/001_core_security_contract.test.sql`: suíte pgTAP estrutural — 28 verificações aprovadas na execução local isolada de 06/12/2026.
 - `supabase/tests/003_constraints_integrity.test.sql`: suíte pgTAP de integridade referencial e constraints — 15 verificações aprovadas em 06/12/2026.
 - `supabase/tests/002_multi_tenant_rls.test.sql`: suíte pgTAP comportamental de isolamento e permissões — 16 verificações aprovadas em 06/12/2026.
-- `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, ainda não aplicados em banco.
+- `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, aplicados e testados somente no Supabase local descartável; não implantados em projeto remoto.
 - `supabase/migrations/20261128150000_initial_core.sql`: primeiro desenho versionado do núcleo relacional e das políticas RLS. **Ainda não aplicado em banco.**
 
 ## Estado real
