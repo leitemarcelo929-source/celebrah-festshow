@@ -68,9 +68,13 @@ E quatro adicionais em avaliação:
 - Foram criadas três suítes pgTAP, com 28 + 16 + 15 = **59 verificações escritas**.
 - A terceira suíte passou por revisão estática: correção de delimitadores SQL e inclusão de fixture do tenant B para tornar significativo o teste de referência cruzada de pedidos.
 - O workflow GitHub Actions para Supabase local foi criado.
-- Em 06/12/2026, as quatro migrations foram aplicadas em Supabase local descartável e as cinco suítes pgTAP passaram com **90/90 verificações** (28 + 20 + 15 + 16 + 11). Evidência: workflow [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932), artefato `Files=5, Tests=90`, `Result: PASS`.
-- As proteções de snapshots/ciclo de vida e reconciliação de totais foram integradas à `main` pela PR #6. Nenhuma migration foi aplicada a projeto Supabase remoto/produção.
 - A documentação de privacidade/ciclo de vida, segurança do Storage, provisionamento, painel, catálogo, QA e piloto descreve planos e especificações, não prova de implementação.
+
+### 06/12/2026 — validação de banco e proteções de pedidos
+- Quatro migrations aplicadas em Supabase local descartável; cinco suítes pgTAP passaram com **90/90 verificações** (28 + 20 + 15 + 16 + 11).
+- Evidência: workflow [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932), artefato `Files=5, Tests=90`, `Result: PASS`.
+- Proteções de snapshots/ciclo de vida e reconciliação de totais integradas à `main` pela PR #6.
+- Nenhuma migration aplicada a projeto Supabase remoto/produção.
 
 ## 6. Regras de segurança, privacidade e operação
 
@@ -111,4 +115,4 @@ Para completar o arquivo histórico, o proprietário deve exportar o histórico 
 
 ## 9. Instrução de continuidade
 
-Quem assumir deve ler o pacote mestre, este histórico e o manual de recuperação. Em seguida, inspecionar o repositório e verificar o estado atual no GitHub antes de agir. Prioridade técnica seguinte: diagnosticar o cancelamento do Supabase local no GitHub Actions e obter execução real das migrations e dos 59 asserts. Não declarar testes aprovados antes disso. Manter o piloto gratuito de março de 2027 como marco de validação e não abrir vendas antes da validação ponta a ponta.
+Quem assumir deve ler o pacote mestre, este histórico e o manual de recuperação. Em seguida, inspecionar o repositório e verificar o estado atual no GitHub antes de agir. Prioridade técnica seguinte: implementar e testar Auth/provisionamento server-side e Storage privado, mantendo regressão automatizada. O banco continua validado apenas em ambiente local descartável; não declarar prontidão para produção antes dos testes ponta a ponta. Manter o piloto gratuito de março de 2027 como marco de validação e não abrir vendas antes da validação ponta a ponta.
