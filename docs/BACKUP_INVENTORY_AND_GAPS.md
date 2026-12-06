@@ -19,11 +19,15 @@
 - `supabase/config.toml`
 - `supabase/migrations/20261128150000_initial_core.sql`
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`
+- `supabase/migrations/20261128190000_guard_order_items.sql`
+- `supabase/migrations/20261128200000_reconcile_order_totals.sql`
 
 ### Testes
 - `supabase/tests/001_core_security_contract.test.sql`
 - `supabase/tests/002_multi_tenant_rls.test.sql`
 - `supabase/tests/003_constraints_integrity.test.sql`
+- `supabase/tests/004_catalog_order_snapshot.test.sql`
+- `supabase/tests/005_order_totals_reconciliation.test.sql`
 
 ### Documentação
 - `docs/ADMIN_PANEL_SPEC.md`
@@ -47,11 +51,13 @@ Portanto, a camada de backup do projeto preserva o que está no repositório, ma
 
 ## 3. Estado do que está preservado
 
+A execução automatizada confirmada está documentada no workflow [46171175888](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46171175888). As migrations foram aplicadas apenas ao banco local descartável do runner; não existe validação de banco remoto.
+
 | Item | Situação |
 |---|---|
 | Código e página institucional versionados | Preservados no Git |
 | Migrations SQL e configuração local | Preservadas no Git |
-| 3 suítes pgTAP (59 asserts escritos) | Preservadas; não há execução PostgreSQL confirmada |
+| 5 suítes pgTAP (88 testes na execução mais recente) | Preservadas; 88/88 aprovados no Supabase local descartável via GitHub Actions em 28/11/2026 (run #72) |
 | Especificações e planos | Preservados no Git |
 | Decisões de negócio conhecidas | Sintetizadas em `knowledge/DECISOES_E_HISTORICO.md` |
 | Instruções de continuidade | `PACOTE_MESTRE_CONTINUIDADE.md` |

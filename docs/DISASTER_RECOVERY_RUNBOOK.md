@@ -92,23 +92,22 @@ A configuração local usa o identificador `celebrah-festshow-local`, PostgreSQL
 ### Evidências necessárias
 - Registrar versões de Git, Docker e Supabase CLI.
 - Guardar o resultado integral de `supabase db reset` e `supabase test db`.
-- Confirmar que os três arquivos de teste foram encontrados.
+- Confirmar que as cinco suítes pgTAP (001 a 005) foram encontradas.
 - Anotar quantos testes passaram/falharam e o código de saída.
 - Não dizer que os testes passaram se o comando não terminou com sucesso.
 
-**Estado conhecido em 28/11/2026:** 59 asserts foram escritos. A execução GitHub Actions 46160782640 foi cancelada ao iniciar o stack local; não chegou a aplicar migrations nem executar pgTAP. Portanto, ainda não existe resultado de execução PostgreSQL confirmado.
+**Estado confirmado em 28/11/2026:** a execução mais recente GitHub Actions [#72](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/46185251337) iniciou um stack Supabase local descartável, aplicou as quatro migrations e executou as cinco suítes pgTAP. Resultado: **88/88 testes aprovados** (`Files=5, Tests=88`; `Result: PASS`). As execuções #22 (59/59), #39 (75/75), #46 (84/84) e #61 (88/88) são marcos anteriores. Nenhuma migration foi aplicada a banco remoto.
 
 ## 6. Retomar o trabalho na ordem segura
 
 1. Ler `PACOTE_MESTRE_CONTINUIDADE.md` e `knowledge/DECISOES_E_HISTORICO.md`.
 2. Ler `docs/BACKUP_INVENTORY_AND_GAPS.md` e conferir se há materiais externos a recuperar.
 3. Conferir `git status`, branch e último commit antes de editar.
-4. Diagnosticar a inicialização do Supabase local no GitHub Actions.
-5. Executar localmente migrations e os 59 asserts; corrigir falhas com evidência.
-6. Atualizar documentação com o resultado real.
-7. Implementar Auth, Storage, Edge Functions, RSVP, lembretes e painéis somente seguindo os documentos de segurança e as dependências.
-8. Validar o fluxo completo antes do piloto gratuito previsto para março de 2027.
-9. Não anunciar nem vender serviços antes da implementação e validação ponta a ponta.
+4. Consultar a execução confirmada 46171175888 e repetir a suíte local quando houver mudanças em migrations/testes.
+5. Manter a documentação sincronizada com os resultados reais de cada execução.
+6. Implementar Auth, Storage, Edge Functions, RSVP, lembretes e painéis somente seguindo os documentos de segurança e as dependências.
+7. Validar o fluxo completo antes do piloto gratuito previsto para março de 2027.
+8. Não anunciar nem vender serviços antes da implementação e validação ponta a ponta.
 
 ## 7. Recuperar fotos, artes e outros ativos
 
