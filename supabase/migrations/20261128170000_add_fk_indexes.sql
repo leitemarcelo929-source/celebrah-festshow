@@ -1,6 +1,6 @@
 -- CELEBRAH FESTSHOW — índices de suporte às chaves estrangeiras.
 -- Migration aditiva: melhora consultas e operações de cascata sem alterar dados.
--- Ainda não aplicada em banco; validar em Supabase LOCAL antes de qualquer ambiente hospedado.
+-- Aplicada e testada somente em Supabase LOCAL descartável no CI em 06/12/2026; não aplicada a ambiente hospedado.
 
 create index if not exists events_tenant_client_fk_idx
   on public.events (tenant_id, client_id)
