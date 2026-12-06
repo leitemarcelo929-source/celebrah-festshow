@@ -49,8 +49,8 @@ A gestão de vínculos e os registros de auditoria ficam restritos ao servidor. 
 
 - Esta migration é um primeiro núcleo, não o banco final completo.
 - Ainda não há projeto Supabase dedicado à CELEBRAH FESTSHOW. O único projeto Supabase disponível identificado pertence ao projeto separado `convite-minecraft`; ele não será reutilizado.
-- A migration ainda não foi aplicada nem testada contra um banco real.
-- Faltam testes automatizados de RLS entre dois tenants, testes de constraints, políticas do Storage e revisão independente de segurança.
+- As quatro migrations foram aplicadas e as cinco suítes pgTAP passaram em Supabase local descartável: 90/90 verificações no workflow [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932). Isso não equivale a implantação ou homologação em ambiente remoto.
+- Os cenários RLS, constraints, snapshots e totais cobertos passaram; permanecem pendentes Auth ponta a ponta, Storage, Edge Functions, revisão independente e testes completos dos fluxos.
 - Faltam Auth, convite público, RSVP, lembretes e integrações externas.
 - Não ativar pagamentos, mensagens reais ou divulgação comercial nesta fase.
 
@@ -66,10 +66,8 @@ A gestão de vínculos e os registros de auditoria ficam restritos ao servidor. 
 
 ## Próxima sequência
 
-1. Executar as três suítes pgTAP existentes em Supabase local e corrigir eventuais falhas.
-2. Validar migrations, constraints e índices com PostgreSQL; revisar o plano de execução após existirem dados de teste representativos.
-3. Implementar provisionamento seguro do tenant/owner conforme `docs/PROVISIONING_SPEC.md`.
-4. Implementar Auth e painel administrativo básico com dados sintéticos.
-5. Implementar políticas de Storage conforme `docs/STORAGE_SECURITY_SPEC.md` antes de habilitar uploads.
-6. Implementar clientes, eventos e pedidos antes de convites públicos.
-7. Adicionar convites, RSVP e lembretes com endpoints server-side e testes ponta a ponta.
+1. Implementar provisionamento seguro do tenant/owner conforme `docs/PROVISIONING_SPEC.md`, com transação atômica, identidade validada e auditoria server-side.
+2. Implementar e testar Auth, sessão e rotas protegidas com dados sintéticos.
+3. Implementar políticas de Storage conforme `docs/STORAGE_SECURITY_SPEC.md` antes de habilitar uploads.
+4. Implementar clientes, eventos e pedidos no painel, mantendo RLS e testes CRUD por papel.
+5. Adicionar convites, RSVP e lembretes por endpoints server-side e testes ponta a ponta.
