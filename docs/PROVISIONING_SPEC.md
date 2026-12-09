@@ -1,6 +1,6 @@
 # Especificação de provisionamento — tenants e memberships
 
-**Estado:** contrato técnico para implementação futura. Nenhuma Edge Function de provisionamento foi implementada ou publicada.
+**Estado:** contrato implementado em parte: RPC transacional e Edge Function server-side implementadas e validadas em CI local; ainda não publicadas em projeto remoto.
 
 ## Objetivo e limite de confiança
 
@@ -63,4 +63,4 @@ Saída mínima: tenant_id recém-criado, membership_id recém-criado, role owner
 
 ## Gate
 
-Esta especificação não habilita provisionamento real. O núcleo SQL e as cinco suítes pgTAP foram validados em Supabase local descartável (90/90), mas ainda faltam a implementação server-side, testes de Auth ponta a ponta, revisão de segurança e um ambiente Supabase dedicado. Até concluir esses gates, criação de tenant e gestão de equipe permanecem indisponíveis na interface.
+Esta especificação não habilita provisionamento em produção. RPC, Edge Function e testes HTTP ponta a ponta foram validados em Supabase local descartável (102/102 pgTAP e 25/25 HTTP na execução #158). Ainda faltam revisão de segurança, antiabuso, projeto Supabase dedicado, configuração real de Auth/CORS, telas de cadastro/login e testes no ambiente de homologação. Até concluir esses gates, criação de tenant e gestão de equipe permanecem indisponíveis na interface.

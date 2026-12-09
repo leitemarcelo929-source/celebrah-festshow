@@ -23,12 +23,16 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `docs/SECURITY_REVIEW.md`: revisão estática dos controles existentes e riscos ainda abertos; não substitui testes executados.
 - `docs/CATALOG_SPEC.md`: escopo de trabalho dos pacotes e adicionais, ainda sem preços e sem liberação comercial.
 - `docs/PILOT_RUNBOOK.md`: roteiro operacional e critérios de aprovação do evento-piloto de março de 2027.
-- `supabase/tests/001_core_security_contract.test.sql`: suíte pgTAP estrutural — 28 verificações aprovadas na execução local isolada de 06/12/2026.
 - `supabase/tests/001_core_security_contract.test.sql`: suíte estrutural — 28 verificações aprovadas.
 - `supabase/tests/002_multi_tenant_rls.test.sql`: suíte comportamental de isolamento/permissões — 20 verificações aprovadas.
 - `supabase/tests/003_constraints_integrity.test.sql`: suíte de integridade referencial/constraints — 15 verificações aprovadas.
 - `supabase/tests/004_catalog_order_snapshot.test.sql`: catálogo ativo, snapshots e ciclo de vida dos pedidos — 16 verificações aprovadas.
 - `supabase/tests/005_order_totals_reconciliation.test.sql`: reconciliação automática de subtotal, desconto e total — 11 verificações aprovadas.
+- `supabase/tests/006_tenant_provisioning.test.sql`: contrato de acesso e provisionamento atômico.
+- `supabase/tests/007_provisioning_rate_limit.test.sql`: contrato do limitador atômico por usuário.
+- `supabase/migrations/20261209130000_secure_tenant_provisioning.sql` e `20261209150000_provisioning_rate_limit.sql`: provisionamento e rate limit.
+- `supabase/functions/provision-tenant/index.ts`: Edge Function para validar JWT, origem e e-mail confirmado e provisionar empresa/owner via RPC server-side restrito.
+- `scripts/provisioning-http-e2e.ts`, `scripts/provisioning-rate-limit-e2e.ts` e `scripts/provisioning-fail-closed-e2e.ts`: testes HTTP E2E locais do provisionamento, limite concorrente e falha segura.
 - `supabase/migrations/20261128190000_guard_order_items.sql`: proteções de snapshots e ciclo de vida dos itens.
 - `supabase/migrations/20261128200000_reconcile_order_totals.sql`: cálculo e validação dos totais a partir dos itens.
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, aplicados e testados somente no Supabase local descartável; não implantados em projeto remoto.
@@ -38,9 +42,9 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 
 A página institucional foi construída e publicada no GitHub Pages; o deploy mais recente após a integração do PR #8 foi concluído com sucesso em 06/12/2026. A conferência visual pública em diferentes navegadores e dispositivos continua sendo uma etapa de QA.
 
-Em 06/12/2026, as cinco suítes pgTAP foram executadas após as quatro migrations em Supabase local descartável pelo GitHub Actions: **90/90 verificações aprovadas** (28 + 20 + 15 + 16 + 11), execução [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932). As migrations foram aplicadas somente nesse banco local temporário; não existe implantação remota/produção confirmada.
+Em 09/12/2026, sete suítes pgTAP foram executadas após as migrations em Supabase local descartável pelo GitHub Actions: **120/120 verificações aprovadas**, execução [#196](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48421975242). As migrations foram aplicadas somente nesse banco local temporário; não existe implantação remota/produção confirmada.
 
-A plataforma operacional ainda não está implementada. Este repositório não deve ser interpretado como prova de que RSVP, lembretes, painéis, galeria, música, pagamentos ou outras integrações já funcionem.
+A plataforma operacional ainda não está implementada. A branch `feat/auth-provisioning-foundation` contém backend inicial de provisionamento, validação server-side do Cloudflare Turnstile e rate limiting atômico por usuário. Na execução [#196](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48421975242), o CI aprovou 120/120 testes pgTAP, 27/27 verificações HTTP, 4/4 verificações de rate limit concorrente, 1/1 teste fail-closed e rejeição de token Turnstile inválido. A PR #13 permanece aberta, em rascunho e não mesclada; nada foi implantado em ambiente remoto. Ainda faltam interface real de cadastro/login, CAPTCHA nativo do Supabase Auth, proteção por IP com fonte confiável, ambiente Supabase dedicado e revisão final. Este repositório não prova que RSVP, lembretes, painéis, galeria, música, pagamentos ou outras integrações estejam funcionando.
 
 ## Critérios antes de abrir vendas
 
@@ -59,3 +63,8 @@ A plataforma operacional ainda não está implementada. Este repositório não d
 ## Regra de comunicação
 
 Não anunciar, vender ou prometer funcionalidades que ainda não tenham sido implementadas e testadas. Atualizar esta documentação conforme cada etapa for concluída e validada.
+
+
+## Próxima etapa: aplicação administrativa
+
+O plano de implementação isolada do frontend, mantendo `index.html` intacto e custo zero, está em [`docs/ADMIN_FRONTEND_IMPLEMENTATION_PLAN.md`](./docs/ADMIN_FRONTEND_IMPLEMENTATION_PLAN.md). O documento é planejamento, não uma interface já implementada.

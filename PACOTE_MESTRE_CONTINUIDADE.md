@@ -66,7 +66,7 @@ A visão técnica é uma plataforma central que permita operar vários clientes/
 
 A existência de um item nesta lista no escopo não significa que ele já esteja implementado. Consulte o quadro de situação abaixo e os documentos específicos.
 
-## 5. Situação técnica consolidada em 28/11/2026
+## 5. Situação técnica consolidada em 09/12/2026
 
 ### 5.1 Repositório e arquivos existentes
 
@@ -110,17 +110,19 @@ Há uma migração adicional com 10 índices para chaves estrangeiras.
 
 ### 5.3 Testes automatizados
 
-Foram escritos 5 conjuntos pgTAP:
+Foram escritos 7 conjuntos pgTAP:
 - 001: 28 asserts — contrato estrutural;
 - 002: 20 asserts — isolamento e permissões multi-tenant;
 - 003: 15 asserts — integridade e constraints;
 - 004: 16 asserts — catálogo, snapshots e ciclo de vida dos pedidos;
 - 005: 11 asserts — reconciliação de subtotal, desconto e total;
-- **Total: 90 asserts.**
+- 006: 12 asserts — provisionamento seguro;
+- 007: 18 asserts — rate limiting;
+- **Total: 120 asserts na branch de provisionamento.**
 
 Em 06/12/2026, a regressão completa foi executada em PostgreSQL/Supabase local descartável pelo GitHub Actions após as quatro migrations. A execução [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932) iniciou o Supabase local, aplicou as quatro migrations, executou as cinco suítes e encerrou o stack. O artefato confirmou `Files=5, Tests=90` e `Result: PASS`.
 
-**Resultado atual: 90/90 testes pgTAP aprovados em ambiente local descartável.** As proteções de snapshots/ciclo de vida e reconciliação de totais foram integradas à `main` pela PR #6. Isso não significa que o banco esteja implantado em projeto remoto ou pronto para produção.
+**Resultado atual: 120/120 testes pgTAP aprovados em ambiente local descartável na branch `feat/auth-provisioning-foundation` (execução #196).** As proteções de snapshots/ciclo de vida e reconciliação de totais foram integradas à `main` pela PR #6. Isso não significa que o banco esteja implantado em projeto remoto ou pronto para produção.
 
 ### 5.4 Site, autenticação, armazenamento e painéis
 
@@ -128,11 +130,17 @@ Em 06/12/2026, a regressão completa foi executada em PostgreSQL/Supabase local 
 - Autenticação de usuários: ainda não implementada/validada como fluxo completo.
 - Storage: regras e desenho de segurança documentados; bucket e políticas ainda não criados/validados.
 - Painel administrativo: existe especificação, mas não há comprovação de interface funcional implementada.
-- Provisionamento de tenants e membros: contrato especificado, não fluxo de produção validado.
+- Provisionamento de tenants e membros: backend inicial implementado na branch de trabalho e validado em CI local; não implantado em produção.
 - Rotinas de retenção, exclusão, solicitações de titulares e resposta a incidentes: documentadas como desenho; não estão implementadas.
 - Edge Functions para convites/RSVP e lembretes: não há comprovação de implementação funcional neste snapshot.
 
 Não transformar especificações em alegações de produto pronto.
+
+### 5.5 Primeira implementação de provisionamento (branch em validação)
+
+Na branch `feat/auth-provisioning-foundation` foi preparada a primeira camada de provisionamento: migration com RPC atômico restrito a `service_role`, Edge Function que valida JWT pelo Supabase Auth e teste pgTAP adicional. A implementação cria tenant, primeiro membership fixo como `owner` e log de auditoria em uma única transação. O RPC não concede execução a `anon` ou `authenticated`.
+
+**Estado:** código versionado na branch e validado pelo CI em ambiente local descartável; PR #13 permanece aberta, em rascunho e não mesclada. Não implantado e não conectado a projeto Supabase remoto. O backend inclui RPC atômico de provisionamento, Edge Function com JWT/e-mail confirmado/Turnstile, rate limiting por usuário (5 tentativas/15 minutos) e resposta fail-closed. A execução [#196](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48421975242) aprovou type-check Deno, migrações, 120/120 testes pgTAP, 27/27 verificações HTTP, 4/4 verificações concorrentes do limitador e 1/1 teste fail-closed. Continuam pendentes a interface real de cadastro/login, CAPTCHA nativo do Supabase Auth, proteção por IP com origem confiável, ambiente remoto dedicado e revisão final. Não publicar nem habilitar para clientes.
 
 ## 6. Documentação técnica existente
 
@@ -194,8 +202,11 @@ Após cada marco importante:
 
 Executar na ordem, mantendo evidências:
 
-1. Revisar e implementar Auth e provisionamento server-side com testes de aceite.
-2. Implementar Storage privado, buckets e políticas com testes de acesso.
+1. Concluir revisão de segurança da base de provisionamento implementada na branch feat/auth-provisioning-foundation.
+2. Concluir os gates antiabuso restantes: CAPTCHA nativo do Supabase Auth, integração do widget Turnstile na interface e definição segura de limite por IP; o backend Turnstile + rate limit por usuário + fail-closed já está implementado e testado na branch.
+3. Criar aplicação administrativa separada e implementar Auth, sessão e rotas protegidas; este repositório ainda não contém o frontend do painel.
+4. Criar ambiente Supabase exclusivo da CELEBRAH somente após autorização; configurar Auth, redirects e CORS no domínio definitivo.
+5. Implementar Storage privado, buckets e políticas com testes de acesso.
 6. Implementar Edge Functions para acesso público por token, RSVP e lembretes.
 7. Implementar painéis administrativos e operacionais.
 8. Implementar biblioteca de modelos e motor central de convites.
@@ -222,4 +233,68 @@ Não enviar mensagens frequentes apenas para dizer que está trabalhando. Consol
 
 ---
 
-**Fim do pacote mestre.** Este documento é a referência de transferência consolidada em 28/11/2026; deve ser atualizado sempre que decisões ou o estado técnico mudarem.
+**Fim do pacote mestre.** Este documento é a referência de transferência; as atualizações técnicas posteriores abaixo prevalecem sobre snapshots históricos anteriores.
+
+
+## Atualização técnica — 09/12/2026 (testes HTTP)
+
+- Criado `scripts/provisioning-http-e2e.ts` para testar a Edge Function por HTTP contra Supabase local descartável.
+- Workflow atualizado para manter `verify_jwt = true`, servir a função local, criar usuários de teste via Auth local e verificar CORS, autenticação, e-mail confirmado, validações, criação, duplicidade, identidade forjada e persistência.
+- Type-check do harness e relatório HTTP adicionados ao CI. Primeira execução dessa etapa aguarda resultado; não declarar testes HTTP aprovados antes do CI verde.
+- Execução anterior #146 aprovou Supabase local, Deno, migrations e pgTAP: 102/102 verificações.
+- PR #13 permanece em rascunho e sem merge. Nenhum banco remoto foi acessado; `main` e `index.html` permanecem preservados.
+
+
+## Atualização técnica — 09/12/2026 (provisionamento E2E aprovado)
+
+- Execução GitHub Actions #158 concluída com sucesso integral.
+- Testes pgTAP: 102/102 aprovados.
+- Testes HTTP de ponta a ponta: 25/25 aprovados, incluindo OPTIONS/preflight, bloqueio de Origin no POST, JWT ausente/inválido, e-mail não confirmado, payloads inválidos, criação, slug duplicado, identidade forjada e persistência tenant/membership/auditoria.
+- Relatório: https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48315233742/artifacts/16288714696
+- Execução #159 repetiu com sucesso as etapas principais; execução #160 está pendente para validar o commit documental mais recente.
+- Documentos de implementação e especificação atualizados para refletir o estado real.
+- O inventário do workspace Lovable mostrou somente o projeto “Convite Minecraft Joao Victor Victor Hugo”; nenhum projeto de aplicação CELEBRAH foi localizado. O projeto Minecraft e seu banco permanecem proibidos para reutilização.
+- Próximo bloqueio de produto: criar uma aplicação administrativa própria da CELEBRAH. O repositório atual contém a página institucional e backend/migrations/docs, mas não contém frontend de painel.
+- PR #13 continua draft e sem merge. Nenhum Supabase remoto criado/alterado; main e index.html preservados.
+
+## Atualização técnica — 09/12/2026 (execução #161 e revisão de segurança)
+
+- Execução GitHub Actions [#161](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48315916302) concluída com sucesso no HEAD atual da PR #13.
+- Type-check da Edge Function e do harness: aprovado; migrations locais aplicadas; pgTAP: 102/102; HTTP E2E: 25/25.
+- A PR #13 permanece aberta e em rascunho. Nenhum merge, deploy ou acesso a Supabase remoto foi realizado.
+- Revisão estática confirmou que a Edge Function valida JWT com Auth, exige e-mail confirmado, deriva o usuário do token validado e usa a chave privilegiada apenas no servidor para chamar o RPC restrito.
+- **Bloqueio de segurança antes de cadastro público:** Turnstile e rate limiting distribuído ainda estão apenas documentados no plano antiabuso; não foram implementados nem testados. O endpoint não deve ser publicado/ativado para clientes até essa proteção e seus testes de falha segura estarem concluídos.
+- O frontend administrativo próprio da CELEBRAH também continua pendente. O protótipo Lovable é separado, visual e não está conectado ao backend.
+- Regra de custo zero mantida: nenhum plano, crédito, domínio, hospedagem ou serviço pago foi contratado nesta etapa.
+
+## Atualização técnica — 09/12/2026 (Turnstile antirobô)
+
+- A Edge Function `provision-tenant` passou a exigir `turnstile_token` e validar o token diretamente no Siteverify da Cloudflare antes de autenticar/provisionar.
+- Timeout externo de 5 segundos; falha fechada: segredo ausente ou serviço indisponível retorna 503; token inválido/reutilizado retorna 403; token ausente/malformado retorna 400.
+- O hostname pode ser fixado via `TURNSTILE_EXPECTED_HOSTNAME`; a chave secreta é somente server-side.
+- O CI usa a chave oficial de teste da Cloudflare exclusivamente no Supabase local descartável. Não usar chave de teste em produção.
+- Harness HTTP ampliado para testar token ausente e inválido. Execução #165 estava em andamento e #166 aguardava a fila no momento deste registro; ainda não declarar os novos testes aprovados.
+- A interface pública ainda não tem widget Turnstile conectado porque o frontend administrativo próprio não existe no repositório.
+- Rate limiting distribuído por usuário/IP permanece pendente e obrigatório antes de qualquer cadastro público. Nenhum endpoint foi implantado ou habilitado.
+- Fontes técnicas: Supabase Cloudflare Turnstile e Cloudflare server-side validation/testing. A solução deve permanecer dentro do plano gratuito; não contratar créditos/serviços pagos.
+
+## Correção de validação — 09/12/2026 (Turnstile)
+
+- A execução #165 falhou no type-check Deno porque o tipo do payload ainda não declarava `turnstile_token`. O log foi consultado; não houve falha nos testes funcionais, pois eles foram ignorados após o erro de compilação.
+- Corrigido no commit `f45b9098b625ea34bc9d5863e581dc556c501619`, incluindo o campo opcional no tipo do payload.
+- Execuções #166 (HEAD com correção de tipagem) e #167 (atualização documental posterior) ficaram aguardando a fila no momento deste registro. Não declarar a integração Turnstile aprovada até a conclusão de uma dessas execuções.
+
+
+## Atualização de continuidade — 09/12/2026, execução #196
+
+Esta atualização prevalece sobre registros históricos anteriores que ainda indiquem CAPTCHA/Turnstile, rate limiting ou testes HTTP como inteiramente pendentes.
+
+- CI #196 aprovado: 120/120 pgTAP, 27/27 HTTP E2E, 4/4 verificações de rate limit concorrente, 1/1 fail-closed e rejeição de token Turnstile inválido.
+- Backend de provisionamento, desafio Turnstile server-side, rate limit por usuário (5/15 min) e falha segura estão implementados na branch `feat/auth-provisioning-foundation`.
+- PR #13 permanece draft, aberta e não mesclada. Nenhum deploy ou projeto Supabase remoto foi criado/alterado.
+- Pendências para cadastro público: interface real de cadastro/login, widget Turnstile no frontend, CAPTCHA nativo do Supabase Auth, fonte confiável para rate limit por IP, ambiente dedicado e revisão final.
+- O CORS exato no runtime hospedado ainda não foi validado; o gateway Supabase local (Kong 2.8.1) sobrescreve o cabeçalho CORS. O bloqueio de POST com Origin não permitida foi testado separadamente.
+- Regra de custo zero permanece: não contratar, assinar, comprar créditos ou criar infraestrutura paga. Não usar o projeto Supabase do convite Minecraft.
+- Não fornecer link de cadastro funcional nem abrir cadastro público enquanto as pendências acima não forem concluídas e testadas.
+
+Evidência CI: https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48421975242

@@ -10,10 +10,9 @@ on:
 permissions:
   contents: read
 
-# Preserve an active database validation run when another commit arrives.
-# New runs wait in the same concurrency group instead of cancelling the current run.
+# Keep the active database validation run; newer commits wait in the same group.
 concurrency:
-  group: database-tests-${{ github.ref }}
+  group: database-tests-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -24,6 +23,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Deno for Edge Function type-checking
+        uses: denoland/setup-deno@v2
 
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
@@ -39,6 +41,18 @@ jobs:
             exit 1
           fi
 
+      - name: Type-check provisionamento server-side
+        run: deno check supabase/functions/provision-tenant/index.ts
+
+      - name: Type-check HTTP E2E harness
+        run: deno check scripts/provisioning-http-e2e.ts
+
+      - name: Type-check rate limit E2E harness
+        run: deno check scripts/provisioning-rate-limit-e2e.ts
+
+      - name: Type-check fail-closed E2E harness
+        run: deno check scripts/provisioning-fail-closed-e2e.ts
+
       - name: Apply migrations to local database
         run: supabase db reset
 
@@ -48,6 +62,88 @@ jobs:
           set -o pipefail
           supabase test db 2>&1 | tee database-test-results.log
 
+      - name: Run provisioning HTTP end-to-end tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          export API_URL ANON_KEY SERVICE_ROLE_KEY JWT_SECRET DB_URL
+          E2E_ORIGIN="https://celebrah-e2e.example.invalid"
+          ENV_FILE="$RUNNER_TEMP/celebrah-provisioning-e2e.env"
+          FUNCTION_LOG="$RUNNER_TEMP/celebrah-function-serve.log"
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\nALLOWED_ORIGIN=%s\nTURNSTILE_SECRET_KEY=%s\n' \
+            "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" "$E2E_ORIGIN" \
+            "1x0000000000000000000000000000000AA" > "$ENV_FILE"
+          chmod 600 "$ENV_FILE"
+
+          supabase functions serve --env-file "$ENV_FILE" > "$FUNCTION_LOG" 2>&1 &
+          FUNCTION_PID=$!
+          RATE_LIMIT_REVOKED=0
+          cleanup() {
+            if [ "$RATE_LIMIT_REVOKED" -eq 1 ]; then
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -c "GRANT EXECUTE ON FUNCTION public.check_provisioning_rate_limit(uuid, integer, integer) TO service_role;" >/dev/null || true
+            fi
+            kill "$FUNCTION_PID" 2>/dev/null || true
+            wait "$FUNCTION_PID" 2>/dev/null || true
+            rm -f "$ENV_FILE"
+          }
+          trap cleanup EXIT
+
+          READY=0
+          for attempt in $(seq 1 45); do
+            HTTP_CODE="$(curl -sS -o /dev/null -w '%{http_code}' \
+              -H "apikey: $ANON_KEY" "$API_URL/functions/v1/provision-tenant" || true)"
+            if [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "405" ]; then
+              READY=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$READY" -ne 1 ]; then
+            echo "Edge Function local não ficou pronta. Diagnóstico sem variáveis de ambiente:"
+            tail -n 50 "$FUNCTION_LOG" || true
+            exit 1
+          fi
+
+          set -o pipefail
+          deno run --allow-net --allow-env scripts/provisioning-http-e2e.ts 2>&1 | tee provisioning-http-e2e.log
+
+          deno run --allow-net --allow-env scripts/provisioning-rate-limit-e2e.ts 2>&1 | tee provisioning-rate-limit-e2e.log
+
+          # Simula indisponibilidade do RPC somente no banco local descartável.
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "REVOKE EXECUTE ON FUNCTION public.check_provisioning_rate_limit(uuid, integer, integer) FROM service_role;"
+          RATE_LIMIT_REVOKED=1
+          deno run --allow-net --allow-env scripts/provisioning-fail-closed-e2e.ts 2>&1 | tee provisioning-fail-closed-e2e.log
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "GRANT EXECUTE ON FUNCTION public.check_provisioning_rate_limit(uuid, integer, integer) TO service_role;"
+          RATE_LIMIT_REVOKED=0
+
+          # O segredo 1x da Cloudflare sempre aprova; o teste negativo usa
+          # um segundo servidor isolado com o segredo oficial 2x (sempre rejeita).
+          kill "$FUNCTION_PID" 2>/dev/null || true
+          wait "$FUNCTION_PID" 2>/dev/null || true
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\nALLOWED_ORIGIN=%s\nTURNSTILE_SECRET_KEY=%s\n' \
+            "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" "$E2E_ORIGIN" \
+            "2x0000000000000000000000000000000AA" > "$ENV_FILE"
+          chmod 600 "$ENV_FILE"
+          supabase functions serve --env-file "$ENV_FILE" > "$FUNCTION_LOG" 2>&1 &
+          FUNCTION_PID=$!
+          READY=0
+          for attempt in $(seq 1 45); do
+            HTTP_CODE="$(curl -sS -o /dev/null -w '%{http_code}' \
+              -H "apikey: $ANON_KEY" "$API_URL/functions/v1/provision-tenant" || true)"
+            if [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "405" ]; then
+              READY=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$READY" -ne 1 ]; then
+            echo "Edge Function com chave de rejeição não ficou pronta:"
+            tail -n 50 "$FUNCTION_LOG" || true
+            exit 1
+          fi
+          deno run --allow-net --allow-env scripts/turnstile-invalid-e2e.ts 2>&1 | tee turnstile-invalid-e2e.log
+
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4
@@ -55,10 +151,15 @@ jobs:
           name: celebrah-database-test-report
           path: |
             database-test-results.log
-            supabase-start.log
+            provisioning-http-e2e.log
+            provisioning-rate-limit-e2e.log
+            provisioning-fail-closed-e2e.log
+            turnstile-invalid-e2e.log
           if-no-files-found: ignore
           retention-days: 14
 
       - name: Stop local Supabase stack
         if: always()
         run: supabase stop --no-backup > /dev/null 2>&1 || true
+
+# Re-run validation after correcting the Turnstile E2E environment setup.
