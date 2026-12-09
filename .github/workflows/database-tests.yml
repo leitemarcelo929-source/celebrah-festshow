@@ -31,7 +31,7 @@ jobs:
       - name: Set up Node.js for admin frontend
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: admin/package.json
 
@@ -112,6 +112,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     steps:
       - name: Checkout frontend branch head
         uses: actions/checkout@v4
@@ -121,14 +122,17 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Generate exact dependency lockfile
         working-directory: admin
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
-      - name: Commit lockfile only to the frontend branch
+      - name: Commit lockfile and validate updated branch
         shell: bash
+        env:
+          TARGET_BRANCH: ${{ github.event.pull_request.head.ref }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -137,5 +141,8 @@ jobs:
             echo "Lockfile already versioned; nothing to commit."
           else
             git commit -m "chore(admin): version npm dependency lockfile"
-            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
+            git fetch origin "$TARGET_BRANCH"
+            git rebase FETCH_HEAD
+            git push origin "HEAD:$TARGET_BRANCH"
+            gh workflow run database-tests.yml --ref "$TARGET_BRANCH" --repo "$GITHUB_REPOSITORY"
           fi
