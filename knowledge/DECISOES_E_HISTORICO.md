@@ -116,3 +116,14 @@ Para completar o arquivo histórico, o proprietário deve exportar o histórico 
 ## 9. Instrução de continuidade
 
 Quem assumir deve ler o pacote mestre, este histórico e o manual de recuperação. Em seguida, inspecionar o repositório e verificar o estado atual no GitHub antes de agir. Prioridade técnica seguinte: implementar e testar Auth/provisionamento server-side e Storage privado, mantendo regressão automatizada. O banco continua validado apenas em ambiente local descartável; não declarar prontidão para produção antes dos testes ponta a ponta. Manter o piloto gratuito de março de 2027 como marco de validação e não abrir vendas antes da validação ponta a ponta.
+
+
+## 10. Registro de sessão — 09/12/2026
+
+- Implementada na branch `feat/provisionamento-tenant-owner` a função transacional de provisionamento do tenant e primeiro owner.
+- Revisão de segurança moveu a função privilegiada para o schema interno `private`, revogou acesso de `PUBLIC` e `anon` e manteve execução somente para `authenticated`.
+- Criada a suíte 006 com 13 verificações planejadas.
+- A primeira versão, ainda no schema `public`, passou em 100/100 testes; esse resultado não valida a versão endurecida.
+- No encerramento, o CI do commit `78487bfcdd2a25daf98f23aeb4b153243dc1cd18` estava em andamento, antes da etapa de aplicar migrations e executar pgTAP. Resultado da versão endurecida: **pendente**.
+- PR #12 está aberta em rascunho; nenhuma alteração foi mesclada em `main` e nenhuma migration foi aplicada a banco remoto.
+- Próxima ação: acompanhar o workflow 48228293687, corrigir se necessário e confirmar os resultados antes de iniciar Auth.
