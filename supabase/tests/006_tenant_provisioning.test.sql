@@ -65,11 +65,11 @@ select is(
 );
 
 select throws_ok(
-  $select public.provision_tenant_secure(
+  $test$select public.provision_tenant_secure(
     '66666666-6666-4666-8666-666666666666',
     'Empresa inválida',
     'Slug com espaços'
-  )$$,
+  )$test$,
   '22023',
   null,
   'rejeita slug fora do formato permitido'
