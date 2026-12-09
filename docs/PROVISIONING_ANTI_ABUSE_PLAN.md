@@ -47,6 +47,12 @@ Os números finais devem ser escolhidos antes do lançamento, com base no volume
 - Projeto Supabase exclusivo CELEBRAH, CAPTCHA nativo do Auth ativo, limites de Auth revisados, CORS com domínio final e configuração de Auth revisada.
 - Revisão dos logs e dos mecanismos de recuperação para falso positivo.
 
+## Ponto de verificação adicional — CORS local
+
+O artefato do CI #190 registrou `Access-Control-Allow-Origin: *` tanto no preflight quanto na resposta POST, embora a Edge Function defina `ALLOWED_ORIGIN` com o domínio de teste. O teste atual valida o bloqueio HTTP de uma origem diferente, mas não exige que o cabeçalho CORS de resposta corresponda exatamente à origem permitida. Isso pode decorrer da camada local de gateway/runtime ou da configuração de ambiente; a evidência atual não permite concluir a causa.
+
+**Ação pendente:** investigar a origem do cabeçalho curinga e adicionar uma asserção de CORS estrita no E2E antes de considerar a política de origem concluída. Não flexibilizar a validação de origem nem tratar CORS como substituto de autenticação/autorização.
+
 ## Investigação de IP confiável — 09/12/2026
 
 A documentação pública consultada não estabelece um contrato de confiança para o cabeçalho de IP recebido diretamente por uma Edge Function hospedada. A referência de observabilidade lista `cf-connecting-ip` entre os cabeçalhos capturados pelo API Gateway, mas a lista de cabeçalhos registrados não comprova que um valor enviado pelo cliente seja sempre removido/sobrescrito antes de chegar ao runtime. A documentação de encaminhamento `Sb-Forwarded-For` é específica do Supabase Auth e não autoriza reutilizar esse mecanismo no endpoint de Edge Functions.
