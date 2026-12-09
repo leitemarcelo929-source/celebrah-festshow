@@ -62,6 +62,7 @@ try {
   const other = await createTestUser(true);
   const unconfirmed = await createTestUser(false);
   const slug = `e2e-${crypto.randomUUID().replaceAll("-", "").slice(0, 24)}`;
+  const pendingSlug = `${slug}-pending`;
 
   const preflight = await call("OPTIONS", { origin: allowedOrigin });
   check(preflight.status === 200, "OPTIONS permitido retorna 200");
@@ -96,9 +97,14 @@ try {
   const unconfirmedResponse = await call("POST", {
     token: unconfirmed.token,
     origin: allowedOrigin,
-    body: JSON.stringify({ name: "E-mail pendente", slug: `${slug}-pending` }),
+    body: JSON.stringify({ name: "E-mail pendente", slug: pendingSlug }),
   });
   check(unconfirmedResponse.status === 403, "usuário sem e-mail confirmado retorna 403");
+  const { data: pendingTenants, error: pendingTenantError } = await admin
+    .from("tenants")
+    .select("id")
+    .eq("slug", pendingSlug);
+  check(!pendingTenantError && pendingTenants?.length === 0, "usuário sem confirmação não cria tenant");
 
   const malformed = await call("POST", {
     token: owner.token,
@@ -176,6 +182,16 @@ try {
   check(
     memberships?.[0]?.user_id === owner.user.id && memberships?.[0]?.role === "owner",
     "membership pertence ao usuário do JWT e mantém papel owner",
+  );
+
+  const { data: ownerMemberships, error: ownerMembershipError } = await admin
+    .from("memberships")
+    .select("user_id, role")
+    .eq("tenant_id", tenantId);
+  check(
+    !ownerMembershipError && ownerMemberships?.length === 1 &&
+      ownerMemberships[0]?.user_id === owner.user.id && ownerMemberships[0]?.role === "owner",
+    "tenant válido tem somente o membership owner do usuário autenticado",
   );
 
   const { data: tenantRows, error: tenantError } = await admin
