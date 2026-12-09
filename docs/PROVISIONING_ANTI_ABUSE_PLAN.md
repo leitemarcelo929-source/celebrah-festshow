@@ -1,6 +1,6 @@
 # Plano antiabuso — cadastro e provisionamento CELEBRAH
 
-**Estado:** Turnstile e rate limiting por usuário validados no CI. Teste automatizado de fail-closed adicionado à branch e aguardando execução. Proteção por IP permanece pendente e é bloqueio para cadastro público. Nada foi implantado ou habilitado em produção.  
+**Estado:** Turnstile, rate limiting por usuário e teste automatizado de fail-closed validados no CI até a execução #196. Proteção por IP permanece pendente e é bloqueio para cadastro público. CAPTCHA nativo do Supabase Auth e interface de cadastro ainda não foram integrados. Nada foi implantado ou habilitado em produção.  
 **Escopo:** proteger cadastro e criação da primeira empresa antes de abrir o acesso público.
 
 ## Por que precisamos de camadas
@@ -29,6 +29,8 @@ Os números finais devem ser escolhidos antes do lançamento, com base no volume
 
 ## Evidências de CI
 
+- Execução #196: [workflow concluído com sucesso](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48421975242). Sete suítes pgTAP: **120/120**; provisionamento HTTP: **27/27**; rate limit concorrente: **4/4**; fail-closed do RPC: **1/1**; token Turnstile inválido: HTTP 403.
+- Execução #194: [workflow concluído com sucesso](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48421313672), com 120/120 pgTAP, 27/27 HTTP, 4/4 rate limit e 1/1 fail-closed.
 - Execução #185: [workflow concluído com sucesso](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48323531315).
 - Type-check da Edge Function e dos dois harnesses E2E: aprovado.
 - Sete suítes pgTAP: **120/120 testes aprovados**, incluindo a nova suíte de rate limit.
