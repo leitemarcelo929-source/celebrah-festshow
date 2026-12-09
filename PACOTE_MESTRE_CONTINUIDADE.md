@@ -110,17 +110,19 @@ Há uma migração adicional com 10 índices para chaves estrangeiras.
 
 ### 5.3 Testes automatizados
 
-Foram escritos 6 conjuntos pgTAP:
+Foram escritos 7 conjuntos pgTAP:
 - 001: 28 asserts — contrato estrutural;
 - 002: 20 asserts — isolamento e permissões multi-tenant;
 - 003: 15 asserts — integridade e constraints;
 - 004: 16 asserts — catálogo, snapshots e ciclo de vida dos pedidos;
 - 005: 11 asserts — reconciliação de subtotal, desconto e total;
-- **Total: 102 asserts após a adição da suíte 006 na branch de provisionamento.**
+- 006: 12 asserts — provisionamento seguro;
+- 007: 18 asserts — rate limiting;
+- **Total: 120 asserts na branch de provisionamento.**
 
 Em 06/12/2026, a regressão completa foi executada em PostgreSQL/Supabase local descartável pelo GitHub Actions após as quatro migrations. A execução [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932) iniciou o Supabase local, aplicou as quatro migrations, executou as cinco suítes e encerrou o stack. O artefato confirmou `Files=5, Tests=90` e `Result: PASS`.
 
-**Resultado atual: 102/102 testes pgTAP aprovados em ambiente local descartável na branch `feat/auth-provisioning-foundation` (execução #139).** As proteções de snapshots/ciclo de vida e reconciliação de totais foram integradas à `main` pela PR #6. Isso não significa que o banco esteja implantado em projeto remoto ou pronto para produção.
+**Resultado atual: 120/120 testes pgTAP aprovados em ambiente local descartável na branch `feat/auth-provisioning-foundation` (execução #196).** As proteções de snapshots/ciclo de vida e reconciliação de totais foram integradas à `main` pela PR #6. Isso não significa que o banco esteja implantado em projeto remoto ou pronto para produção.
 
 ### 5.4 Site, autenticação, armazenamento e painéis
 
@@ -128,7 +130,7 @@ Em 06/12/2026, a regressão completa foi executada em PostgreSQL/Supabase local 
 - Autenticação de usuários: ainda não implementada/validada como fluxo completo.
 - Storage: regras e desenho de segurança documentados; bucket e políticas ainda não criados/validados.
 - Painel administrativo: existe especificação, mas não há comprovação de interface funcional implementada.
-- Provisionamento de tenants e membros: contrato especificado, não fluxo de produção validado.
+- Provisionamento de tenants e membros: backend inicial implementado na branch de trabalho e validado em CI local; não implantado em produção.
 - Rotinas de retenção, exclusão, solicitações de titulares e resposta a incidentes: documentadas como desenho; não estão implementadas.
 - Edge Functions para convites/RSVP e lembretes: não há comprovação de implementação funcional neste snapshot.
 
@@ -138,7 +140,7 @@ Não transformar especificações em alegações de produto pronto.
 
 Na branch `feat/auth-provisioning-foundation` foi preparada a primeira camada de provisionamento: migration com RPC atômico restrito a `service_role`, Edge Function que valida JWT pelo Supabase Auth e teste pgTAP adicional. A implementação cria tenant, primeiro membership fixo como `owner` e log de auditoria em uma única transação. O RPC não concede execução a `anon` ou `authenticated`.
 
-**Estado:** código versionado na branch e validado pelo CI em ambiente local descartável; PR #13 permanece aberta, em rascunho e não mesclada. Não implantado e não conectado a projeto Supabase remoto. O endpoint exige secrets configurados no ambiente server-side. Rate limiting, interface de cadastro/login, testes HTTP ponta a ponta e ambiente remoto dedicado continuam pendentes. A execução [48311293961](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48311293961) aprovou o type-check Deno, as migrações e as seis suítes pgTAP: 102/102 verificações. Não publicar nem habilitar para clientes.
+**Estado:** código versionado na branch e validado pelo CI em ambiente local descartável; PR #13 permanece aberta, em rascunho e não mesclada. Não implantado e não conectado a projeto Supabase remoto. O backend inclui RPC atômico de provisionamento, Edge Function com JWT/e-mail confirmado/Turnstile, rate limiting por usuário (5 tentativas/15 minutos) e resposta fail-closed. A execução [#196](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48421975242) aprovou type-check Deno, migrações, 120/120 testes pgTAP, 27/27 verificações HTTP, 4/4 verificações concorrentes do limitador e 1/1 teste fail-closed. Continuam pendentes a interface real de cadastro/login, CAPTCHA nativo do Supabase Auth, proteção por IP com origem confiável, ambiente remoto dedicado e revisão final. Não publicar nem habilitar para clientes.
 
 ## 6. Documentação técnica existente
 
