@@ -93,3 +93,18 @@ A documentação atual do Supabase sobre `Sb-Forwarded-For` descreve encaminhame
 - Fail-closed do RPC: **1/1**, indisponibilidade retorna HTTP 503.
 - Turnstile inválido: rejeitado com HTTP 403.
 - Resultado: sucesso no ambiente local descartável. Não é validação de produção ou de CORS hospedado.
+
+
+## Separação entre CAPTCHA do Auth e Turnstile do provisionamento
+
+A proteção CAPTCHA nativa do Supabase Auth é uma etapa independente do Turnstile validado pela Edge Function `provision-tenant`.
+
+- **Cadastro/login/recuperação de senha:** habilitar CAPTCHA em Auth > Settings > Bot and Abuse Protection e informar a secret key do provedor. O frontend precisa renderizar o widget e enviar o token em `options.captchaToken` na chamada `supabase.auth.signUp` (e nos outros fluxos protegidos que forem usados).
+- **Criação da empresa:** depois da autenticação, a Edge Function `provision-tenant` continua exigindo seu próprio `turnstile_token` e valida-o no Cloudflare Siteverify no servidor.
+- Não reutilizar nem presumir que o token de um desafio sirva para os dois fluxos. Cada chamada protegida deve obter o token válido exigido pelo respectivo serviço.
+- O segredo do provedor fica no Supabase Auth e/ou no ambiente server-side conforme a integração; a Sitekey pública pode estar no frontend. Nunca colocar secret key ou service-role key no navegador.
+- A documentação oficial do Supabase descreve os provedores hCaptcha e Cloudflare Turnstile e demonstra o envio de `options: { captchaToken }` no `signUp`: https://supabase.com/docs/guides/auth/auth-captcha.
+
+**Estado CELEBRAH:** CAPTCHA nativo do Auth ainda não foi ativado nem testado porque não existe projeto Supabase exclusivo CELEBRAH autorizado. A interface de cadastro também não está no repositório atual; o `index.html` institucional não deve ser transformado em formulário de cadastro. Não consumir créditos Lovable nem criar projeto/serviço pago para contornar essa ausência.
+
+**Próxima etapa segura:** quando a interface real de cadastro estiver disponível no código e houver um ambiente local de teste, implementar o widget e o envio do `captchaToken`, cobrir signup com token ausente/inválido/válido em CI e só então preparar a configuração do projeto dedicado mediante autorização expressa.
