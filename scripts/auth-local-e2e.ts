@@ -25,6 +25,7 @@ const ownerEmail = `auth-owner-${crypto.randomUUID()}@example.invalid`;
 const ownerPassword = `AuthTest-${crypto.randomUUID()}-Aa9!`;
 const signupEmail = `auth-signup-${crypto.randomUUID()}@example.invalid`;
 const signupPassword = `SignupTest-${crypto.randomUUID()}-Bb8!`;
+let signupUserId: string | null = null;
 const { data: owner, error: createError } = await admin.auth.admin.createUser({
   email: ownerEmail, password: ownerPassword, email_confirm: true,
 });
@@ -47,6 +48,7 @@ try {
     email: signupEmail, password: signupPassword, options: { captchaToken },
   });
   check(!allowedSignup.error && Boolean(allowedSignup.data.user), "cadastro com token CAPTCHA de teste cria identidade");
+  signupUserId = allowedSignup.data.user?.id ?? null;
 
   const blockedRecovery = await auth.auth.resetPasswordForEmail(ownerEmail);
   check(Boolean(blockedRecovery.error), "solicitação de recuperação sem token CAPTCHA é rejeitada");
@@ -54,7 +56,5 @@ try {
   console.log(`Resultado Auth CAPTCHA E2E: ${assertions}/5 verificações aprovadas.`);
 } finally {
   await admin.auth.admin.deleteUser(owner.user.id);
-  const { data: createdSignup } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  const signupUser = createdSignup.users.find((user) => user.email === signupEmail);
-  if (signupUser) await admin.auth.admin.deleteUser(signupUser.id);
+  if (signupUserId) await admin.auth.admin.deleteUser(signupUserId);
 }
