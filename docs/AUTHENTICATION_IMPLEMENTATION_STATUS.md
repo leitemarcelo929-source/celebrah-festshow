@@ -43,3 +43,7 @@ O login/cadastro desta pasta pertence ao painel administrativo interno. Ele **n�
 O portal do cliente precisa ser criado como fluxo separado e vinculado a um pedido/evento específico. A pessoa deve receber um convite individual, confirmar o e-mail e só então obter permissão para administrar a lista de convidados daquele evento. Não pode receber acesso a outros clientes, eventos ou ao painel administrativo.
 
 A tabela `memberships` e a função `provision-tenant` representam vínculo de usuários a uma empresa (tenant); não devem ser usadas automaticamente como autorização de um contratante para editar convidados de uma festa. O portal precisará de vínculo próprio com pedido/evento, políticas RLS e testes de isolamento. Até essa implementação estar concluída, não enviar o cadastro desta tela a clientes.
+
+## Testes Auth locais
+
+O `supabase/config.toml` desta branch ativa o CAPTCHA nativo somente no Supabase local/CI com a chave dummy oficial da Cloudflare. O teste `scripts/auth-local-e2e.ts` verifica que login, cadastro e recuperação sem token são rejeitados, e que login/cadastro com o token de teste são aceitos. Essa chave não é credencial de produção e não deve ser copiada para ambiente hospedado.
