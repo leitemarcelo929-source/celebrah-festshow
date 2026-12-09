@@ -134,6 +134,7 @@ jobs:
           path: |
             database-test-results.log
             provisioning-http-e2e.log
+            turnstile-invalid-e2e.log
           if-no-files-found: ignore
           retention-days: 14
 
