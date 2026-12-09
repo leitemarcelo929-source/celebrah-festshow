@@ -105,6 +105,10 @@ try {
   const preflight = await call("OPTIONS", { origin: allowedOrigin });
   console.log("Cabeçalhos do preflight:", JSON.stringify(Object.fromEntries(preflight.headers.entries())));
   check(preflight.status === 200, "OPTIONS permitido retorna 200");
+  check(
+    preflight.headers.get("access-control-allow-origin") === allowedOrigin,
+    "preflight devolve exatamente a origem autorizada no CORS",
+  );
 
   const deniedPost = await call("POST", {
     token: owner.token,
@@ -188,7 +192,10 @@ try {
     body: JSON.stringify({ name: "Empresa E2E", slug }),
   });
   check(created.status === 201, "cadastro válido retorna 201");
-  console.log("Cabeçalho CORS da resposta POST:", created.headers.get("access-control-allow-origin") ?? "ausente");
+  check(
+    created.headers.get("access-control-allow-origin") === allowedOrigin,
+    "POST devolve exatamente a origem autorizada no CORS",
+  );
   const createdBody = await created.json();
   check(createdBody?.data?.role === "owner", "primeiro vínculo retorna papel owner");
   const tenantId = createdBody?.data?.tenant_id;
