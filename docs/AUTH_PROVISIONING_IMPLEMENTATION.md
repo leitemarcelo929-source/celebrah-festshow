@@ -24,7 +24,8 @@ A chave privilegiada nunca deve ser colocada no frontend, no GitHub Pages ou em 
 
 ## Validação automatizada
 
-GitHub Actions execução #138 — **sucesso**:
+GitHub Actions execuções #138 e #139 — **sucesso**:
+- #139 validou novamente a inicialização local, o type-check, as migrações e a suíte pgTAP após as atualizações de documentação.
 - Supabase local inicializado.
 - Type-check Deno da Edge Function aprovado.
 - Todas as migrações aplicadas.
@@ -33,7 +34,7 @@ GitHub Actions execução #138 — **sucesso**:
 
 ## Limites ainda pendentes
 
-- Testar a Edge Function HTTP ponta a ponta com JWTs válidos e inválidos.
+- Testar a Edge Function HTTP ponta a ponta com JWTs válidos e inválidos. A matriz e os critérios estão em [PROVISIONING_HTTP_E2E_PLAN.md](./PROVISIONING_HTTP_E2E_PLAN.md); o harness automatizado ainda não foi implementado.
 - Implementar e testar rate limiting distribuído e desafio anti-bot antes de expor cadastro. O desenho está em [PROVISIONING_ANTI_ABUSE_PLAN.md](./PROVISIONING_ANTI_ABUSE_PLAN.md).
 - Configurar Auth (provedores, confirmação de e-mail, redirect URLs e recuperação de conta) no projeto dedicado.
 - Definir domínio de produção e valor exato de `ALLOWED_ORIGIN`.
