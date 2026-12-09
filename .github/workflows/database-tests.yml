@@ -25,6 +25,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Deno for local Auth E2E
+        uses: denoland/setup-deno@v2
+
       - name: Set up Node.js for admin frontend
         uses: actions/setup-node@v4
         with:
@@ -52,6 +55,9 @@ jobs:
         working-directory: admin
         run: npm run build
 
+      - name: Type-check local Auth CAPTCHA E2E
+        run: deno check scripts/auth-local-e2e.ts
+
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
@@ -69,6 +75,14 @@ jobs:
       - name: Apply migrations to local database
         run: supabase db reset
 
+      - name: Run Supabase Auth CAPTCHA end-to-end tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          export API_URL ANON_KEY SERVICE_ROLE_KEY
+          deno run --allow-net --allow-env scripts/auth-local-e2e.ts 2>&1 | tee auth-local-e2e.log
+
       - name: Run pgTAP suites
         shell: bash
         run: |
@@ -82,6 +96,7 @@ jobs:
           name: celebrah-database-test-report
           path: |
             database-test-results.log
+            auth-local-e2e.log
             supabase-start.log
           if-no-files-found: ignore
           retention-days: 14
