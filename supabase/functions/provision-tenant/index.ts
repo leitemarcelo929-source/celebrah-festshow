@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "https://celebrah-festshow.github.io",
+  "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "https://leitemarcelo929-source.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -71,7 +71,7 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: authorization } },
   });
-  const { data: userData, error: authError } = await authClient.auth.getUser();
+  const accessToken = authorization.slice("Bearer ".length).trim();\n  const { data: userData, error: authError } = await authClient.auth.getUser(accessToken);
   if (authError || !userData.user) {
     return json({ error: "Sessão inválida ou expirada." }, 401);
   }
