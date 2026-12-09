@@ -1,7 +1,7 @@
 # PACOTE MESTRE DE CONTINUIDADE — CELEBRAH FESTSHOW
 
 **Documento de transferência para outro programa, agente de IA ou equipe técnica**  
-**Data de consolidação:** 28/11/2026  
+**Data de atualização:** 09/12/2026  
 **Repositório oficial:** https://github.com/leitemarcelo929-source/celebrah-festshow  
 **Backup de segurança:** branch `backup-2026-11-28-1534`
 
@@ -128,11 +128,15 @@ Em 06/12/2026, a regressão completa foi executada em PostgreSQL/Supabase local 
 - Autenticação de usuários: ainda não implementada/validada como fluxo completo.
 - Storage: regras e desenho de segurança documentados; bucket e políticas ainda não criados/validados.
 - Painel administrativo: existe especificação, mas não há comprovação de interface funcional implementada.
-- Provisionamento de tenants e membros: contrato especificado, não fluxo de produção validado.
+- Provisionamento de tenants e membros: função SQL versionada na branch `feat/provisionamento-tenant-owner` em 09/12/2026; suíte 006 ainda pendente de execução no CI. Não é fluxo de produção validado.
 - Rotinas de retenção, exclusão, solicitações de titulares e resposta a incidentes: documentadas como desenho; não estão implementadas.
 - Edge Functions para convites/RSVP e lembretes: não há comprovação de implementação funcional neste snapshot.
 
 Não transformar especificações em alegações de produto pronto.
+
+### 5.5 Atualização de 09/12/2026 — provisionamento
+
+Foram adicionados na branch `feat/provisionamento-tenant-owner` a migration `supabase/migrations/20261209010000_provision_tenant_owner.sql` e o teste `supabase/tests/006_tenant_provisioning.test.sql` (10 verificações planejadas). A função SQL cria tenant, primeiro membership `owner` e auditoria atomicamente usando `auth.uid()`, sem aceitar identidade ou papel enviados pelo navegador. **A implementação está versionada, mas ainda não foi testada pelo CI nem integrada à `main`.** Cadastro/login completo, confirmação de e-mail, sessão, recuperação de senha, Edge Function HTTP, rate limit e ambiente remoto próprio continuam pendentes. Consulte `docs/PROVISIONING_IMPLEMENTATION_STATUS.md`.
 
 ## 6. Documentação técnica existente
 
@@ -144,6 +148,7 @@ Ler todos estes documentos antes de alterar arquitetura:
 - `docs/PILOT_RUNBOOK.md` — roteiro do piloto de março de 2027;
 - `docs/SECURITY_REVIEW.md` — revisão estática de segurança, não teste de runtime;
 - `docs/PROVISIONING_SPEC.md` — contrato de provisionamento seguro de tenants/membros;
+- `docs/PROVISIONING_IMPLEMENTATION_STATUS.md` — situação da implementação SQL iniciada em 09/12/2026;
 - `docs/INDEX_REVIEW.md` — revisão estática dos índices de chaves estrangeiras;
 - `docs/STORAGE_SECURITY_SPEC.md` — desenho de segurança de armazenamento; bucket/policies não criados;
 - `docs/QA_PLAN.md` — matriz de testes;
@@ -194,7 +199,7 @@ Após cada marco importante:
 
 Executar na ordem, mantendo evidências:
 
-1. Revisar e implementar Auth e provisionamento server-side com testes de aceite.
+1. Validar no CI a migration e os testes 006 de provisionamento; depois implementar Auth ponta a ponta e concluir os testes de aceite.
 2. Implementar Storage privado, buckets e políticas com testes de acesso.
 6. Implementar Edge Functions para acesso público por token, RSVP e lembretes.
 7. Implementar painéis administrativos e operacionais.
