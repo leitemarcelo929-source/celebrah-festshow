@@ -133,3 +133,13 @@ Quem assumir deve ler o pacote mestre, este histórico e o manual de recuperaç�
 - Adicionada Edge Function `provision-tenant`, com validação de JWT via Auth e credencial privilegiada somente no servidor.
 - Adicionada suíte pgTAP 006 com verificações de ACL, criação de owner, auditoria, slug inválido/duplicado e usuário inexistente.
 - CI aprovado na execução 48311293961 com 102/102 verificações; nenhuma infraestrutura remota foi criada ou alterada.
+
+
+## 09/12/2026 — harness HTTP E2E do provisionamento
+
+- Implementado `scripts/provisioning-http-e2e.ts` com usuários descartáveis e tokens emitidos pelo Auth local.
+- Integrado ao workflow CI com `supabase functions serve --env-file`, mantendo validação JWT ativa e usando apenas chaves do stack local.
+- Cobertura automatizada inclui CORS/origem, métodos, autenticação, e-mail confirmado, corpo inválido/grande, cadastro, slug duplicado, identidade forjada e persistência tenant/membership/auditoria.
+- Type-check do harness e artefato de relatório adicionados. A primeira execução do novo passo HTTP ainda precisa passar antes de ser considerado validado.
+- Execução #146 aprovou 102/102 verificações pgTAP, migrations e type-check da Edge Function.
+- PR #13 continua aberta, em rascunho e não mesclada; sem alterações em `main`, `index.html` ou projeto Supabase remoto.
