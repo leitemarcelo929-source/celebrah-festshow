@@ -45,6 +45,9 @@ jobs:
       - name: Type-check provisionamento server-side
         run: deno check supabase/functions/provision-tenant/index.ts
 
+      - name: Type-check HTTP E2E harness
+        run: deno check scripts/provisioning-http-e2e.ts
+
       - name: Apply migrations to local database
         run: supabase db reset
 
@@ -92,7 +95,8 @@ jobs:
             exit 1
           fi
 
-          deno run --allow-net --allow-env scripts/provisioning-http-e2e.ts
+          set -o pipefail
+          deno run --allow-net --allow-env scripts/provisioning-http-e2e.ts 2>&1 | tee provisioning-http-e2e.log
 
       - name: Upload test report
         if: always()
@@ -101,6 +105,7 @@ jobs:
           name: celebrah-database-test-report
           path: |
             database-test-results.log
+            provisioning-http-e2e.log
           if-no-files-found: ignore
           retention-days: 14
 
