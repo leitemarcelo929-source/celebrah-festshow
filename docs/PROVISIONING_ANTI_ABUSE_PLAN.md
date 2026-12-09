@@ -9,13 +9,14 @@ A validação JWT e as permissões do banco protegem a operação, mas não limi
 
 ## Estratégia e estado de implementação
 
-1. **Supabase Auth:** manter confirmação de e-mail obrigatória antes de liberar o fluxo de criação da empresa; revisar e configurar os limites nativos de Auth no projeto CELEBRAH dedicado.
-2. **Desafio anti-bot — IMPLEMENTADO na branch:** a Edge Function exige `turnstile_token` no corpo, valida o token no Siteverify do Cloudflare no servidor, aplica timeout de 5 segundos e falha fechada (503) se o segredo estiver ausente, o serviço indisponível ou houver erro de rede. Token inválido/reutilizado retorna 403. O hostname pode ser restringido por `TURNSTILE_EXPECTED_HOSTNAME`. O segredo fica somente no ambiente server-side. O CI usa exclusivamente a chave oficial de teste do Cloudflare; nunca usar chave de teste em produção. A interface ainda não foi conectada ao widget.
-3. **Rate limiting por usuário — IMPLEMENTADO NA BRANCH E VALIDADO NO CI:** contador fixo e atômico no PostgreSQL, em schema privado, com lock transacional por usuário. Limite inicial provisório: 5 tentativas por usuário a cada 15 minutos. O RPC fica acessível somente a `service_role`; a tabela não concede leitura direta a nenhuma role de API. A Edge Function aplica o limite após validar JWT e e-mail confirmado, antes de chamar o Turnstile, retorna HTTP 429 e `Retry-After`, e falha fechada com 503 se o limitador estiver indisponível. Nenhum fornecedor externo ou custo adicional é necessário para esta camada.
-4. **Rate limiting por IP — PENDENTE / BLOQUEIO DE LANÇAMENTO:** não confiar em `X-Forwarded-For`, `CF-Connecting-IP` ou cabeçalho enviado pelo navegador sem contrato de confiança comprovado no caminho de rede do projeto. A documentação oficial de encaminhamento de IP do Supabase trata do Auth e exige secret API key e configuração explícita; ela não estabelece, por si só, um cabeçalho confiável para esta Edge Function. Definir e testar a origem de IP confiável quando houver um projeto CELEBRAH dedicado ou proxy controlado. Até lá, não afirmar que a proteção por IP existe.
-5. **Respostas:** retornar HTTP 429 quando o limite for excedido, incluir `Retry-After` e não revelar se uma conta/empresa existe.
-6. **Falha segura:** se o limitador do banco ou a validação Turnstile estiver indisponível, não permitir criação de empresa. Registrar somente metadados mínimos para diagnóstico, sem tokens, chaves ou corpo completo.
-7. **Privacidade:** o contador armazena somente o UUID do usuário autenticado, início da janela, quantidade e atualização; não armazena IP, e-mail, token ou corpo da requisição. A linha é removida automaticamente quando o usuário Auth é excluído. Logs devem permanecer mínimos.
+1. **Supabase Auth:** manter confirmação de e-mail obrigatória. A documentação atual informa limite nativo padrão de **30 solicitações por IP a cada 5 minutos** para signup/signin/recovery/resend/magic link/OTP, com rajadas de até 30; esse limite protege os endpoints de Auth, não substitui o limite do endpoint de provisionamento. Revisar e configurar os limites nativos no projeto CELEBRAH dedicado.
+2. **CAPTCHA no próprio Auth — PENDENTE:** além do Turnstile validado pela Edge Function de provisionamento, ativar a proteção CAPTCHA nativa do Supabase Auth para signup/signin/recovery e enviar `captchaToken` em `supabase.auth.signUp`. A documentação oficial confirma suporte a Cloudflare Turnstile e hCaptcha. Isso protege a criação de contas, que acontece antes da chamada `provision-tenant`.
+3. **Desafio anti-bot no provisionamento — IMPLEMENTADO na branch:** a Edge Function exige `turnstile_token` no corpo, valida o token no Siteverify do Cloudflare no servidor, aplica timeout de 5 segundos e falha fechada (503) se o segredo estiver ausente, o serviço indisponível ou houver erro de rede. Token inválido/reutilizado retorna 403. O hostname pode ser restringido por `TURNSTILE_EXPECTED_HOSTNAME`. O segredo fica somente no ambiente server-side. O CI usa exclusivamente a chave oficial de teste do Cloudflare; nunca usar chave de teste em produção. A interface ainda não foi conectada ao widget.
+4. **Rate limiting por usuário — IMPLEMENTADO NA BRANCH E VALIDADO NO CI:** contador fixo e atômico no PostgreSQL, em schema privado, com lock transacional por usuário. Limite inicial provisório: 5 tentativas por usuário a cada 15 minutos. O RPC fica acessível somente a `service_role`; a tabela não concede leitura direta a nenhuma role de API. A Edge Function aplica o limite após validar JWT e e-mail confirmado, antes de chamar o Turnstile, retorna HTTP 429 e `Retry-After`, e falha fechada com 503 se o limitador estiver indisponível. Nenhum fornecedor externo ou custo adicional é necessário para esta camada.
+5. **Rate limiting por IP no endpoint — PENDENTE / BLOQUEIO DE LANÇAMENTO:** não confiar em `X-Forwarded-For`, `CF-Connecting-IP` ou cabeçalho enviado pelo navegador sem contrato de confiança comprovado no caminho de rede do projeto. A documentação oficial de encaminhamento de IP do Supabase trata do Auth e exige secret API key e configuração explícita; ela não estabelece, por si só, um cabeçalho confiável para esta Edge Function. Definir e testar a origem de IP confiável quando houver um projeto CELEBRAH dedicado ou proxy controlado. Até lá, não afirmar que a proteção por IP existe.
+6. **Respostas:** retornar HTTP 429 quando o limite for excedido, incluir `Retry-After` e não revelar se uma conta/empresa existe.
+7. **Falha segura:** se o limitador do banco ou a validação Turnstile estiver indisponível, não permitir criação de empresa. Registrar somente metadados mínimos para diagnóstico, sem tokens, chaves ou corpo completo.
+8. **Privacidade:** o contador armazena somente o UUID do usuário autenticado, início da janela, quantidade e atualização; não armazena IP, e-mail, token ou corpo da requisição. A linha é removida automaticamente quando o usuário Auth é excluído. Logs devem permanecer mínimos.
 
 ## Parâmetros que ainda precisam ser definidos
 
@@ -43,12 +44,14 @@ Os números finais devem ser escolhidos antes do lançamento, com base no volume
 - [ ] Teste de falha do RPC/indisponibilidade do banco deve confirmar fail-closed (503).
 - [ ] Limite por IP com fonte confiável permanece obrigatório antes de cadastro público.
 - Nenhum segredo no frontend ou no Git.
-- Projeto Supabase exclusivo CELEBRAH, CORS com domínio final e configuração de Auth revisada.
+- Projeto Supabase exclusivo CELEBRAH, CAPTCHA nativo do Auth ativo, limites de Auth revisados, CORS com domínio final e configuração de Auth revisada.
 - Revisão dos logs e dos mecanismos de recuperação para falso positivo.
 
 ## Referências oficiais
 
 - Supabase — [Rate Limiting Edge Functions](https://supabase.com/docs/guides/functions/examples/rate-limiting)
+- Supabase — [Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
+- Supabase — [Enable CAPTCHA Protection](https://supabase.com/docs/guides/auth/auth-captcha)
 - Supabase — [Forward end-user IP addresses](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding)
 - Supabase — [Cloudflare Turnstile](https://supabase.com/docs/guides/functions/examples/cloudflare-turnstile)
 - Cloudflare — [Validação server-side](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
