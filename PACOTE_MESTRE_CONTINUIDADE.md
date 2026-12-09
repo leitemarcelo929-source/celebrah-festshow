@@ -203,7 +203,7 @@ Após cada marco importante:
 Executar na ordem, mantendo evidências:
 
 1. Concluir revisão de segurança da base de provisionamento implementada na branch feat/auth-provisioning-foundation.
-2. Definir e implementar proteção antiabuso (Turnstile + rate limiting distribuído), com testes de falha segura.
+2. Concluir os gates antiabuso restantes: CAPTCHA nativo do Supabase Auth, integração do widget Turnstile na interface e definição segura de limite por IP; o backend Turnstile + rate limit por usuário + fail-closed já está implementado e testado na branch.
 3. Criar aplicação administrativa separada e implementar Auth, sessão e rotas protegidas; este repositório ainda não contém o frontend do painel.
 4. Criar ambiente Supabase exclusivo da CELEBRAH somente após autorização; configurar Auth, redirects e CORS no domínio definitivo.
 5. Implementar Storage privado, buckets e políticas com testes de acesso.
@@ -233,7 +233,7 @@ Não enviar mensagens frequentes apenas para dizer que está trabalhando. Consol
 
 ---
 
-**Fim do pacote mestre.** Este documento é a referência de transferência consolidada em 28/11/2026; deve ser atualizado sempre que decisões ou o estado técnico mudarem.
+**Fim do pacote mestre.** Este documento é a referência de transferência; as atualizações técnicas posteriores abaixo prevalecem sobre snapshots históricos anteriores.
 
 
 ## Atualização técnica — 09/12/2026 (testes HTTP)
@@ -283,3 +283,18 @@ Não enviar mensagens frequentes apenas para dizer que está trabalhando. Consol
 - A execução #165 falhou no type-check Deno porque o tipo do payload ainda não declarava `turnstile_token`. O log foi consultado; não houve falha nos testes funcionais, pois eles foram ignorados após o erro de compilação.
 - Corrigido no commit `f45b9098b625ea34bc9d5863e581dc556c501619`, incluindo o campo opcional no tipo do payload.
 - Execuções #166 (HEAD com correção de tipagem) e #167 (atualização documental posterior) ficaram aguardando a fila no momento deste registro. Não declarar a integração Turnstile aprovada até a conclusão de uma dessas execuções.
+
+
+## Atualização de continuidade — 09/12/2026, execução #196
+
+Esta atualização prevalece sobre registros históricos anteriores que ainda indiquem CAPTCHA/Turnstile, rate limiting ou testes HTTP como inteiramente pendentes.
+
+- CI #196 aprovado: 120/120 pgTAP, 27/27 HTTP E2E, 4/4 verificações de rate limit concorrente, 1/1 fail-closed e rejeição de token Turnstile inválido.
+- Backend de provisionamento, desafio Turnstile server-side, rate limit por usuário (5/15 min) e falha segura estão implementados na branch `feat/auth-provisioning-foundation`.
+- PR #13 permanece draft, aberta e não mesclada. Nenhum deploy ou projeto Supabase remoto foi criado/alterado.
+- Pendências para cadastro público: interface real de cadastro/login, widget Turnstile no frontend, CAPTCHA nativo do Supabase Auth, fonte confiável para rate limit por IP, ambiente dedicado e revisão final.
+- O CORS exato no runtime hospedado ainda não foi validado; o gateway Supabase local (Kong 2.8.1) sobrescreve o cabeçalho CORS. O bloqueio de POST com Origin não permitida foi testado separadamente.
+- Regra de custo zero permanece: não contratar, assinar, comprar créditos ou criar infraestrutura paga. Não usar o projeto Supabase do convite Minecraft.
+- Não fornecer link de cadastro funcional nem abrir cadastro público enquanto as pendências acima não forem concluídas e testadas.
+
+Evidência CI: https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48421975242
