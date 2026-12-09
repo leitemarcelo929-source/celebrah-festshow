@@ -4,8 +4,9 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
+const allowedOrigin = Deno.env.get("ALLOWED_ORIGIN") ?? "https://leitemarcelo929-source.github.io";
 const corsHeaders = {
-  "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "https://leitemarcelo929-source.github.io",
+  "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -30,6 +31,10 @@ function slugFromName(name: string): string {
 }
 
 Deno.serve(async (req: Request) => {
+  const requestOrigin = req.headers.get("Origin");
+  if (requestOrigin && requestOrigin !== allowedOrigin) {
+    return json({ error: "Origem não permitida." }, 403);
+  }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
@@ -78,6 +83,9 @@ Deno.serve(async (req: Request) => {
   const { data: userData, error: authError } = await authClient.auth.getUser(accessToken);
   if (authError || !userData.user) {
     return json({ error: "Sessão inválida ou expirada." }, 401);
+  }
+  if (!userData.user.email_confirmed_at) {
+    return json({ error: "Confirme seu e-mail antes de criar a empresa." }, 403);
   }
 
   const adminClient = createClient(url, secretKey, {
