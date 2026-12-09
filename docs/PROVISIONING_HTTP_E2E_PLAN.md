@@ -17,6 +17,8 @@
 | Caso | Requisição | Resultado esperado |
 |---|---|---|
 | OPTIONS | Preflight com Origin permitido | 200, métodos e cabeçalhos CORS esperados |
+| Origem não permitida | OPTIONS/POST com Origin diferente de ALLOWED_ORIGIN | 403 |
+| E-mail não confirmado | POST com JWT de usuário ainda não confirmado | 403, sem criação de tenant |
 | Método incorreto | GET | 405 |
 | Sem Authorization | POST sem Bearer | 401 |
 | Token inválido | POST com Bearer inválido | 401 |
@@ -44,6 +46,7 @@ Após os casos de erro, confirmar que não houve inserções parciais. Para o te
 - Não usar credenciais ou endpoints de projeto remoto.
 - Não desabilitar a validação JWT do gateway para “fazer o teste passar”.
 - Não considerar CORS como mecanismo de autenticação.
+- A Edge Function também deve rejeitar Origin diferente de `ALLOWED_ORIGIN` e exigir `email_confirmed_at` no usuário validado.
 - O teste não substitui rate limiting distribuído nem desafio anti-bot; esses continuam sendo gates separados.
 - O CI só deve passar quando todos os casos e verificações de persistência forem assertados automaticamente.
 
