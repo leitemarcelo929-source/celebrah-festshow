@@ -6,10 +6,10 @@ create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
 grant usage on schema private to service_role;
 
--- Garante que o convite/associação sempre aponte para o evento do cliente indicado.
+-- Chave única composta (não parcial) para validar tenant + cliente + evento.
+-- client_id pode ser NULL nos eventos internos; convites exigem cliente não nulo.
 create unique index if not exists events_tenant_client_event_uidx
-  on public.events (tenant_id, client_id, id)
-  where client_id is not null;
+  on public.events (tenant_id, client_id, id);
 
 create table private.client_portal_invites (
   id uuid primary key default gen_random_uuid(),
@@ -57,14 +57,12 @@ create index client_event_access_user_idx
   on private.client_event_access (user_id, event_id)
   where revoked_at is null;
 
--- Acesso apenas ao backend privilegiado. O navegador nunca recebe grant nessas tabelas.
 revoke all on private.client_portal_invites, private.client_event_access
   from public, anon, authenticated;
 grant select, insert, update, delete
   on private.client_portal_invites, private.client_event_access
   to service_role;
 
--- Defesa adicional: RLS ativa mesmo que grants sejam alterados no futuro.
 alter table private.client_portal_invites enable row level security;
 alter table private.client_event_access enable row level security;
 
