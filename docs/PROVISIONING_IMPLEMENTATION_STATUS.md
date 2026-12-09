@@ -1,30 +1,37 @@
 # Implementação do provisionamento — estado em 09/12/2026
 
-## O que foi acrescentado
+## Implementação versionada
 
-Na branch `feat/provisionamento-tenant-owner` foram versionados:
+Na branch `feat/provisionamento-tenant-owner`:
 
-- `supabase/migrations/20261209010000_provision_tenant_owner.sql`: função SQL `public.provision_tenant(p_name, p_slug)`.
-- `supabase/tests/006_tenant_provisioning.test.sql`: 10 verificações pgTAP para o fluxo de provisionamento.
+- `supabase/migrations/20261209010000_provision_tenant_owner.sql`: cria a função transacional de provisionamento.
+- `supabase/migrations/20261209020000_harden_tenant_provisioning_schema.sql`: move a função privilegiada para o schema interno `private`, remove acesso de `PUBLIC` e `anon` e concede somente o necessário a `authenticated`.
+- `supabase/tests/006_tenant_provisioning.test.sql`: 13 verificações pgTAP para criação, identidade, auditoria, isolamento e privilégios do schema privado.
 
-A função usa exclusivamente `auth.uid()` como identidade, fixa o primeiro papel como `owner`, valida nome e slug, cria tenant + membership + auditoria na mesma transação e restringe EXECUTE ao papel `authenticated`. A função não recebe `user_id`, `tenant_id` ou `role` do navegador e fixa `search_path` vazio.
+A função usa exclusivamente `auth.uid()`, fixa o papel inicial como `owner`, valida nome/slug e cria tenant, membership e auditoria na mesma transação. Não aceita `user_id`, `tenant_id` ou `role` enviados pelo navegador. Usa `SECURITY DEFINER` com `search_path` vazio e fica em schema que não deve ser exposto pela Data API.
+
+## Validação observada
+
+- A primeira versão da migration passou no CI com 100/100 testes (execução 48228009493).
+- Durante a revisão de segurança, a função foi movida para o schema privado conforme a especificação e a orientação atual de segurança do Supabase.
+- **A versão endurecida ainda aguarda uma nova execução do CI.** Não considerar o teste anterior como validação da versão atualizada.
 
 ## Estado verdadeiro
 
-- **IMPLEMENTADO/VERSIONADO:** migration SQL e suíte de testes adicionadas à branch.
-- **AINDA NÃO TESTADO:** a suíte 006 ainda precisa executar no GitHub Actions/Supabase local descartável.
-- **NÃO IMPLEMENTADO:** fluxo completo de cadastro/login, confirmação de e-mail, recuperação de senha, sessão e interface Auth.
-- **NÃO IMPLEMENTADO:** Edge Function HTTP de provisionamento e rate limit no endpoint.
+- **IMPLEMENTADO/VERSIONADO:** migrations e suíte de testes atualizadas na branch.
+- **PENDENTE:** CI da versão endurecida e revisão dos privilégios/resultado.
+- **NÃO IMPLEMENTADO:** cadastro/login completo, confirmação de e-mail, recuperação de senha, sessão e interface Auth.
+- **NÃO IMPLEMENTADO:** Edge Function HTTP de provisionamento e rate limit.
 - **NÃO CONFIGURADO:** projeto Supabase remoto próprio da CELEBRAH FESTSHOW.
 - **NÃO AUTORIZADO:** vincular ou alterar o projeto Supabase do convite Minecraft, criar infraestrutura paga ou aplicar migrations remotamente.
 
 ## Próxima sequência
 
-1. Executar a suíte 006 no CI e corrigir qualquer falha antes de integrar à `main`.
-2. Revisar a função e os privilégios, incluindo testes de autenticação real e concorrência de slug.
-3. Planejar e implementar Auth ponta a ponta em ambiente local isolado.
-4. Somente depois de haver projeto Supabase dedicado, autorização explícita e backup adequado, avaliar implantação remota.
+1. Confirmar que o CI da versão endurecida passa e que os 13 testes da suíte 006 executam.
+2. Revisar concorrência de slug, rollback e autenticação real com JWT.
+3. Implementar Auth ponta a ponta em ambiente local isolado e só então desenhar a chamada server-side adequada.
+4. Avaliar ambiente remoto dedicado apenas com autorização explícita e backup.
 
 ## Limites
 
-A função SQL versionada não equivale a cadastro de cliente pronto para uso. Ela é uma etapa de backend, não está publicada em serviço remoto e não deve ser chamada por uma interface de produção. O projeto permanece em desenvolvimento interno; não liberar vendas nem anunciar recursos com base nesta etapa.
+A função SQL não equivale a cadastro de cliente pronto para uso. Não está publicada em serviço remoto e não deve ser chamada por uma interface de produção. O projeto permanece em desenvolvimento interno; não liberar vendas nem anunciar recursos com base nesta etapa.
