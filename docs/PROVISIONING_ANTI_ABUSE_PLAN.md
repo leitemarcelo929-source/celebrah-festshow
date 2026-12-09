@@ -41,11 +41,19 @@ Os números finais devem ser escolhidos antes do lançamento, com base no volume
 
 - [x] Testes HTTP ponta a ponta com JWT válido/inválido, e-mail não confirmado e Turnstile ausente/inválido.
 - [x] CI comprova as sete suítes pgTAP (120/120), provisionamento HTTP (26/26) e rate limit concorrente (4/4), incluindo HTTP 429 e `Retry-After`.
-- [ ] Teste E2E de indisponibilidade do RPC foi adicionado ao workflow: revoga temporariamente EXECUTE apenas no Supabase local descartável, confirma HTTP 503 e restaura a permissão inclusive em caso de falha. Aguardar CI verde para marcar como validado.
+- [x] Teste E2E de indisponibilidade do RPC: revoga temporariamente EXECUTE apenas no Supabase local descartável, confirma HTTP 503 e restaura a permissão inclusive em caso de falha. CI #190 aprovado; resultado explícito 1/1.
 - [ ] Limite por IP com fonte confiável permanece obrigatório antes de cadastro público.
 - Nenhum segredo no frontend ou no Git.
 - Projeto Supabase exclusivo CELEBRAH, CAPTCHA nativo do Auth ativo, limites de Auth revisados, CORS com domínio final e configuração de Auth revisada.
 - Revisão dos logs e dos mecanismos de recuperação para falso positivo.
+
+## Investigação de IP confiável — 09/12/2026
+
+A documentação pública consultada não estabelece um contrato de confiança para o cabeçalho de IP recebido diretamente por uma Edge Function hospedada. A referência de observabilidade lista `cf-connecting-ip` entre os cabeçalhos capturados pelo API Gateway, mas a lista de cabeçalhos registrados não comprova que um valor enviado pelo cliente seja sempre removido/sobrescrito antes de chegar ao runtime. A documentação de encaminhamento `Sb-Forwarded-For` é específica do Supabase Auth e não autoriza reutilizar esse mecanismo no endpoint de Edge Functions.
+
+**Decisão de segurança:** não usar `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP` nem `Sb-Forwarded-For` para contabilização por IP neste momento. Não criar fallback para cabeçalho alternativo. Manter o gate de IP aberto até existir confirmação técnica aplicável ao caminho hospedado escolhido e teste controlado que demonstre resistência a cabeçalhos forjados. Qualquer teste em endpoint hospedado exige projeto CELEBRAH dedicado e autorização expressa; não fazer deploy ou probe em produção como parte desta etapa.
+
+A existência de discussões da comunidade sugerindo `cf-connecting-ip` não substitui garantia oficial do provedor. A decisão conservadora é manter a limitação por usuário + Turnstile e não declarar proteção por IP pronta.
 
 ## Referências oficiais
 
@@ -53,6 +61,7 @@ Os números finais devem ser escolhidos antes do lançamento, com base no volume
 - Supabase — [Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
 - Supabase — [Enable CAPTCHA Protection](https://supabase.com/docs/guides/auth/auth-captcha)
 - Supabase — [Forward end-user IP addresses](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding)
+- Supabase — [Log sources and fields](https://supabase.com/docs/guides/observability/log-field-reference) (lista cabeçalhos capturados; não define garantia de autenticidade no runtime)
 - Supabase — [Cloudflare Turnstile](https://supabase.com/docs/guides/functions/examples/cloudflare-turnstile)
 - Cloudflare — [Validação server-side](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
 - Cloudflare — [Chaves de teste](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
