@@ -1,13 +1,13 @@
 # Plano antiabuso — cadastro e provisionamento CELEBRAH
 
-**Estado:** Turnstile implementado na Edge Function e coberto por testes HTTP locais/CI; rate limiting distribuído ainda não implementado. Nada foi implantado ou habilitado em produção.  
+**Estado:** Turnstile validado no CI; rate limiting por usuário implementado na branch e aguardando validação automatizada. Proteção por IP permanece pendente. Nada foi implantado ou habilitado em produção.  
 **Escopo:** proteger cadastro e criação da primeira empresa antes de abrir o acesso público.
 
 ## Por que precisamos de camadas
 
 A validação JWT e as permissões do banco protegem a operação, mas não limitam a frequência de chamadas legítimas feitas por uma conta válida. Os limites de chamadas entre Edge Functions da plataforma Supabase não são um limitador de tráfego de entrada para este endpoint.
 
-## Estratégia proposta
+## Estratégia e estado de implementação
 
 1. **Supabase Auth:** manter confirmação de e-mail obrigatória antes de liberar o fluxo de criação da empresa; revisar e configurar os limites nativos de Auth no projeto CELEBRAH dedicado.
 2. **Desafio anti-bot — IMPLEMENTADO na branch:** a Edge Function exige `turnstile_token` no corpo, valida o token no Siteverify do Cloudflare no servidor, aplica timeout de 5 segundos e falha fechada (503) se o segredo estiver ausente, o serviço indisponível ou houver erro de rede. Token inválido/reutilizado retorna 403. O hostname pode ser restringido por `TURNSTILE_EXPECTED_HOSTNAME`. O segredo fica somente no ambiente server-side. O CI usa exclusivamente a chave oficial de teste do Cloudflare; nunca usar chave de teste em produção. A interface ainda não foi conectada ao widget.
