@@ -14,7 +14,7 @@ A função usa exclusivamente `auth.uid()`, fixa o papel inicial como `owner`, v
 
 - A primeira versão da migration passou no CI com 100/100 testes (execução 48228009493).
 - Durante a revisão de segurança, a função foi movida para o schema privado conforme a especificação e a orientação atual de segurança do Supabase.
-- **A versão endurecida ainda aguarda uma nova execução do CI.** Não considerar o teste anterior como validação da versão atualizada.
+- **No encerramento de 09/12/2026, a execução 48228293687 estava em andamento**, ainda na inicialização do Supabase local, antes de aplicar migrations e executar pgTAP. Não considerar o teste anterior como validação da versão atualizada.
 
 ## Estado verdadeiro
 
