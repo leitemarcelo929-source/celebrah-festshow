@@ -20,9 +20,13 @@ values ('77777777-7777-4777-8777-777777777777','authenticated','authenticated','
 
 set local role service_role;
 select ok((select r.allowed from public.check_provisioning_rate_limit('77777777-7777-4777-8777-777777777777',5,60) r), 'primeira tentativa permitida');
-select * from public.check_provisioning_rate_limit('77777777-7777-4777-8777-777777777777',5,60);
-select * from public.check_provisioning_rate_limit('77777777-7777-4777-8777-777777777777',5,60);
-select * from public.check_provisioning_rate_limit('77777777-7777-4777-8777-777777777777',5,60);
+do $
+begin
+  perform public.check_provisioning_rate_limit('77777777-7777-4777-8777-777777777777',5,60);
+  perform public.check_provisioning_rate_limit('77777777-7777-4777-8777-777777777777',5,60);
+  perform public.check_provisioning_rate_limit('77777777-7777-4777-8777-777777777777',5,60);
+end;
+$;
 select ok((select r.allowed from public.check_provisioning_rate_limit('77777777-7777-4777-8777-777777777777',5,60) r), 'quinta tentativa permitida');
 select ok(not (select r.allowed from public.check_provisioning_rate_limit('77777777-7777-4777-8777-777777777777',5,60) r), 'sexta tentativa bloqueada');
 select ok((select r.retry_after_seconds > 0 from public.check_provisioning_rate_limit('77777777-7777-4777-8777-777777777777',5,60) r), 'bloqueio informa tempo positivo');
