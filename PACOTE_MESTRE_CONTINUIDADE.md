@@ -229,3 +229,12 @@ Não enviar mensagens frequentes apenas para dizer que está trabalhando. Consol
 ---
 
 **Fim do pacote mestre.** Este documento é a referência de transferência consolidada em 28/11/2026; deve ser atualizado sempre que decisões ou o estado técnico mudarem.
+
+
+## Atualização técnica — 09/12/2026 (testes HTTP)
+
+- Criado `scripts/provisioning-http-e2e.ts` para testar a Edge Function por HTTP contra Supabase local descartável.
+- Workflow atualizado para manter `verify_jwt = true`, servir a função local, criar usuários de teste via Auth local e verificar CORS, autenticação, e-mail confirmado, validações, criação, duplicidade, identidade forjada e persistência.
+- Type-check do harness e relatório HTTP adicionados ao CI. Primeira execução dessa etapa aguarda resultado; não declarar testes HTTP aprovados antes do CI verde.
+- Execução anterior #146 aprovou Supabase local, Deno, migrations e pgTAP: 102/102 verificações.
+- PR #13 permanece em rascunho e sem merge. Nenhum banco remoto foi acessado; `main` e `index.html` permanecem preservados.
