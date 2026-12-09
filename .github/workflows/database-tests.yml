@@ -147,3 +147,5 @@ EOF
         run: supabase stop --no-backup > /dev/null 2>&1 || true
 
 # Re-run validation after correcting the Turnstile E2E environment setup.
+
+# Keep the rejection-test configuration explicit and line-oriented.
