@@ -61,7 +61,7 @@ begin
     v_request_count <= p_limit,
     case when v_request_count > p_limit then greatest(
       1,
-      pg_catalog.ceil(pg_catalog.extract(epoch from (
+      pg_catalog.ceil(pg_catalog.date_part('epoch', (
         v_window_started_at + pg_catalog.make_interval(secs => p_window_seconds) - v_now
       )))::integer
     ) else 0 end,
