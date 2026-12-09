@@ -254,3 +254,13 @@ Não enviar mensagens frequentes apenas para dizer que está trabalhando. Consol
 - O inventário do workspace Lovable mostrou somente o projeto “Convite Minecraft Joao Victor Victor Hugo”; nenhum projeto de aplicação CELEBRAH foi localizado. O projeto Minecraft e seu banco permanecem proibidos para reutilização.
 - Próximo bloqueio de produto: criar uma aplicação administrativa própria da CELEBRAH. O repositório atual contém a página institucional e backend/migrations/docs, mas não contém frontend de painel.
 - PR #13 continua draft e sem merge. Nenhum Supabase remoto criado/alterado; main e index.html preservados.
+
+## Atualização técnica — 09/12/2026 (execução #161 e revisão de segurança)
+
+- Execução GitHub Actions [#161](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48315916302) concluída com sucesso no HEAD atual da PR #13.
+- Type-check da Edge Function e do harness: aprovado; migrations locais aplicadas; pgTAP: 102/102; HTTP E2E: 25/25.
+- A PR #13 permanece aberta e em rascunho. Nenhum merge, deploy ou acesso a Supabase remoto foi realizado.
+- Revisão estática confirmou que a Edge Function valida JWT com Auth, exige e-mail confirmado, deriva o usuário do token validado e usa a chave privilegiada apenas no servidor para chamar o RPC restrito.
+- **Bloqueio de segurança antes de cadastro público:** Turnstile e rate limiting distribuído ainda estão apenas documentados no plano antiabuso; não foram implementados nem testados. O endpoint não deve ser publicado/ativado para clientes até essa proteção e seus testes de falha segura estarem concluídos.
+- O frontend administrativo próprio da CELEBRAH também continua pendente. O protótipo Lovable é separado, visual e não está conectado ao backend.
+- Regra de custo zero mantida: nenhum plano, crédito, domínio, hospedagem ou serviço pago foi contratado nesta etapa.
