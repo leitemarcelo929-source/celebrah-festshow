@@ -103,9 +103,13 @@ jobs:
           # um segundo servidor isolado com o segredo oficial 2x (sempre rejeita).
           kill "$FUNCTION_PID" 2>/dev/null || true
           wait "$FUNCTION_PID" 2>/dev/null || true
-          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\nALLOWED_ORIGIN=%s\nTURNSTILE_SECRET_KEY=%s\n' \
-            "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" "$E2E_ORIGIN" \
-            "2x0000000000000000000000000000000AA" > "$ENV_FILE"
+          cat > "$ENV_FILE" <<EOF
+SUPABASE_URL=$API_URL
+SUPABASE_ANON_KEY=$ANON_KEY
+SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
+ALLOWED_ORIGIN=$E2E_ORIGIN
+TURNSTILE_SECRET_KEY=2x0000000000000000000000000000000AA
+EOF
           chmod 600 "$ENV_FILE"
           supabase functions serve --env-file "$ENV_FILE" > "$FUNCTION_LOG" 2>&1 &
           FUNCTION_PID=$!
