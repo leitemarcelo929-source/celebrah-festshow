@@ -1,55 +1,57 @@
-# Plano de testes HTTP — provisionamento de empresa
+# Testes HTTP — provisionamento de empresa
 
-**Estado:** especificação; ainda não executada nem integrada ao CI.  
+**Estado:** harness implementado e integrado ao GitHub Actions; primeira execução automatizada pendente.  
 **Escopo:** validar a Edge Function `provision-tenant` através do gateway local do Supabase, sem projeto remoto.
 
-## Pré-condições do ambiente de teste
+## Execução automatizada
 
-- Supabase local iniciado com as migrações aplicadas.
-- Edge Function servida localmente com as variáveis obtidas do próprio ambiente local.
-- Usuário de teste criado no Auth local e e-mail confirmado apenas no ambiente descartável.
-- Token de acesso obtido pelo endpoint local de login; nunca fabricar JWT nem usar token pessoal.
-- Chaves locais mantidas em variáveis de ambiente/arquivo temporário ignorado pelo Git e removido ao final.
-- O servidor de função deve encerrar mesmo se qualquer asserção falhar.
+O arquivo `scripts/provisioning-http-e2e.ts` prepara usuários descartáveis pelo Auth Admin local, obtém tokens por login real, chama o endpoint HTTP e consulta as tabelas locais para validar persistência.
 
-## Matriz mínima
+O workflow:
+1. inicia Supabase local descartável e aplica as migrations;
+2. inicia a Edge Function com `supabase functions serve --env-file`, mantendo `verify_jwt = true`;
+3. obtém URL e chaves exclusivamente de `supabase status -o env`;
+4. grava as variáveis da função em arquivo temporário com permissão restrita e o remove ao encerrar;
+5. executa o harness e guarda o relatório como artefato;
+6. encerra o processo da função e o stack local mesmo em caso de falha.
 
-| Caso | Requisição | Resultado esperado |
-|---|---|---|
-| OPTIONS | Preflight com Origin permitido | 200, métodos e cabeçalhos CORS esperados |
-| Origem não permitida | OPTIONS/POST com Origin diferente de ALLOWED_ORIGIN | 403 |
-| E-mail não confirmado | POST com JWT de usuário ainda não confirmado | 403, sem criação de tenant |
-| Método incorreto | GET | 405 |
-| Sem Authorization | POST sem Bearer | 401 |
-| Token inválido | POST com Bearer inválido | 401 |
-| JSON malformado | POST autenticado com corpo inválido | 400 |
-| Corpo não-objeto | POST autenticado com array ou null | 400 |
-| Nome ausente | POST autenticado sem name | 400 |
-| Nome/slug inválidos | POST autenticado com campos fora das regras | 400 |
-| Corpo excessivo | POST com mais de 4096 caracteres | 413 |
-| Cadastro válido | POST autenticado com name e slug inéditos | 201 e role owner |
-| Slug duplicado | Novo POST autenticado com slug já usado | 409, sem segundo tenant |
-| Identidade forjada | Corpo inclui user_id/role/tenant_id de outro usuário | identidade ignorada; membership somente para o usuário do JWT |
+A validação usa somente usuários e chaves locais de CI. Não usar credenciais pessoais ou projeto remoto.
+
+## Matriz coberta pelo harness
+
+| Caso | Resultado esperado |
+|---|---|
+| OPTIONS com origem permitida | 200 e cabeçalho CORS correto |
+| OPTIONS/POST com origem não permitida | 403 |
+| E-mail não confirmado | 403 |
+| GET com JWT válido | 405 |
+| POST sem Authorization | 401 |
+| Token inválido | 401 |
+| JSON malformado | 400 |
+| Corpo array ou null | 400 |
+| Nome ausente | 400 |
+| Slug inválido | 400 |
+| Corpo acima de 4096 caracteres | 413 |
+| Cadastro válido | 201 e papel owner |
+| Slug duplicado | 409 |
+| Campos forjados user_id/role/tenant_id | ignorados; identidade vem do JWT |
 
 ## Verificações de persistência
 
-Após o cadastro válido, consultar o banco local e confirmar:
-- exatamente um tenant com o slug de teste;
-- exatamente um membership para o ID obtido do JWT, com papel `owner`;
-- exatamente um registro de auditoria do provisionamento.
-
-Após os casos de erro, confirmar que não houve inserções parciais. Para o teste de identidade forjada, criar um segundo usuário de teste e confirmar que ele não recebeu membership.
+- Confirma que o tenant válido foi gravado uma única vez.
+- Confirma que existe exatamente um evento de auditoria para o tenant e usuário.
+- No caso de identidade forjada, confirma que o único membership pertence ao usuário do JWT e tem papel owner.
+- Confirma que o usuário indicado no corpo não recebe membership.
 
 ## Critérios de segurança
 
 - Não imprimir Authorization, access tokens, chaves Supabase ou corpos que possam conter credenciais nos logs.
 - Não usar credenciais ou endpoints de projeto remoto.
-- Não desabilitar a validação JWT do gateway para “fazer o teste passar”.
+- Não desabilitar a validação JWT do gateway.
 - Não considerar CORS como mecanismo de autenticação.
-- A Edge Function também deve rejeitar Origin diferente de `ALLOWED_ORIGIN` e exigir `email_confirmed_at` no usuário validado.
 - O teste não substitui rate limiting distribuído nem desafio anti-bot; esses continuam sendo gates separados.
-- O CI só deve passar quando todos os casos e verificações de persistência forem assertados automaticamente.
+- A integração só será considerada validada após uma execução CI verde do novo passo HTTP E2E. Type-check e pgTAP isoladamente não comprovam o comportamento HTTP.
 
-## Próxima implementação
+## Limites conhecidos
 
-Criar um harness isolado que inicie a função no gateway local, prepare usuários descartáveis via Auth Admin local, faça as chamadas HTTP e valide o banco. Antes de integrar, confirmar o formato real de saída de `supabase status` e o comportamento da versão de CLI fixada no workflow, evitando depender de parsing frágil ou expor segredos em logs.
+O ambiente local é descartável. A aprovação do harness não configura Auth remoto, domínio de produção, Turnstile, rate limiting ou telas de cadastro/login. Nenhum desses itens deve ser anunciado como pronto.
