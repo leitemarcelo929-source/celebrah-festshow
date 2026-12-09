@@ -17,7 +17,7 @@ export default function TurnstileChallenge({ onToken }: Props) {
         sitekey: turnstileSiteKey,
         theme: "dark",
         callback: (token) => { setAvailable(true); onToken(token); },
-        "expired-callback": () => onToken(""),
+        "expired-callback": () => { setAvailable(false); onToken(""); },
         "error-callback": () => { setAvailable(false); onToken(""); }
       });
     };
