@@ -134,7 +134,13 @@ Em 06/12/2026, a regressão completa foi executada em PostgreSQL/Supabase local 
 
 Não transformar especificações em alegações de produto pronto.
 
-### 5.5 Primeira implementação de provisionamento (branch em validação)\n\nNa branch `feat/auth-provisioning-foundation` foi preparada a primeira camada de provisionamento: migration com RPC atômico restrito a `service_role`, Edge Function que valida JWT pelo Supabase Auth e teste pgTAP adicional. A implementação cria tenant, primeiro membership fixo como `owner` e log de auditoria em uma única transação. O RPC não concede execução a `anon` ou `authenticated`.\n\n**Estado:** código versionado na branch, ainda não validado pelo CI nesta consolidação, não implantado e não conectado a projeto Supabase remoto. O endpoint exige secrets configurados no ambiente server-side. Rate limiting, interface de cadastro/login, testes HTTP ponta a ponta e ambiente remoto dedicado continuam pendentes. Não publicar nem habilitar para clientes.\n\n## 6. Documentação técnica existente
+### 5.5 Primeira implementação de provisionamento (branch em validação)
+
+Na branch `feat/auth-provisioning-foundation` foi preparada a primeira camada de provisionamento: migration com RPC atômico restrito a `service_role`, Edge Function que valida JWT pelo Supabase Auth e teste pgTAP adicional. A implementação cria tenant, primeiro membership fixo como `owner` e log de auditoria em uma única transação. O RPC não concede execução a `anon` ou `authenticated`.
+
+**Estado:** código versionado na branch, ainda não validado pelo CI nesta consolidação, não implantado e não conectado a projeto Supabase remoto. O endpoint exige secrets configurados no ambiente server-side. Rate limiting, interface de cadastro/login, testes HTTP ponta a ponta e ambiente remoto dedicado continuam pendentes. Não publicar nem habilitar para clientes.
+
+## 6. Documentação técnica existente
 
 Ler todos estes documentos antes de alterar arquitetura:
 
