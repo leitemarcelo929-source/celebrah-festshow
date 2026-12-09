@@ -2,7 +2,7 @@ name: Database contract tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/admin-frontend-shell]
   pull_request:
     branches: [main, fix/order-item-snapshot-immutability]
   workflow_dispatch:
