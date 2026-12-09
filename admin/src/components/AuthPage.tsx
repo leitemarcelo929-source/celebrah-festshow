@@ -71,6 +71,7 @@ export default function AuthPage({ client, configured }: Props) {
         <p className="auth-intro">{mode === "signin" ? "Entre para continuar no ambiente CELEBRAH." : mode === "signup" ? "Cadastre seu e-mail para iniciar a criação da conta." : "Informe seu e-mail para receber as instruções de recuperação."}</p>
 
         {!configured && <div className="auth-warning" role="status"><strong>Integração ainda não configurada</strong><p>Esta etapa está sendo preparada em ambiente local. Nenhum cadastro, login ou envio de e-mail será realizado até a conexão segura ser configurada e testada.</p></div>}
+        {mode === "signup" && <div className="auth-warning" role="note"><strong>Cadastro interno de desenvolvimento</strong><p>Este formulário não é o portal do cliente. Não envie este endereço a quem contratou uma festa; o acesso individual por evento ainda será construído.</p></div>}
         {configured && !turnstileSiteKey && <div className="auth-warning" role="status"><strong>Proteção antirobô pendente</strong><p>O cadastro e o acesso ficam bloqueados até a configuração do Turnstile. Não vamos desativar essa proteção para facilitar os testes.</p></div>}
 
         <form onSubmit={submit}>
