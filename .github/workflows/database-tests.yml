@@ -103,15 +103,15 @@ jobs:
           # um segundo servidor isolado com o segredo oficial 2x (sempre rejeita).
           kill "$FUNCTION_PID" 2>/dev/null || true
           wait "$FUNCTION_PID" 2>/dev/null || true
-          printf 'SUPABASE_URL=%s\\nSUPABASE_ANON_KEY=%s\\nSUPABASE_SERVICE_ROLE_KEY=%s\\nALLOWED_ORIGIN=%s\\nTURNSTILE_SECRET_KEY=%s\\n' \\
-            "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" "$E2E_ORIGIN" \\
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\nALLOWED_ORIGIN=%s\nTURNSTILE_SECRET_KEY=%s\n' \
+            "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" "$E2E_ORIGIN" \
             "2x0000000000000000000000000000000AA" > "$ENV_FILE"
           chmod 600 "$ENV_FILE"
           supabase functions serve --env-file "$ENV_FILE" > "$FUNCTION_LOG" 2>&1 &
           FUNCTION_PID=$!
           READY=0
           for attempt in $(seq 1 45); do
-            HTTP_CODE="$(curl -sS -o /dev/null -w '%{http_code}' \\
+            HTTP_CODE="$(curl -sS -o /dev/null -w '%{http_code}' \
               -H "apikey: $ANON_KEY" "$API_URL/functions/v1/provision-tenant" || true)"
             if [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "405" ]; then
               READY=1
