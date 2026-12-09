@@ -28,7 +28,7 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `supabase/tests/002_multi_tenant_rls.test.sql`: suíte comportamental de isolamento/permissões — 20 verificações aprovadas.
 - `supabase/tests/003_constraints_integrity.test.sql`: suíte de integridade referencial/constraints — 15 verificações aprovadas.
 - `supabase/tests/004_catalog_order_snapshot.test.sql`: catálogo ativo, snapshots e ciclo de vida dos pedidos — 16 verificações aprovadas.
-- `supabase/tests/005_order_totals_reconciliation.test.sql`: reconciliação automática de subtotal, desconto e total — 11 verificações aprovadas.
+- `supabase/tests/005_order_totals_reconciliation.test.sql`: reconciliação automática de subtotal, desconto e total — 11 verificações aprovadas.\n- `supabase/tests/006_tenant_provisioning.test.sql`: contrato de acesso e provisionamento atômico — 12 verificações adicionadas nesta branch, aguardando CI.\n- `supabase/functions/provision-tenant/index.ts`: Edge Function para validar JWT e provisionar empresa/owner via RPC server-side restrito.
 - `supabase/migrations/20261128190000_guard_order_items.sql`: proteções de snapshots e ciclo de vida dos itens.
 - `supabase/migrations/20261128200000_reconcile_order_totals.sql`: cálculo e validação dos totais a partir dos itens.
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, aplicados e testados somente no Supabase local descartável; não implantados em projeto remoto.
@@ -40,7 +40,7 @@ A página institucional foi construída e publicada no GitHub Pages; o deploy ma
 
 Em 06/12/2026, as cinco suítes pgTAP foram executadas após as quatro migrations em Supabase local descartável pelo GitHub Actions: **90/90 verificações aprovadas** (28 + 20 + 15 + 16 + 11), execução [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932). As migrations foram aplicadas somente nesse banco local temporário; não existe implantação remota/produção confirmada.
 
-A plataforma operacional ainda não está implementada. Este repositório não deve ser interpretado como prova de que RSVP, lembretes, painéis, galeria, música, pagamentos ou outras integrações já funcionem.
+A plataforma operacional ainda não está implementada. A branch `feat/auth-provisioning-foundation` contém a primeira implementação de backend para provisionamento, ainda aguardando validação automatizada e revisão antes de merge. Este repositório não deve ser interpretado como prova de que RSVP, lembretes, painéis, galeria, música, pagamentos ou outras integrações já funcionem.
 
 ## Critérios antes de abrir vendas
 
