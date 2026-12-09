@@ -1,6 +1,6 @@
 # Base de conhecimento e histórico de decisões — CELEBRAH FESTSHOW
 
-**Consolidação:** 28/11/2026  
+**Consolidação:** 09/12/2026  
 **Finalidade:** preservar o conhecimento do projeto para recuperação e transferência de continuidade.
 
 > **Limite importante:** este documento é uma síntese estruturada das decisões e do histórico que estavam disponíveis no contexto de trabalho na data da consolidação. Não é uma exportação integral de todas as conversas do ChatGPT, não contém transcrições completas e não substitui o histórico original da conta. Não inventar falas, datas ou decisões que não estejam registradas.
@@ -76,6 +76,14 @@ E quatro adicionais em avaliação:
 - Proteções de snapshots/ciclo de vida e reconciliação de totais integradas à `main` pela PR #6.
 - Nenhuma migration aplicada a projeto Supabase remoto/produção.
 
+### 09/12/2026 — provisionamento seguro validado em CI local
+- Criada a branch isolada `feat/auth-provisioning-foundation`, sem alterar `main` ou `index.html`.
+- Implementados RPC atômico restrito a `service_role` e Edge Function com validação JWT server-side.
+- Adicionada suíte 006 com 12 verificações de acesso, criação de tenant/owner, auditoria e rejeição de dados inválidos.
+- GitHub Actions [48311293961](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48311293961) aprovou inicialização do Supabase local, type-check Deno, migrações e seis suítes pgTAP: **102/102 verificações**.
+- PR #13 permanece aberta e em rascunho; não houve merge, deploy ou alteração de projeto Supabase remoto.
+- Próximas barreiras: testes HTTP ponta a ponta, proteção antiabuso, configuração Auth, telas de cadastro/login e projeto Supabase dedicado.
+
 ## 6. Regras de segurança, privacidade e operação
 
 - Minimizar coleta de dados; cuidado reforçado com dados e imagens de crianças.
@@ -124,4 +132,4 @@ Quem assumir deve ler o pacote mestre, este histórico e o manual de recuperaç�
 - Adicionada migration para RPC atômico que cria tenant, membership owner e auditoria; EXECUTE concedido somente a `service_role`.
 - Adicionada Edge Function `provision-tenant`, com validação de JWT via Auth e credencial privilegiada somente no servidor.
 - Adicionada suíte pgTAP 006 com verificações de ACL, criação de owner, auditoria, slug inválido/duplicado e usuário inexistente.
-- Aguardando execução do GitHub Actions; nenhuma infraestrutura remota foi criada ou alterada.
+- CI aprovado na execução 48311293961 com 102/102 verificações; nenhuma infraestrutura remota foi criada ou alterada.
