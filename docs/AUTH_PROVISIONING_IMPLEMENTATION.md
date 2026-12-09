@@ -1,7 +1,7 @@
 # Implementação inicial — autenticação e provisionamento
 
 **Branch:** `feat/auth-provisioning-foundation`  
-**Estado:** implementação preparada; aguarda CI e revisão antes de merge. Não implantada em projeto remoto.
+**Estado:** base implementada e validada em CI; aguarda revisão antes de merge. Não implantada em projeto remoto.
 
 ## Fluxo implementado
 
@@ -22,19 +22,22 @@
 
 A chave privilegiada nunca deve ser colocada no frontend, no GitHub Pages ou em arquivos versionados.
 
-## Validação automatizada preparada
+## Validação automatizada
 
-- Migration aplicada pelo workflow local descartável.
-- Suíte `006_tenant_provisioning.test.sql` cobre ACL, criação de tenant, papel owner, auditoria, slug inválido/duplicado e usuário inexistente.
-- `deno check` verifica a Edge Function no CI.
+GitHub Actions execução #138 — **sucesso**:
+- Supabase local inicializado.
+- Type-check Deno da Edge Function aprovado.
+- Todas as migrações aplicadas.
+- Suíte pgTAP aprovada.
+- Relatório disponível no artefato `celebrah-database-test-report`.
 
 ## Limites ainda pendentes
 
-- Executar e aprovar CI da branch.
-- Testar a Edge Function HTTP ponta a ponta com JWTs sintéticos.
-- Definir e implementar rate limiting/antiabuso antes de expor cadastro.
+- Testar a Edge Function HTTP ponta a ponta com JWTs válidos e inválidos.
+- Implementar e testar rate limiting distribuído e desafio anti-bot antes de expor cadastro. O desenho está em [PROVISIONING_ANTI_ABUSE_PLAN.md](./PROVISIONING_ANTI_ABUSE_PLAN.md).
 - Configurar Auth (provedores, confirmação de e-mail, redirect URLs e recuperação de conta) no projeto dedicado.
 - Definir domínio de produção e valor exato de `ALLOWED_ORIGIN`.
 - Criar projeto Supabase exclusivo da CELEBRAH, com credenciais próprias, após autorização e revisão.
 - Implementar telas de cadastro/login e rotas protegidas.
 - Não reutilizar o projeto Supabase do convite Minecraft.
+- Não fazer merge nem deploy antes da revisão e da conclusão dos gates acima.
