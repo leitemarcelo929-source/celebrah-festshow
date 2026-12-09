@@ -128,7 +128,7 @@ Em 06/12/2026, a regressão completa foi executada em PostgreSQL/Supabase local 
 - Autenticação de usuários: ainda não implementada/validada como fluxo completo.
 - Storage: regras e desenho de segurança documentados; bucket e políticas ainda não criados/validados.
 - Painel administrativo: existe especificação, mas não há comprovação de interface funcional implementada.
-- Provisionamento de tenants e membros: função SQL versionada na branch `feat/provisionamento-tenant-owner` em 09/12/2026; suíte 006 ainda pendente de execução no CI. Não é fluxo de produção validado.
+- Provisionamento de tenants e membros: função SQL versionada na branch `feat/provisionamento-tenant-owner`; a primeira versão passou com 100/100 testes, mas a revisão de segurança moveu a função para o schema interno `private`. A versão endurecida aguarda nova execução do CI; não é fluxo de produção validado.
 - Rotinas de retenção, exclusão, solicitações de titulares e resposta a incidentes: documentadas como desenho; não estão implementadas.
 - Edge Functions para convites/RSVP e lembretes: não há comprovação de implementação funcional neste snapshot.
 
@@ -136,7 +136,7 @@ Não transformar especificações em alegações de produto pronto.
 
 ### 5.5 Atualização de 09/12/2026 — provisionamento
 
-Foram adicionados na branch `feat/provisionamento-tenant-owner` a migration `supabase/migrations/20261209010000_provision_tenant_owner.sql` e o teste `supabase/tests/006_tenant_provisioning.test.sql` (10 verificações planejadas). A função SQL cria tenant, primeiro membership `owner` e auditoria atomicamente usando `auth.uid()`, sem aceitar identidade ou papel enviados pelo navegador. **A implementação está versionada, mas ainda não foi testada pelo CI nem integrada à `main`.** Cadastro/login completo, confirmação de e-mail, sessão, recuperação de senha, Edge Function HTTP, rate limit e ambiente remoto próprio continuam pendentes. Consulte `docs/PROVISIONING_IMPLEMENTATION_STATUS.md`.
+Foram adicionadas na branch `feat/provisionamento-tenant-owner` a função SQL de provisionamento e a suíte 006. A primeira versão passou no CI com 100/100 testes. Na revisão de segurança, a função privilegiada foi movida para o schema interno `private`, não exposto pela Data API; a suíte foi ampliada para 13 verificações. **A versão endurecida aguarda nova execução do CI e ainda não foi integrada à `main`.** Cadastro/login completo, confirmação de e-mail, sessão, recuperação de senha, Edge Function HTTP, rate limit e ambiente remoto próprio continuam pendentes. Consulte `docs/PROVISIONING_IMPLEMENTATION_STATUS.md`.
 
 ## 6. Documentação técnica existente
 
