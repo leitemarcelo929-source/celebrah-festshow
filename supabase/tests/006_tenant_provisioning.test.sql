@@ -4,8 +4,8 @@
 begin;
 select plan(12);
 
-select ok(
-  has_function('public', 'provision_tenant_secure', array['uuid','text','text']),
+select has_function(
+  'public', 'provision_tenant_secure', array['uuid','text','text'],
   'função de provisionamento existe'
 );
 
