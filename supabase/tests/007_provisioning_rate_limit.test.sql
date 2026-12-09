@@ -7,7 +7,7 @@ select plan(15);
 select has_schema('private', 'schema privado para controles internos existe');
 select has_table('private', 'provisioning_rate_limits', 'tabela de contadores existe');
 select has_function('public', 'check_provisioning_rate_limit', array['uuid','integer','integer'], 'função de rate limiting existe');
-select ok((select p.prosecdef from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname='check_provisioning_rate_limit'), 'função usa SECURITY DEFINER');
+select ok((select p.prosecdef from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='check_provisioning_rate_limit'), 'função usa SECURITY DEFINER');
 select ok(not has_function_privilege('anon','public.check_provisioning_rate_limit(uuid,integer,integer)','EXECUTE'), 'anon não executa o limitador');
 select ok(not has_function_privilege('authenticated','public.check_provisioning_rate_limit(uuid,integer,integer)','EXECUTE'), 'authenticated não executa o limitador diretamente');
 select ok(has_function_privilege('service_role','public.check_provisioning_rate_limit(uuid,integer,integer)','EXECUTE'), 'service_role executa o limitador');
