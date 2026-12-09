@@ -275,3 +275,9 @@ Não enviar mensagens frequentes apenas para dizer que está trabalhando. Consol
 - A interface pública ainda não tem widget Turnstile conectado porque o frontend administrativo próprio não existe no repositório.
 - Rate limiting distribuído por usuário/IP permanece pendente e obrigatório antes de qualquer cadastro público. Nenhum endpoint foi implantado ou habilitado.
 - Fontes técnicas: Supabase Cloudflare Turnstile e Cloudflare server-side validation/testing. A solução deve permanecer dentro do plano gratuito; não contratar créditos/serviços pagos.
+
+## Correção de validação — 09/12/2026 (Turnstile)
+
+- A execução #165 falhou no type-check Deno porque o tipo do payload ainda não declarava `turnstile_token`. O log foi consultado; não houve falha nos testes funcionais, pois eles foram ignorados após o erro de compilação.
+- Corrigido no commit `f45b9098b625ea34bc9d5863e581dc556c501619`, incluindo o campo opcional no tipo do payload.
+- Execuções #166 (HEAD com correção de tipagem) e #167 (atualização documental posterior) ficaram aguardando a fila no momento deste registro. Não declarar a integração Turnstile aprovada até a conclusão de uma dessas execuções.
