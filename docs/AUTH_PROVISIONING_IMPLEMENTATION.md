@@ -1,7 +1,7 @@
 # Implementação inicial — autenticação e provisionamento
 
 **Branch:** `feat/auth-provisioning-foundation`  
-**Estado:** base implementada e validada em CI (102/102 pgTAP e 25/25 HTTP E2E na execução #158); aguarda revisão antes de merge. Não implantada em projeto remoto.
+**Estado:** base de backend implementada e validada em CI até a execução #196 (120/120 pgTAP, 27/27 HTTP E2E, 4/4 rate limit concorrente, 1/1 fail-closed e rejeição de token Turnstile inválido). Aguarda revisão; PR #13 permanece draft e não mesclada. Não implantada em projeto remoto.
 
 ## Fluxo implementado
 
@@ -24,8 +24,8 @@ A chave privilegiada nunca deve ser colocada no frontend, no GitHub Pages ou em 
 
 ## Validação automatizada
 
-GitHub Actions execução #158 — **sucesso integral**:
-- #158 validou inicialização local, type-check Deno, migrations, seis suítes pgTAP (102/102) e testes HTTP ponta a ponta (25/25).
+GitHub Actions execução #196 — **sucesso integral**:
+- #196 validou inicialização local, type-check Deno, migrations, sete suítes pgTAP (120/120), testes HTTP ponta a ponta (27/27), rate limit concorrente (4/4) e fail-closed (1/1).
 - Supabase local inicializado.
 - Type-check Deno da Edge Function aprovado.
 - Todas as migrações aplicadas.
@@ -34,12 +34,12 @@ GitHub Actions execução #158 — **sucesso integral**:
 
 ## Testes HTTP ponta a ponta
 
-Execução #158 aprovada: 25/25 verificações. O workflow inicia a função local com JWT obrigatório, prepara usuários descartáveis pelo Auth local, testa preflight CORS, bloqueio de origem no POST, autenticação, e-mail não confirmado, validações, criação, duplicidade e tentativa de forjar identidade. Também consulta o banco local para verificar tenant, membership e auditoria. Relatório: [artefato da execução #158](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48315233742/artifacts/16288714696).
+Execução #196 aprovada: 27/27 verificações. O workflow inicia a função local com JWT obrigatório, prepara usuários descartáveis pelo Auth local, testa preflight CORS, bloqueio de origem no POST, autenticação, e-mail não confirmado, validações, criação, duplicidade e tentativa de forjar identidade. Também consulta o banco local para verificar tenant, membership e auditoria. Relatório: artefato `celebrah-database-test-report` da [execução #196](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48421975242).
 
 ## Limites ainda pendentes
 
-- O harness HTTP E2E passou em CI na execução #158 (25/25). A execução #159, acionada por atualização documental, está repetindo a validação.
-- Implementar e testar rate limiting distribuído e desafio anti-bot antes de expor cadastro. O desenho está em [PROVISIONING_ANTI_ABUSE_PLAN.md](./PROVISIONING_ANTI_ABUSE_PLAN.md).
+- Rate limiting por usuário, Turnstile no provisionamento e testes fail-closed estão implementados na branch e validados em CI; proteção por IP continua pendente conforme [PROVISIONING_ANTI_ABUSE_PLAN.md](./PROVISIONING_ANTI_ABUSE_PLAN.md).
+- Integrar o widget Turnstile à futura interface de cadastro e ativar/testar CAPTCHA nativo do Supabase Auth (são proteções separadas).
 - Configurar Auth (provedores, confirmação de e-mail, redirect URLs e recuperação de conta) no projeto dedicado.
 - Definir domínio de produção e valor exato de `ALLOWED_ORIGIN`.
 - Criar projeto Supabase exclusivo da CELEBRAH, com credenciais próprias, após autorização e revisão.
