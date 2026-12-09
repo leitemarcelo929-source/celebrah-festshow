@@ -1,7 +1,7 @@
 # Implementação inicial — autenticação e provisionamento
 
 **Branch:** `feat/auth-provisioning-foundation`  
-**Estado:** base implementada e validada em CI; aguarda revisão antes de merge. Não implantada em projeto remoto.
+**Estado:** base implementada e validada em CI (102/102 pgTAP e 25/25 HTTP E2E na execução #158); aguarda revisão antes de merge. Não implantada em projeto remoto.
 
 ## Fluxo implementado
 
@@ -24,8 +24,8 @@ A chave privilegiada nunca deve ser colocada no frontend, no GitHub Pages ou em 
 
 ## Validação automatizada
 
-GitHub Actions execução #146 — **sucesso** (antes da integração dos testes HTTP):
-- #146 validou inicialização local, type-check Deno, migrations e as seis suítes pgTAP: 102/102 verificações.
+GitHub Actions execução #158 — **sucesso integral**:
+- #158 validou inicialização local, type-check Deno, migrations, seis suítes pgTAP (102/102) e testes HTTP ponta a ponta (25/25).
 - Supabase local inicializado.
 - Type-check Deno da Edge Function aprovado.
 - Todas as migrações aplicadas.
@@ -34,11 +34,11 @@ GitHub Actions execução #146 — **sucesso** (antes da integração dos testes
 
 ## Testes HTTP ponta a ponta
 
-O workflow inicia a função local com JWT obrigatório, prepara usuários descartáveis pelo Auth local, testa CORS, autenticação, validações, criação, duplicidade e tentativa de forjar identidade. Também consulta o banco local para verificar tenant, membership e auditoria. O relatório será anexado ao artefato `celebrah-database-test-report`.
+Execução #158 aprovada: 25/25 verificações. O workflow inicia a função local com JWT obrigatório, prepara usuários descartáveis pelo Auth local, testa preflight CORS, bloqueio de origem no POST, autenticação, e-mail não confirmado, validações, criação, duplicidade e tentativa de forjar identidade. Também consulta o banco local para verificar tenant, membership e auditoria. Relatório: [artefato da execução #158](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48315233742/artifacts/16288714696).
 
 ## Limites ainda pendentes
 
-- O harness HTTP E2E foi implementado em `scripts/provisioning-http-e2e.ts` e integrado ao workflow. A primeira execução CI dessa etapa está pendente; só considerar validado após resultado verde.
+- O harness HTTP E2E passou em CI na execução #158 (25/25). A execução #159, acionada por atualização documental, está repetindo a validação.
 - Implementar e testar rate limiting distribuído e desafio anti-bot antes de expor cadastro. O desenho está em [PROVISIONING_ANTI_ABUSE_PLAN.md](./PROVISIONING_ANTI_ABUSE_PLAN.md).
 - Configurar Auth (provedores, confirmação de e-mail, redirect URLs e recuperação de conta) no projeto dedicado.
 - Definir domínio de produção e valor exato de `ALLOWED_ORIGIN`.
