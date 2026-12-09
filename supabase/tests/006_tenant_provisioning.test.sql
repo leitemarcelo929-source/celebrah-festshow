@@ -1,10 +1,10 @@
--- CELEBRAH FESTSHOW — testes do provisionamento atômico do tenant/owner.
+-- CELEBRAH FESTSHOW — testes do provisionamento atômico e isolamento do schema privado.
 -- Executar somente em Supabase local descartável: supabase test db.
 -- Fixtures sintéticas; toda a transação é revertida ao final.
 
 begin;
 
-select plan(10);
+select plan(12);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -12,12 +12,32 @@ values
   ('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', 'authenticated', 'authenticated', 'provision-owner@test.invalid', '', now(), now(), now()),
   ('cccccccc-cccc-4ccc-8ccc-ccccccccccc2', 'authenticated', 'authenticated', 'provision-other@test.invalid', '', now(), now(), now());
 
+select ok(
+  has_schema_privilege('authenticated', 'private', 'USAGE'),
+  'usuários autenticados têm uso do schema interno para o fluxo controlado'
+);
+
+select ok(
+  not has_schema_privilege('anon', 'private', 'USAGE'),
+  'usuários anônimos não têm acesso ao schema interno'
+);
+
+select ok(
+  has_function_privilege('authenticated', 'private.provision_tenant(text,text)', 'EXECUTE'),
+  'o papel authenticated pode executar a função interna'
+);
+
+select ok(
+  not has_function_privilege('anon', 'private.provision_tenant(text,text)', 'EXECUTE'),
+  'anon não tem privilégio EXECUTE na função interna'
+);
+
 -- O sujeito autenticado é a única origem da identidade e do papel inicial.
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-ccccccccccc1', true);
 
 select is(
-  (select assigned_role::text from public.provision_tenant('CELEBRAH QA', 'celebrah-qa')),
+  (select assigned_role::text from private.provision_tenant('CELEBRAH QA', 'celebrah-qa')),
   'owner',
   'o primeiro vínculo é sempre owner'
 );
@@ -61,18 +81,18 @@ select is(
    where t.slug = 'celebrah-qa'
      and l.details ->> 'initial_role' = 'owner'),
   1,
-  'a auditoria registra somente o papel inicial necessário'
+  'a auditoria registra o papel inicial necessário'
 );
 
 select throws_ok(
-  $$select * from public.provision_tenant('X', 'nome-invalido')$$,
+  $$select * from private.provision_tenant('X', 'nome-invalido')$$,
   '22023',
   null,
   'nome fora do limite é rejeitado'
 );
 
 select throws_ok(
-  $$select * from public.provision_tenant('Outra Empresa', 'celebrah-qa')$$,
+  $$select * from private.provision_tenant('Outra Empresa', 'celebrah-qa')$$,
   '23505',
   null,
   'slug duplicado é rejeitado sem criar outro tenant'
@@ -87,16 +107,6 @@ select is(
   (select count(*)::int from public.tenants where slug = 'celebrah-qa'),
   0,
   'um usuário de fora não enxerga o tenant provisionado'
-);
-reset role;
-
--- anon não pode invocar o endpoint privilegiado.
-set local role anon;
-select throws_ok(
-  $$select * from public.provision_tenant('Empresa Anônima', 'empresa-anonima')$$,
-  '42501',
-  null,
-  'anon não tem permissão para executar o provisionamento'
 );
 reset role;
 
