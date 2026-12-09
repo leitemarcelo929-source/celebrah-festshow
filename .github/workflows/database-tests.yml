@@ -2,7 +2,7 @@ name: Database contract tests
 
 on:
   push:
-    branches: [main, feat/admin-frontend-shell]
+    branches: [main]
   pull_request:
     branches: [main, fix/order-item-snapshot-immutability]
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
 # Preserve an active database validation run when another commit arrives.
 # New runs wait in the same concurrency group instead of cancelling the current run.
 concurrency:
-  group: database-tests-${{ github.ref }}
+  group: database-tests-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -107,14 +107,16 @@ jobs:
 
   admin-lockfile:
     name: Versionar lockfile do painel
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/admin-frontend-shell'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feat/admin-frontend-shell'
     needs: pgTAP
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Checkout
+      - name: Checkout frontend branch head
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -135,5 +137,5 @@ jobs:
             echo "Lockfile already versioned; nothing to commit."
           else
             git commit -m "chore(admin): version npm dependency lockfile"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
           fi
