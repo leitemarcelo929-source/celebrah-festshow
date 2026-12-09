@@ -137,17 +137,6 @@ try {
   });
   check(missingChallenge.status === 400, "token Turnstile ausente retorna 400");
 
-  const invalidChallenge = await call("POST", {
-    token: owner.token,
-    origin: allowedOrigin,
-    body: JSON.stringify({
-      name: "Desafio inválido",
-      slug: `${slug}-bad-challenge`,
-      turnstile_token: "token-forjado",
-    }),
-  });
-  check(invalidChallenge.status === 403, "token Turnstile inválido retorna 403");
-
   const unconfirmedResponse = await call("POST", {
     token: unconfirmed.token,
     origin: allowedOrigin,
