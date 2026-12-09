@@ -37,7 +37,7 @@ jobs:
 
       - name: Install admin frontend dependencies
         working-directory: admin
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Preserve generated admin lockfile for review
         uses: actions/upload-artifact@v4
