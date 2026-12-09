@@ -65,7 +65,7 @@ select is(
 );
 
 select throws_ok(
-  $$$select public.provision_tenant_secure(
+  $select public.provision_tenant_secure(
     '66666666-6666-4666-8666-666666666666',
     'Empresa inválida',
     'Slug com espaços'
