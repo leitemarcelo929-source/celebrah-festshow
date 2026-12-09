@@ -24,17 +24,21 @@ A chave privilegiada nunca deve ser colocada no frontend, no GitHub Pages ou em 
 
 ## Validação automatizada
 
-GitHub Actions execuções #138 e #139 — **sucesso**:
-- #139 validou novamente a inicialização local, o type-check, as migrações e a suíte pgTAP após as atualizações de documentação.
+GitHub Actions execução #146 — **sucesso** (antes da integração dos testes HTTP):
+- #146 validou inicialização local, type-check Deno, migrations e as seis suítes pgTAP: 102/102 verificações.
 - Supabase local inicializado.
 - Type-check Deno da Edge Function aprovado.
 - Todas as migrações aplicadas.
 - Suíte pgTAP aprovada.
 - Relatório disponível no artefato `celebrah-database-test-report`.
 
+## Testes HTTP ponta a ponta
+
+O workflow inicia a função local com JWT obrigatório, prepara usuários descartáveis pelo Auth local, testa CORS, autenticação, validações, criação, duplicidade e tentativa de forjar identidade. Também consulta o banco local para verificar tenant, membership e auditoria. O relatório será anexado ao artefato `celebrah-database-test-report`.
+
 ## Limites ainda pendentes
 
-- Testar a Edge Function HTTP ponta a ponta com JWTs válidos e inválidos. A matriz e os critérios estão em [PROVISIONING_HTTP_E2E_PLAN.md](./PROVISIONING_HTTP_E2E_PLAN.md); o harness automatizado ainda não foi implementado.
+- O harness HTTP E2E foi implementado em `scripts/provisioning-http-e2e.ts` e integrado ao workflow. A primeira execução CI dessa etapa está pendente; só considerar validado após resultado verde.
 - Implementar e testar rate limiting distribuído e desafio anti-bot antes de expor cadastro. O desenho está em [PROVISIONING_ANTI_ABUSE_PLAN.md](./PROVISIONING_ANTI_ABUSE_PLAN.md).
 - Configurar Auth (provedores, confirmação de e-mail, redirect URLs e recuperação de conta) no projeto dedicado.
 - Definir domínio de produção e valor exato de `ALLOWED_ORIGIN`.
