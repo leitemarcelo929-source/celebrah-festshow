@@ -19,7 +19,8 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `docs/DATA_LIFECYCLE_PRIVACY.md`: diretrizes documentais de minimização, proteção de dados de crianças, retenção e descarte; rotinas ainda não implementadas.
 - `docs/SAFETY_BACKUP_2026-11-28.md`: registro do ponto de restauração e limites do backup.
 - `docs/INDEX_REVIEW.md`: revisão estática dos índices de chaves estrangeiras e limites da análise de desempenho.
-- `docs/PROVISIONING_SPEC.md`: contrato de provisionamento seguro de tenants e memberships; especificação, não implementação.
+- `docs/PROVISIONING_SPEC.md`: contrato de provisionamento seguro de tenants e memberships.
+- `docs/PROVISIONING_IMPLEMENTATION_STATUS.md`: estado da função SQL de provisionamento adicionada em branch; CI ainda pendente.
 - `docs/SECURITY_REVIEW.md`: revisão estática dos controles existentes e riscos ainda abertos; não substitui testes executados.
 - `docs/CATALOG_SPEC.md`: escopo de trabalho dos pacotes e adicionais, ainda sem preços e sem liberação comercial.
 - `docs/PILOT_RUNBOOK.md`: roteiro operacional e critérios de aprovação do evento-piloto de março de 2027.
@@ -29,10 +30,12 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `supabase/tests/003_constraints_integrity.test.sql`: suíte de integridade referencial/constraints — 15 verificações aprovadas.
 - `supabase/tests/004_catalog_order_snapshot.test.sql`: catálogo ativo, snapshots e ciclo de vida dos pedidos — 16 verificações aprovadas.
 - `supabase/tests/005_order_totals_reconciliation.test.sql`: reconciliação automática de subtotal, desconto e total — 11 verificações aprovadas.
+- `supabase/tests/006_tenant_provisioning.test.sql`: testes do provisionamento de tenant/owner — 10 verificações planejadas, ainda pendentes de execução no CI.
 - `supabase/migrations/20261128190000_guard_order_items.sql`: proteções de snapshots e ciclo de vida dos itens.
 - `supabase/migrations/20261128200000_reconcile_order_totals.sql`: cálculo e validação dos totais a partir dos itens.
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, aplicados e testados somente no Supabase local descartável; não implantados em projeto remoto.
 - `supabase/migrations/20261128150000_initial_core.sql`: núcleo relacional inicial e políticas RLS, aplicados somente em Supabase local descartável no CI.
+- `supabase/migrations/20261209010000_provision_tenant_owner.sql`: função SQL para criar tenant + primeiro owner + auditoria atomicamente; versionada na branch de trabalho, ainda não integrada nem validada no CI.
 
 ## Estado real
 
