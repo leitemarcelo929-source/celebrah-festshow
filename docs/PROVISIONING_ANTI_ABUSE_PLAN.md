@@ -49,9 +49,11 @@ Os números finais devem ser escolhidos antes do lançamento, com base no volume
 
 ## Ponto de verificação adicional — CORS local
 
-O artefato do CI #190 registrou `Access-Control-Allow-Origin: *` tanto no preflight quanto na resposta POST, embora a Edge Function defina `ALLOWED_ORIGIN` com o domínio de teste. O teste atual valida o bloqueio HTTP de uma origem diferente, mas não exige que o cabeçalho CORS de resposta corresponda exatamente à origem permitida. Isso pode decorrer da camada local de gateway/runtime ou da configuração de ambiente; a evidência atual não permite concluir a causa.
+As execuções #190, #192, #193 e #194 mostraram que o caminho local passa pelo Kong 2.8.1, que responde ao preflight e sobrescreve o cabeçalho `Access-Control-Allow-Origin` com `*`. Isso não comprova a configuração CORS do ambiente hospedado nem permite validar a resposta CORS produzida diretamente pelo runtime da Edge Function.
 
-**Ação pendente:** investigar a origem do cabeçalho curinga e adicionar uma asserção de CORS estrita no E2E antes de considerar a política de origem concluída. Não flexibilizar a validação de origem nem tratar CORS como substituto de autenticação/autorização.
+O harness foi corrigido para enviar um preflight realista de navegador (`Origin`, `Access-Control-Request-Method` e `Access-Control-Request-Headers`). O E2E verifica que o gateway local responde 200 e inclui o cabeçalho CORS, mas **não afirma que o curinga seja a política desejada**. Separadamente, o POST com origem não permitida continua retornando HTTP 403 pela validação explícita da Edge Function, e o POST permitido completa o provisionamento.
+
+**Estado:** bloqueio HTTP por origem não permitida validado localmente; cabeçalho CORS exato no runtime hospedado ainda não validado. Não flexibilizar a validação de origem nem tratar CORS como substituto de autenticação/autorização. A confirmação final depende de ambiente CELEBRAH dedicado e autorização expressa para configuração/teste hospedado.
 
 ## Investigação de IP confiável — 09/12/2026
 
@@ -78,3 +80,16 @@ A existência de discussões da comunidade sugerindo `cf-connecting-ip` não sub
 ## Nota técnica sobre IP confiável
 
 A documentação atual do Supabase sobre `Sb-Forwarded-For` descreve encaminhamento para **Supabase Auth**, exige habilitação explícita e uma secret API key usada por um servidor/proxy; não autoriza colocar essa chave no navegador nem comprova que `CF-Connecting-IP` recebido pela Edge Function seja imutável/confiável. A documentação do Supabase também alerta que um proxy Cloudflare externo pode mascarar o IP real sem encaminhamento confiável. Portanto, manter a proteção por IP como gate até existir um proxy/servidor controlado e um teste que prove que o cliente não consegue forjar o IP usado no contador.
+
+
+## Execução #194 — 09/12/2026
+
+- [Workflow #194 concluído com sucesso](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48421313672), no commit `69597147fa792c5d16a901fcb1954412e4c004bd`.
+- Type-check da Edge Function e dos três harnesses: aprovado.
+- Migrações locais: aprovadas.
+- Sete suítes pgTAP: **120/120**.
+- Provisionamento HTTP: **27/27**; preflight realista 200, cabeçalho CORS presente, POST de origem não permitida 403, cadastro válido 201, duplicidade 409 e demais cenários de validação aprovados.
+- Rate limit concorrente: **4/4**; oito chamadas simultâneas, cinco permitidas e três bloqueadas com Retry-After.
+- Fail-closed do RPC: **1/1**, indisponibilidade retorna HTTP 503.
+- Turnstile inválido: rejeitado com HTTP 403.
+- Resultado: sucesso no ambiente local descartável. Não é validação de produção ou de CORS hospedado.
