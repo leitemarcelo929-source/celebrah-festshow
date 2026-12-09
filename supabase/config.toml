@@ -18,3 +18,7 @@ enabled = false
 # The database contract tests do not send email; avoid binding the SMTP test ports in CI.
 [local_smtp]
 enabled = false
+
+# Provisionamento: autenticação JWT obrigatória na camada de plataforma.
+[functions.provision-tenant]
+verify_jwt = true
