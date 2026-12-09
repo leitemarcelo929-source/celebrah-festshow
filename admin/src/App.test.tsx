@@ -19,6 +19,7 @@ describe("acesso administrativo CELEBRAH", () => {
     fireEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     expect(screen.getByRole("heading", { name: "Crie sua conta" })).toBeInTheDocument();
     expect(screen.getByLabelText("Confirme a senha")).toBeInTheDocument();
+    expect(screen.getByText("Cadastro interno de desenvolvimento")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Criar conta" })).toBeDisabled();
   });
 
