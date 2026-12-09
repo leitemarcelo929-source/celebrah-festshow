@@ -2,7 +2,7 @@
 -- Executar somente em Supabase local descartável, com supabase test db.
 
 begin;
-select plan(9);
+select plan(12);
 
 select ok(
   has_function('public', 'provision_tenant_secure', array['uuid','text','text']),
@@ -73,6 +73,34 @@ select throws_ok(
   '22023',
   null,
   'rejeita slug fora do formato permitido'
+);
+
+select throws_ok(
+  $select public.provision_tenant_secure(
+    '66666666-6666-4666-8666-666666666666',
+    'Outra empresa QA',
+    'empresa-qa'
+  )$,
+  'P0001',
+  null,
+  'rejeita slug já utilizado sem revelar dados da empresa existente'
+);
+
+select is(
+  (select count(*)::int from public.tenants where slug = 'empresa-qa'),
+  1,
+  'falha por slug duplicado não cria uma segunda empresa'
+);
+
+select throws_ok(
+  $select public.provision_tenant_secure(
+    '77777777-7777-4777-8777-777777777777',
+    'Usuário inexistente',
+    'usuario-inexistente'
+  )$,
+  '28000',
+  null,
+  'rejeita usuário inexistente'
 );
 
 select * from finish();
