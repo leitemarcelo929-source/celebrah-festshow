@@ -21,8 +21,8 @@ A validação usa somente usuários e chaves locais de CI. Não usar credenciais
 
 | Caso | Resultado esperado |
 |---|---|
-| OPTIONS com origem permitida | 200 e cabeçalho CORS correto |
-| OPTIONS/POST com origem não permitida | 403 |
+| OPTIONS com origem permitida | 200 (preflight tratado pelo gateway local) |
+| POST com origem não permitida | 403 pela Edge Function |
 | E-mail não confirmado | 403 |
 | GET com JWT válido | 405 |
 | POST sem Authorization | 401 |
@@ -48,6 +48,7 @@ A validação usa somente usuários e chaves locais de CI. Não usar credenciais
 - Não imprimir Authorization, access tokens, chaves Supabase ou corpos que possam conter credenciais nos logs.
 - Não usar credenciais ou endpoints de projeto remoto.
 - Não desabilitar a validação JWT do gateway.
+- O gateway local pode responder OPTIONS antes da Edge Function; a rejeição da origem na operação efetiva POST é validada separadamente.
 - Não considerar CORS como mecanismo de autenticação.
 - O teste não substitui rate limiting distribuído nem desafio anti-bot; esses continuam sendo gates separados.
 - A integração só será considerada validada após uma execução CI verde do novo passo HTTP E2E. Type-check e pgTAP isoladamente não comprovam o comportamento HTTP.
