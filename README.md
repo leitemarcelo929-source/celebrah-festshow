@@ -63,3 +63,8 @@ A plataforma operacional ainda não está implementada. A branch `feat/auth-prov
 ## Regra de comunicação
 
 Não anunciar, vender ou prometer funcionalidades que ainda não tenham sido implementadas e testadas. Atualizar esta documentação conforme cada etapa for concluída e validada.
+
+
+## Próxima etapa: aplicação administrativa
+
+O plano de implementação isolada do frontend, mantendo `index.html` intacto e custo zero, está em [`docs/ADMIN_FRONTEND_IMPLEMENTATION_PLAN.md`](./docs/ADMIN_FRONTEND_IMPLEMENTATION_PLAN.md). O documento é planejamento, não uma interface já implementada.
