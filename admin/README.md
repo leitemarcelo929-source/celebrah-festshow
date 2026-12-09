@@ -1,21 +1,25 @@
-# Painel administrativo CELEBRAH — prévia local
+# Painel administrativo CELEBRAH — desenvolvimento local
 
-Esta pasta contém a primeira estrutura visual do painel administrativo, isolada da página institucional.
+Aplicação separada da página institucional. Requer Node.js 20+ e npm.
 
-## Requisitos
-
-- Node.js 20 ou superior
-- npm
-
-## Executar localmente
+## Executar
 
 ```bash
 cd admin
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-O Vite informa o endereço local no terminal. O servidor fica limitado a `127.0.0.1`.
+O Vite serve somente em `127.0.0.1`. Sem variáveis Supabase, a tela de acesso permanece bloqueada e não envia requisições. Para revisar somente o layout demonstrativo, use `http://127.0.0.1:5173/?preview=1`.
+
+## Variáveis locais
+
+- `VITE_SUPABASE_URL`: URL de um Supabase local/dedicado da CELEBRAH.
+- `VITE_SUPABASE_PUBLISHABLE_KEY`: chave pública (publishable/anon) do mesmo projeto.
+- `VITE_TURNSTILE_SITE_KEY`: sitekey pública do widget Turnstile.
+
+Nunca inserir service_role, secret key ou segredo Turnstile no frontend. Não reutilizar o projeto Supabase do convite Minecraft.
 
 ## Verificações
 
@@ -24,13 +28,13 @@ npm test
 npm run build
 ```
 
-## Estado real desta entrega
+## Estado atual
 
-- Navegação visual responsiva entre Visão geral, Clientes, Eventos, Pedidos, Catálogo e Equipe.
-- Estados vazios explícitos; nenhum cliente, evento, pedido ou indicador fictício é apresentado como dado real.
-- Testes básicos de renderização e navegação.
-- Nenhuma conexão com Supabase, Auth, banco de dados ou serviço externo.
-- Nenhum formulário de cadastro/login funcional e nenhum link para clientes criarem contas.
-- Nenhum botão de envio, cobrança, WhatsApp, RSVP ou publicação foi habilitado.
+- Tela de acesso, cadastro de identidade e recuperação de senha implementadas.
+- CAPTCHA obrigatório nos fluxos Auth; sem sitekey/token, os formulários ficam bloqueados.
+- A sessão autenticada ainda não libera o painel: falta confirmar a associação autorizada ao tenant.
+- Cadastro Auth não provisiona tenant nem cria link público de cliente pronto para divulgação.
+- A prévia visual é somente demonstrativa e não contém dados reais.
+- Nenhuma hospedagem, publicação, domínio, serviço pago ou conexão remota foi configurada.
 
-Esta é somente a base de interface para desenvolvimento local. A próxima fase deverá integrar autenticação real, CAPTCHA de Auth e proteção de rotas, após revisão das configurações e sem usar projeto Supabase de outro produto. Não publicar nem divulgar como painel operacional.
+Consulte `../docs/AUTHENTICATION_IMPLEMENTATION_STATUS.md` para as etapas pendentes.
