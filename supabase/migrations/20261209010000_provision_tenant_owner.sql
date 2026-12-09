@@ -40,8 +40,8 @@ begin
       message = 'O nome da empresa deve ter entre 2 e 100 caracteres.';
   end if;
 
-  v_slug_source := pg_catalog.coalesce(
-    pg_catalog.nullif(pg_catalog.btrim(p_slug), ''),
+  v_slug_source := coalesce(
+    nullif(pg_catalog.btrim(p_slug), ''),
     v_name
   );
 
