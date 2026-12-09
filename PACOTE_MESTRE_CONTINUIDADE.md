@@ -225,6 +225,35 @@ Não enviar mensagens frequentes apenas para dizer que está trabalhando. Consol
 
 “Você está assumindo o projeto CELEBRAH FESTSHOW. Leia integralmente o arquivo PACOTE_MESTRE_CONTINUIDADE.md e examine todos os arquivos do repositório/ZIP. Preserve o histórico e não misture com o projeto do convite Minecraft. Trabalhe de forma autônoma, econômica e segura, sem pedir aprovação para cada pequena etapa. Não publique, venda, contrate serviços pagos, altere sistemas remotos ou execute ações irreversíveis sem autorização. Primeiro confirme o estado real dos arquivos; depois continue pela sequência de trabalho registrada. Diferencie sempre implementado, especificado, testado e pendente. Nunca declare testes aprovados sem execução real e evidência. Não inicie divulgação ou vendas antes da implementação e validação ponta a ponta de tudo o que será oferecido. O piloto gratuito está previsto para março de 2027. Faça commits e atualize o backup em cada marco importante. Informe o proprietário apenas com resultados consolidados e bloqueios reais.”
 
+
+## Encerramento da sessão — 09/12/2026
+
+**Escopo realizado nesta sessão:** implementação e revisão de segurança do provisionamento inicial de tenant e primeiro usuário proprietário.
+
+### Entregas versionadas nesta branch
+- Migration `20261209010000_provision_tenant_owner.sql`: função transacional de provisionamento.
+- Migration `20261209020000_harden_tenant_provisioning_schema.sql`: move a função privilegiada para o schema `private`, revoga permissões de `PUBLIC` e `anon` e concede execução somente a `authenticated`.
+- Testes `006_tenant_provisioning.test.sql`: 13 verificações previstas para schema, privilégios, identidade, criação, auditoria, validações e isolamento.
+- Documentação de status, README, pacote mestre e histórico atualizados.
+
+### Situação no momento do encerramento
+- PR #12 permanece **aberta e em rascunho**: https://github.com/leitemarcelo929-source/celebrah-festshow/pull/12
+- Branch: `feat/provisionamento-tenant-owner`.
+- Commit observado no encerramento: `78487bfcdd2a25daf98f23aeb4b153243dc1cd18`.
+- Workflow do CI: https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48228293687
+- O job `Local Supabase migrations and pgTAP` estava **em andamento**. O stack local isolado estava sendo iniciado; migrations e testes ainda não tinham sido executados nessa tentativa. Portanto, os 13 testes da versão endurecida **não estão confirmados como aprovados**.
+- A versão anterior, antes da mudança para o schema privado, passou em 100/100 testes; esse resultado não valida a versão endurecida atual.
+- `main` não foi alterada por esta implementação; nenhuma PR foi mesclada.
+- Nenhuma migration foi aplicada a Supabase remoto ou produção. Nenhum projeto, chave ou recurso do convite Minecraft foi utilizado.
+
+### Próximo passo exato
+Retomar consultando o workflow acima e confirmar o resultado do commit atual. Se falhar, examinar os logs, corrigir a causa e repetir o CI. Se passar, registrar os 13 testes da suíte 006 e o total geral de assertions, revisar os privilégios e só então avançar para o desenho/implementação de Auth. Manter a PR em rascunho até a revisão estar concluída.
+
+### Fora do escopo / ainda pendente
+Cadastro e login completos, confirmação de e-mail, recuperação de senha, gestão de sessão, endpoint HTTP seguro/Edge Function, rate limit, projeto Supabase remoto dedicado, Storage, painéis e testes ponta a ponta. Não liberar vendas nem anunciar funcionalidades com base nesta etapa.
+
+**Encerramento:** nenhuma outra etapa de desenvolvimento foi iniciada após esta implementação e atualização documental. A sessão fica encerrada aguardando a conclusão do CI.
+
 ---
 
 **Fim do pacote mestre.** Este documento é a referência de transferência consolidada em 28/11/2026; deve ser atualizado sempre que decisões ou o estado técnico mudarem.
