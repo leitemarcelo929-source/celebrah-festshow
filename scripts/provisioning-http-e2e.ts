@@ -2,11 +2,13 @@
 // Executar somente contra Supabase local descartável iniciado pelo CI.
 
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { SignJWT } from "npm:jose@5.9.6";
 
 const apiUrl = Deno.env.get("API_URL");
 const anonKey = Deno.env.get("ANON_KEY");
 const serviceRoleKey = Deno.env.get("SERVICE_ROLE_KEY");
-if (!apiUrl || !anonKey || !serviceRoleKey) {
+const jwtSecret = Deno.env.get("JWT_SECRET");
+if (!apiUrl || !anonKey || !serviceRoleKey || !jwtSecret) {
   throw new Error("Variáveis do Supabase local ausentes.");
 }
 
@@ -50,6 +52,26 @@ async function createTestUser(confirmed: boolean) {
     email_confirm: confirmed,
   });
   if (error || !data.user) throw new Error("Não foi possível preparar usuário local de teste.");
+  if (!confirmed) {
+    // O Auth não emite sessão de senha para e-mail pendente. Assinamos um JWT
+    // exclusivamente com o segredo efêmero do Supabase local para exercitar
+    // a rejeição da Edge Function após auth.getUser validar a identidade.
+    const token = await new SignJWT({
+      role: "authenticated",
+      email,
+      app_metadata: { provider: "email", providers: ["email"] },
+      user_metadata: {},
+      aal: "aal1",
+    })
+      .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+      .setSubject(data.user.id)
+      .setIssuer("supabase")
+      .setAudience("authenticated")
+      .setIssuedAt()
+      .setExpirationTime("5m")
+      .sign(new TextEncoder().encode(jwtSecret));
+    return { user: data.user, token };
+  }
   const { data: sessionData, error: signInError } = await publicAuth.auth.signInWithPassword({
     email,
     password,
