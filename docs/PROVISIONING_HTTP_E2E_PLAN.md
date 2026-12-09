@@ -5,13 +5,13 @@
 
 ## Execução automatizada
 
-O arquivo `scripts/provisioning-http-e2e.ts` prepara usuários descartáveis pelo Auth Admin local, obtém tokens por login real, chama o endpoint HTTP e consulta as tabelas locais para validar persistência.
+O arquivo `scripts/provisioning-http-e2e.ts` prepara usuários descartáveis pelo Auth Admin local, obtém tokens de usuários confirmados por login real e assina um JWT efêmero com o segredo do Supabase local para simular um usuário ainda não confirmado. Chama o endpoint HTTP e consulta as tabelas locais para validar persistência. O segredo JWT é usado somente no ambiente descartável de CI e não é registrado no repositório nem nos logs.
 
 O workflow:
 1. inicia Supabase local descartável e aplica as migrations;
 2. inicia a Edge Function com `supabase functions serve --env-file`, mantendo `verify_jwt = true`;
 3. obtém URL e chaves exclusivamente de `supabase status -o env`;
-4. grava as variáveis da função em arquivo temporário com permissão restrita e o remove ao encerrar;
+4. grava as variáveis da função em arquivo temporário com permissão restrita e o remove ao encerrar; o segredo JWT local é disponibilizado ao harness apenas para o caso de teste de e-mail não confirmado;
 5. executa o harness e guarda o relatório como artefato;
 6. encerra o processo da função e o stack local mesmo em caso de falha.
 
