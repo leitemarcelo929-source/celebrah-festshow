@@ -29,7 +29,8 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `supabase/tests/004_catalog_order_snapshot.test.sql`: catálogo ativo, snapshots e ciclo de vida dos pedidos — 16 verificações aprovadas.
 - `supabase/tests/005_order_totals_reconciliation.test.sql`: reconciliação automática de subtotal, desconto e total — 11 verificações aprovadas.
 - `supabase/tests/006_tenant_provisioning.test.sql`: contrato de acesso e provisionamento atômico — 12 verificações aprovadas no CI local isolado em 09/12/2026.
-- `supabase/functions/provision-tenant/index.ts`: Edge Function para validar JWT e provisionar empresa/owner via RPC server-side restrito.
+- `supabase/functions/provision-tenant/index.ts`: Edge Function para validar JWT, origem e e-mail confirmado e provisionar empresa/owner via RPC server-side restrito.
+- `scripts/provisioning-http-e2e.ts`: harness de testes HTTP ponta a ponta contra Supabase local descartável.
 - `supabase/migrations/20261128190000_guard_order_items.sql`: proteções de snapshots e ciclo de vida dos itens.
 - `supabase/migrations/20261128200000_reconcile_order_totals.sql`: cálculo e validação dos totais a partir dos itens.
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, aplicados e testados somente no Supabase local descartável; não implantados em projeto remoto.
@@ -41,7 +42,7 @@ A página institucional foi construída e publicada no GitHub Pages; o deploy ma
 
 Em 09/12/2026, seis suítes pgTAP foram executadas após as migrations em Supabase local descartável pelo GitHub Actions: **102/102 verificações aprovadas** (28 + 20 + 15 + 16 + 11 + 12), execução [48311293961](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48311293961). As migrations foram aplicadas somente nesse banco local temporário; não existe implantação remota/produção confirmada.
 
-A plataforma operacional ainda não está implementada. A branch `feat/auth-provisioning-foundation` contém a primeira implementação de backend para provisionamento. O CI da execução [48311293961](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48311293961) aprovou o type-check Deno, as migrações locais e todas as suítes pgTAP (102/102 verificações). A PR continua em rascunho, aberta e não mesclada. Este repositório não deve ser interpretado como prova de que RSVP, lembretes, painéis, galeria, música, pagamentos ou outras integrações já funcionem.
+A plataforma operacional ainda não está implementada. A branch `feat/auth-provisioning-foundation` contém a primeira implementação de backend para provisionamento e um harness HTTP E2E integrado ao CI. A execução [48313295171](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48313295171) aprovou o type-check Deno, as migrações locais e todas as suítes pgTAP (102/102 verificações), antes da integração do novo passo HTTP. A primeira execução CI do harness HTTP está pendente. A PR continua em rascunho, aberta e não mesclada. Este repositório não deve ser interpretado como prova de que RSVP, lembretes, painéis, galeria, música, pagamentos ou outras integrações já funcionem.
 
 ## Critérios antes de abrir vendas
 
