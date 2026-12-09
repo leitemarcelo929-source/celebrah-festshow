@@ -66,8 +66,8 @@ A gestão de vínculos e os registros de auditoria ficam restritos ao servidor. 
 
 ## Próxima sequência
 
-1. Implementar provisionamento seguro do tenant/owner conforme `docs/PROVISIONING_SPEC.md`, com transação atômica, identidade validada e auditoria server-side.
-2. Implementar e testar Auth, sessão e rotas protegidas com dados sintéticos.
+1. Revisar e aprovar a base de provisionamento implementada na branch `feat/auth-provisioning-foundation`; validar segurança antiabuso antes de qualquer ambiente público.
+2. Criar a aplicação administrativa (ainda não existe frontend de painel neste repositório), depois implementar e testar Auth, sessão e rotas protegidas com dados sintéticos.
 3. Implementar políticas de Storage conforme `docs/STORAGE_SECURITY_SPEC.md` antes de habilitar uploads.
 4. Implementar clientes, eventos e pedidos no painel, mantendo RLS e testes CRUD por papel.
 5. Adicionar convites, RSVP e lembretes por endpoints server-side e testes ponta a ponta.
