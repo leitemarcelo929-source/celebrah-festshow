@@ -65,7 +65,7 @@ select is(
 );
 
 select throws_ok(
-  $$select public.provision_tenant_secure(
+  $$$select public.provision_tenant_secure(
     '66666666-6666-4666-8666-666666666666',
     'Empresa inválida',
     'Slug com espaços'
@@ -76,11 +76,11 @@ select throws_ok(
 );
 
 select throws_ok(
-  $select public.provision_tenant_secure(
+  $$select public.provision_tenant_secure(
     '66666666-6666-4666-8666-666666666666',
     'Outra empresa QA',
     'empresa-qa'
-  )$,
+  )$$,
   'P0001',
   null,
   'rejeita slug já utilizado sem revelar dados da empresa existente'
@@ -93,11 +93,11 @@ select is(
 );
 
 select throws_ok(
-  $select public.provision_tenant_secure(
+  $$select public.provision_tenant_secure(
     '77777777-7777-4777-8777-777777777777',
     'Usuário inexistente',
     'usuario-inexistente'
-  )$,
+  )$$,
   '28000',
   null,
   'rejeita usuário inexistente'
