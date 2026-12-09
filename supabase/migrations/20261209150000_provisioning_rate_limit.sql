@@ -15,7 +15,7 @@ create table private.provisioning_rate_limits (
 alter table private.provisioning_rate_limits enable row level security;
 revoke all on table private.provisioning_rate_limits from public, anon, authenticated, service_role;
 
-create or replace function private.check_provisioning_rate_limit(
+create or replace function public.check_provisioning_rate_limit(
   p_user_id uuid,
   p_limit integer default 5,
   p_window_seconds integer default 900
@@ -69,10 +69,10 @@ begin
 end;
 $$;
 
-revoke all on function private.check_provisioning_rate_limit(uuid, integer, integer)
+revoke all on function public.check_provisioning_rate_limit(uuid, integer, integer)
   from public, anon, authenticated;
-grant execute on function private.check_provisioning_rate_limit(uuid, integer, integer)
+grant execute on function public.check_provisioning_rate_limit(uuid, integer, integer)
   to service_role;
 
-comment on function private.check_provisioning_rate_limit(uuid, integer, integer) is
+comment on function public.check_provisioning_rate_limit(uuid, integer, integer) is
   'Limite fixo e atômico por usuário para provisionamento; somente backend service_role pode executar.';
