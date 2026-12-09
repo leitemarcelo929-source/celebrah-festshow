@@ -25,7 +25,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Deno for Edge Function type-checking\n        uses: denoland/setup-deno@v2\n\n      - name: Install Supabase CLI
+      - name: Set up Deno for Edge Function type-checking
+        uses: denoland/setup-deno@v2
+
+      - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
           version: 3.4.0
@@ -38,6 +41,9 @@ jobs:
             tail -n 60 supabase-start.log | sed -E 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9._-]+)/[REDACTED]/g'
             exit 1
           fi
+
+      - name: Type-check provisionamento server-side
+        run: deno check supabase/functions/provision-tenant/index.ts
 
       - name: Apply migrations to local database
         run: supabase db reset
