@@ -61,7 +61,6 @@ jobs:
           name: celebrah-database-test-report
           path: |
             database-test-results.log
-            supabase-start.log
           if-no-files-found: ignore
           retention-days: 14
 
