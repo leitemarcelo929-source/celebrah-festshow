@@ -36,10 +36,23 @@ async function call(
   if (options.token) headers.set("Authorization", `Bearer ${options.token}`);
   if (options.origin) headers.set("Origin", options.origin);
   if (options.body !== undefined) headers.set("Content-Type", "application/json");
+  let body = options.body;
+  if (body !== undefined && !options.skipTurnstile) {
+    try {
+      const parsed = JSON.parse(body);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
+          !("turnstile_token" in parsed)) {
+        parsed.turnstile_token = "XXXX.DUMMY.TOKEN.XXXX";
+        body = JSON.stringify(parsed);
+      }
+    } catch {
+      // Mantém JSON inválido para testar a rejeição do parser.
+    }
+  }
   return await fetch(endpoint, {
     method,
     headers,
-    body: options.body,
+    body,
   });
 }
 
@@ -115,6 +128,25 @@ try {
     body: JSON.stringify({ name: "Token inválido" }),
   });
   check(invalidToken.status === 401, "JWT inválido retorna 401");
+
+  const missingChallenge = await call("POST", {
+    token: owner.token,
+    origin: allowedOrigin,
+    body: JSON.stringify({ name: "Sem desafio", slug: `${slug}-no-challenge` }),
+    skipTurnstile: true,
+  });
+  check(missingChallenge.status === 400, "token Turnstile ausente retorna 400");
+
+  const invalidChallenge = await call("POST", {
+    token: owner.token,
+    origin: allowedOrigin,
+    body: JSON.stringify({
+      name: "Desafio inválido",
+      slug: `${slug}-bad-challenge`,
+      turnstile_token: "token-forjado",
+    }),
+  });
+  check(invalidChallenge.status === 403, "token Turnstile inválido retorna 403");
 
   const unconfirmedResponse = await call("POST", {
     token: unconfirmed.token,
