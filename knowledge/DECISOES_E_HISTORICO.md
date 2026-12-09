@@ -116,4 +116,12 @@ Para completar o arquivo histórico, o proprietário deve exportar o histórico 
 ## 9. Instrução de continuidade
 
 Quem assumir deve ler o pacote mestre, este histórico e o manual de recuperação. Em seguida, inspecionar o repositório e verificar o estado atual no GitHub antes de agir. Prioridade técnica seguinte: implementar e testar Auth/provisionamento server-side e Storage privado, mantendo regressão automatizada. O banco continua validado apenas em ambiente local descartável; não declarar prontidão para produção antes dos testes ponta a ponta. Manter o piloto gratuito de março de 2027 como marco de validação e não abrir vendas antes da validação ponta a ponta.
-\n\n## 10. 09/12/2026 — início do provisionamento seguro\n\n- Criada branch isolada `feat/auth-provisioning-foundation`, baseada no estado de `main`; a branch principal não foi alterada.\n- Adicionada migration para RPC atômico que cria tenant, membership owner e auditoria; EXECUTE concedido somente a `service_role`.\n- Adicionada Edge Function `provision-tenant`, com validação de JWT via Auth e credencial privilegiada somente no servidor.\n- Adicionada suíte pgTAP 006 com verificações de ACL, criação de owner, auditoria, slug inválido/duplicado e usuário inexistente.\n- Aguardando execução do GitHub Actions; nenhuma infraestrutura remota foi criada ou alterada.\n
+
+
+## 10. 09/12/2026 — início do provisionamento seguro
+
+- Criada branch isolada `feat/auth-provisioning-foundation`, baseada no estado de `main`; a branch principal não foi alterada.
+- Adicionada migration para RPC atômico que cria tenant, membership owner e auditoria; EXECUTE concedido somente a `service_role`.
+- Adicionada Edge Function `provision-tenant`, com validação de JWT via Auth e credencial privilegiada somente no servidor.
+- Adicionada suíte pgTAP 006 com verificações de ACL, criação de owner, auditoria, slug inválido/duplicado e usuário inexistente.
+- Aguardando execução do GitHub Actions; nenhuma infraestrutura remota foi criada ou alterada.
