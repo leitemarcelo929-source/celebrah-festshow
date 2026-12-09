@@ -30,7 +30,7 @@ function check(condition: boolean, label: string) {
 
 async function call(
   method: string,
-  options: { token?: string; origin?: string; body?: string } = {},
+  options: { token?: string; origin?: string; body?: string; skipTurnstile?: boolean } = {},
 ): Promise<Response> {
   const headers = new Headers({ apikey: anonKey! });
   if (options.token) headers.set("Authorization", `Bearer ${options.token}`);
