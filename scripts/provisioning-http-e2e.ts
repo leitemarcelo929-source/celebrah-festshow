@@ -15,6 +15,9 @@ const allowedOrigin = "https://celebrah-e2e.example.invalid";
 const admin = createClient(apiUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
+const publicAuth = createClient(apiUrl, anonKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 
 let assertions = 0;
 function check(condition: boolean, label: string) {
@@ -47,7 +50,7 @@ async function createTestUser(confirmed: boolean) {
     email_confirm: confirmed,
   });
   if (error || !data.user) throw new Error("Não foi possível preparar usuário local de teste.");
-  const { data: sessionData, error: signInError } = await admin.auth.signInWithPassword({
+  const { data: sessionData, error: signInError } = await publicAuth.auth.signInWithPassword({
     email,
     password,
   });
