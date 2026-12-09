@@ -30,6 +30,35 @@ function slugFromName(name: string): string {
   return slug;
 }
 
+async function verifyTurnstile(token: string): Promise<"valid" | "invalid" | "unavailable"> {
+  const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
+  if (!secret) return "unavailable";
+
+  const form = new FormData();
+  form.set("secret", secret);
+  form.set("response", token);
+
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return "unavailable";
+
+    const result = await response.json();
+    if (result?.success !== true) return "invalid";
+
+    const expectedHostname = Deno.env.get("TURNSTILE_EXPECTED_HOSTNAME");
+    if (expectedHostname && result.hostname !== expectedHostname) return "invalid";
+
+    return "valid";
+  } catch {
+    // Falha fechada: indisponibilidade externa nunca libera provisionamento.
+    return "unavailable";
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const requestOrigin = req.headers.get("Origin");
   if (requestOrigin && requestOrigin !== allowedOrigin) {
@@ -73,6 +102,19 @@ Deno.serve(async (req: Request) => {
   if (name.length < 2 || name.length > 120 || slug.length < 3 || slug.length > 48 ||
       !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
     return json({ error: "Nome ou identificador da empresa inválido." }, 400);
+  }
+
+  if (typeof payload.turnstile_token !== "string" ||
+      payload.turnstile_token.length < 1 || payload.turnstile_token.length > 2048) {
+    return json({ error: "Conclua a verificação antirobô." }, 400);
+  }
+
+  const turnstile = await verifyTurnstile(payload.turnstile_token);
+  if (turnstile === "unavailable") {
+    return json({ error: "Verificação temporariamente indisponível." }, 503);
+  }
+  if (turnstile !== "valid") {
+    return json({ error: "Verificação antirobô inválida. Tente novamente." }, 403);
   }
 
   const authClient = createClient(url, publishableKey, {
