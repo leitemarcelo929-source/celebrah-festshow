@@ -10,23 +10,27 @@ export default function App() {
   const previewMode = new URLSearchParams(window.location.search).get("preview") === "1";
   const client = supabase;
   const [session, setSession] = useState<Session | null>(null);
-  const [passwordRecovery, setPasswordRecovery] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(() => {
+    const hashType = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("type");
+    const queryType = new URLSearchParams(window.location.search).get("type");
+    return hashType === "recovery" || queryType === "recovery";
+  });
   const [loading, setLoading] = useState(Boolean(client));
 
   useEffect(() => {
     if (!client) return;
     let active = true;
-    client.auth.getSession().then(({ data }) => {
-      if (active) {
-        setSession(data.session);
-        setLoading(false);
-      }
-    });
     const { data: listener } = client.auth.onAuthStateChange((event, nextSession) => {
       if (active) {
         if (event === "PASSWORD_RECOVERY") setPasswordRecovery(true);
         if (event === "SIGNED_OUT") setPasswordRecovery(false);
         setSession(nextSession);
+        setLoading(false);
+      }
+    });
+    client.auth.getSession().then(({ data }) => {
+      if (active) {
+        setSession(data.session);
         setLoading(false);
       }
     });
