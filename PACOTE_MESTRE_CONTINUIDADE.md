@@ -1,7 +1,7 @@
 # PACOTE MESTRE DE CONTINUIDADE — CELEBRAH FESTSHOW
 
 **Documento de transferência para outro programa, agente de IA ou equipe técnica**  
-**Data de consolidação:** 28/11/2026  
+**Data de atualização:** 09/12/2026  
 **Repositório oficial:** https://github.com/leitemarcelo929-source/celebrah-festshow  
 **Backup de segurança:** branch `backup-2026-11-28-1534`
 
@@ -128,11 +128,15 @@ Em 06/12/2026, a regressão completa foi executada em PostgreSQL/Supabase local 
 - Autenticação de usuários: ainda não implementada/validada como fluxo completo.
 - Storage: regras e desenho de segurança documentados; bucket e políticas ainda não criados/validados.
 - Painel administrativo: existe especificação, mas não há comprovação de interface funcional implementada.
-- Provisionamento de tenants e membros: contrato especificado, não fluxo de produção validado.
+- Provisionamento de tenants e membros: função SQL versionada na branch `feat/provisionamento-tenant-owner`; a primeira versão passou com 100/100 testes, mas a revisão de segurança moveu a função para o schema interno `private`. A versão endurecida aguarda nova execução do CI; não é fluxo de produção validado.
 - Rotinas de retenção, exclusão, solicitações de titulares e resposta a incidentes: documentadas como desenho; não estão implementadas.
 - Edge Functions para convites/RSVP e lembretes: não há comprovação de implementação funcional neste snapshot.
 
 Não transformar especificações em alegações de produto pronto.
+
+### 5.5 Atualização de 09/12/2026 — provisionamento
+
+Foram adicionadas na branch `feat/provisionamento-tenant-owner` a função SQL de provisionamento e a suíte 006. A primeira versão passou no CI com 100/100 testes. Na revisão de segurança, a função privilegiada foi movida para o schema interno `private`, não exposto pela Data API; a suíte foi ampliada para 13 verificações. **A versão endurecida aguarda nova execução do CI e ainda não foi integrada à `main`.** Cadastro/login completo, confirmação de e-mail, sessão, recuperação de senha, Edge Function HTTP, rate limit e ambiente remoto próprio continuam pendentes. Consulte `docs/PROVISIONING_IMPLEMENTATION_STATUS.md`.
 
 ## 6. Documentação técnica existente
 
@@ -144,6 +148,7 @@ Ler todos estes documentos antes de alterar arquitetura:
 - `docs/PILOT_RUNBOOK.md` — roteiro do piloto de março de 2027;
 - `docs/SECURITY_REVIEW.md` — revisão estática de segurança, não teste de runtime;
 - `docs/PROVISIONING_SPEC.md` — contrato de provisionamento seguro de tenants/membros;
+- `docs/PROVISIONING_IMPLEMENTATION_STATUS.md` — situação da implementação SQL iniciada em 09/12/2026;
 - `docs/INDEX_REVIEW.md` — revisão estática dos índices de chaves estrangeiras;
 - `docs/STORAGE_SECURITY_SPEC.md` — desenho de segurança de armazenamento; bucket/policies não criados;
 - `docs/QA_PLAN.md` — matriz de testes;
@@ -194,7 +199,7 @@ Após cada marco importante:
 
 Executar na ordem, mantendo evidências:
 
-1. Revisar e implementar Auth e provisionamento server-side com testes de aceite.
+1. Validar no CI a migration e os testes 006 de provisionamento; depois implementar Auth ponta a ponta e concluir os testes de aceite.
 2. Implementar Storage privado, buckets e políticas com testes de acesso.
 6. Implementar Edge Functions para acesso público por token, RSVP e lembretes.
 7. Implementar painéis administrativos e operacionais.
@@ -219,6 +224,35 @@ Não enviar mensagens frequentes apenas para dizer que está trabalhando. Consol
 ## 12. Prompt de continuidade para copiar e usar
 
 “Você está assumindo o projeto CELEBRAH FESTSHOW. Leia integralmente o arquivo PACOTE_MESTRE_CONTINUIDADE.md e examine todos os arquivos do repositório/ZIP. Preserve o histórico e não misture com o projeto do convite Minecraft. Trabalhe de forma autônoma, econômica e segura, sem pedir aprovação para cada pequena etapa. Não publique, venda, contrate serviços pagos, altere sistemas remotos ou execute ações irreversíveis sem autorização. Primeiro confirme o estado real dos arquivos; depois continue pela sequência de trabalho registrada. Diferencie sempre implementado, especificado, testado e pendente. Nunca declare testes aprovados sem execução real e evidência. Não inicie divulgação ou vendas antes da implementação e validação ponta a ponta de tudo o que será oferecido. O piloto gratuito está previsto para março de 2027. Faça commits e atualize o backup em cada marco importante. Informe o proprietário apenas com resultados consolidados e bloqueios reais.”
+
+
+## Encerramento da sessão — 09/12/2026
+
+**Escopo realizado nesta sessão:** implementação e revisão de segurança do provisionamento inicial de tenant e primeiro usuário proprietário.
+
+### Entregas versionadas nesta branch
+- Migration `20261209010000_provision_tenant_owner.sql`: função transacional de provisionamento.
+- Migration `20261209020000_harden_tenant_provisioning_schema.sql`: move a função privilegiada para o schema `private`, revoga permissões de `PUBLIC` e `anon` e concede execução somente a `authenticated`.
+- Testes `006_tenant_provisioning.test.sql`: 13 verificações previstas para schema, privilégios, identidade, criação, auditoria, validações e isolamento.
+- Documentação de status, README, pacote mestre e histórico atualizados.
+
+### Situação no momento do encerramento
+- PR #12 permanece **aberta e em rascunho**: https://github.com/leitemarcelo929-source/celebrah-festshow/pull/12
+- Branch: `feat/provisionamento-tenant-owner`.
+- Commit observado no encerramento: `78487bfcdd2a25daf98f23aeb4b153243dc1cd18`.
+- Workflow do CI: https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48228293687
+- O job `Local Supabase migrations and pgTAP` estava **em andamento**. O stack local isolado estava sendo iniciado; migrations e testes ainda não tinham sido executados nessa tentativa. Portanto, os 13 testes da versão endurecida **não estão confirmados como aprovados**.
+- A versão anterior, antes da mudança para o schema privado, passou em 100/100 testes; esse resultado não valida a versão endurecida atual.
+- `main` não foi alterada por esta implementação; nenhuma PR foi mesclada.
+- Nenhuma migration foi aplicada a Supabase remoto ou produção. Nenhum projeto, chave ou recurso do convite Minecraft foi utilizado.
+
+### Próximo passo exato
+Retomar consultando o workflow acima e confirmar o resultado do commit atual. Se falhar, examinar os logs, corrigir a causa e repetir o CI. Se passar, registrar os 13 testes da suíte 006 e o total geral de assertions, revisar os privilégios e só então avançar para o desenho/implementação de Auth. Manter a PR em rascunho até a revisão estar concluída.
+
+### Fora do escopo / ainda pendente
+Cadastro e login completos, confirmação de e-mail, recuperação de senha, gestão de sessão, endpoint HTTP seguro/Edge Function, rate limit, projeto Supabase remoto dedicado, Storage, painéis e testes ponta a ponta. Não liberar vendas nem anunciar funcionalidades com base nesta etapa.
+
+**Encerramento:** nenhuma outra etapa de desenvolvimento foi iniciada após esta implementação e atualização documental. A sessão fica encerrada aguardando a conclusão do CI.
 
 ---
 
