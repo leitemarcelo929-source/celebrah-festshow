@@ -143,3 +143,16 @@ Quem assumir deve ler o pacote mestre, este histórico e o manual de recuperaç�
 - Type-check do harness e artefato de relatório adicionados. A primeira execução do novo passo HTTP ainda precisa passar antes de ser considerado validado.
 - Execução #146 aprovou 102/102 verificações pgTAP, migrations e type-check da Edge Function.
 - PR #13 continua aberta, em rascunho e não mesclada; sem alterações em `main`, `index.html` ou projeto Supabase remoto.
+
+
+## 11. 09/12/2026 — provisionamento seguro validado por HTTP
+
+- A execução #158 do GitHub Actions passou integralmente: type-check da Edge Function e do harness, migrações locais, 102/102 verificações pgTAP e 25/25 verificações HTTP E2E.
+- O HTTP E2E validou preflight, bloqueio de Origin no POST, JWT ausente/inválido, e-mail não confirmado (sem criação de tenant), JSON/corpo inválido, limite de tamanho, cadastro válido, papel owner, slug duplicado, campos de identidade forjados ignorados e persistência de tenant/membership/auditoria.
+- Artefato de evidências: https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48315233742/artifacts/16288714696
+- A execução #159 também completou as etapas de validação com sucesso. A #160 está pendente para o commit documental mais recente.
+- Documentos AUTH_PROVISIONING_IMPLEMENTATION, PROVISIONING_SPEC e ARCHITECTURE foram atualizados. PACOTE_MESTRE_CONTINUIDADE registra os gates e a próxima sequência.
+- A inspeção do workspace Lovable encontrou apenas o projeto do convite Minecraft. Não há projeto Lovable CELEBRAH identificado. Não reutilizar o projeto ou banco Minecraft.
+- O repositório atual não contém frontend do painel: mantém index.html institucional, migrations, Edge Function, testes e documentação. A próxima etapa de produto é criar uma aplicação administrativa CELEBRAH separada, sem publicar nem conectar a banco remoto sem autorização.
+- Rate limiting distribuído e Turnstile seguem somente especificados. Auth real, projeto Supabase exclusivo, telas de cadastro/login e rotas protegidas continuam pendentes.
+- PR #13 permanece draft, sem merge. Nenhuma alteração em main, index.html ou Supabase remoto.
