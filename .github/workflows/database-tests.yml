@@ -48,6 +48,9 @@ jobs:
       - name: Type-check HTTP E2E harness
         run: deno check scripts/provisioning-http-e2e.ts
 
+      - name: Type-check rate limit E2E harness
+        run: deno check scripts/provisioning-rate-limit-e2e.ts
+
       - name: Apply migrations to local database
         run: supabase db reset
 
@@ -99,6 +102,8 @@ jobs:
           set -o pipefail
           deno run --allow-net --allow-env scripts/provisioning-http-e2e.ts 2>&1 | tee provisioning-http-e2e.log
 
+          deno run --allow-net --allow-env scripts/provisioning-rate-limit-e2e.ts 2>&1 | tee provisioning-rate-limit-e2e.log
+
           # O segredo 1x da Cloudflare sempre aprova; o teste negativo usa
           # um segundo servidor isolado com o segredo oficial 2x (sempre rejeita).
           kill "$FUNCTION_PID" 2>/dev/null || true
@@ -134,6 +139,7 @@ jobs:
           path: |
             database-test-results.log
             provisioning-http-e2e.log
+            provisioning-rate-limit-e2e.log
             turnstile-invalid-e2e.log
           if-no-files-found: ignore
           retention-days: 14
