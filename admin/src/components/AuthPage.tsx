@@ -12,13 +12,14 @@ export default function AuthPage({ client, configured }: Props) {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const receiveCaptcha = useCallback((token: string) => setCaptchaToken(token), []);
   const changeMode = (next: Mode) => {
-    setMode(next); setMessage(""); setError(""); setCaptchaToken(""); setPassword(""); setConfirmation("");
+    setMode(next); setMessage(""); setError(""); setCaptchaToken(""); setCaptchaReset(value => value + 1); setPassword(""); setConfirmation("");
   };
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -57,6 +58,7 @@ export default function AuthPage({ client, configured }: Props) {
     } finally {
       setBusy(false);
       setCaptchaToken("");
+      setCaptchaReset(value => value + 1);
     }
   }
 
@@ -76,7 +78,7 @@ export default function AuthPage({ client, configured }: Props) {
           <input id="auth-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="seu@email.com" disabled={!configured || busy} />
           {mode !== "recovery" && <><label htmlFor="auth-password">Senha</label><input id="auth-password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} required minLength={8} value={password} onChange={e => setPassword(e.target.value)} placeholder="Mínimo de 8 caracteres" disabled={!configured || busy} /></>}
           {mode === "signup" && <><label htmlFor="auth-confirm">Confirme a senha</label><input id="auth-confirm" type="password" autoComplete="new-password" required minLength={8} value={confirmation} onChange={e => setConfirmation(e.target.value)} placeholder="Digite a senha novamente" disabled={!configured || busy} /></>}
-          {configured && <TurnstileChallenge onToken={receiveCaptcha} />}
+          {configured && <TurnstileChallenge key={captchaReset} onToken={receiveCaptcha} />}
           {error && <div className="auth-error" role="alert">{error}</div>}
           {message && <div className="auth-success" role="status">{message}</div>}
           <button className="auth-submit" type="submit" disabled={!configured || !turnstileSiteKey || !captchaToken || busy}>{busy ? "Aguarde…" : mode === "signin" ? "Entrar" : mode === "signup" ? "Criar conta" : "Enviar instruções"}</button>
