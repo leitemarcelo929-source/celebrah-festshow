@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Corpo da solicitação inválido." }, 400);
   }
 
-  if (typeof payload.name !== "string") {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {\n    return json({ error: "Corpo da solicitação inválido." }, 400);\n  }\n  if (typeof payload.name !== "string") {
     return json({ error: "Informe o nome da empresa." }, 400);
   }
   const name = payload.name.trim();
