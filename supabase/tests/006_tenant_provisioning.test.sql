@@ -103,5 +103,11 @@ select throws_ok(
   'rejeita usuário inexistente'
 );
 
+select is(
+  (select count(*)::int from public.tenants where slug = 'usuario-inexistente'),
+  0,
+  'falha de autenticação do solicitante não cria tenant'
+);
+
 select * from finish();
 rollback;
