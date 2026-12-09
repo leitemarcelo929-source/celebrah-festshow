@@ -264,3 +264,14 @@ Não enviar mensagens frequentes apenas para dizer que está trabalhando. Consol
 - **Bloqueio de segurança antes de cadastro público:** Turnstile e rate limiting distribuído ainda estão apenas documentados no plano antiabuso; não foram implementados nem testados. O endpoint não deve ser publicado/ativado para clientes até essa proteção e seus testes de falha segura estarem concluídos.
 - O frontend administrativo próprio da CELEBRAH também continua pendente. O protótipo Lovable é separado, visual e não está conectado ao backend.
 - Regra de custo zero mantida: nenhum plano, crédito, domínio, hospedagem ou serviço pago foi contratado nesta etapa.
+
+## Atualização técnica — 09/12/2026 (Turnstile antirobô)
+
+- A Edge Function `provision-tenant` passou a exigir `turnstile_token` e validar o token diretamente no Siteverify da Cloudflare antes de autenticar/provisionar.
+- Timeout externo de 5 segundos; falha fechada: segredo ausente ou serviço indisponível retorna 503; token inválido/reutilizado retorna 403; token ausente/malformado retorna 400.
+- O hostname pode ser fixado via `TURNSTILE_EXPECTED_HOSTNAME`; a chave secreta é somente server-side.
+- O CI usa a chave oficial de teste da Cloudflare exclusivamente no Supabase local descartável. Não usar chave de teste em produção.
+- Harness HTTP ampliado para testar token ausente e inválido. Execução #165 estava em andamento e #166 aguardava a fila no momento deste registro; ainda não declarar os novos testes aprovados.
+- A interface pública ainda não tem widget Turnstile conectado porque o frontend administrativo próprio não existe no repositório.
+- Rate limiting distribuído por usuário/IP permanece pendente e obrigatório antes de qualquer cadastro público. Nenhum endpoint foi implantado ou habilitado.
+- Fontes técnicas: Supabase Cloudflare Turnstile e Cloudflare server-side validation/testing. A solução deve permanecer dentro do plano gratuito; não contratar créditos/serviços pagos.
