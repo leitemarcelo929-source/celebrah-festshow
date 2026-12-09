@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Serviço temporariamente indisponível." }, 503);
   }
 
-  let payload: { name?: unknown; slug?: unknown };
+  let payload: { name?: unknown; slug?: unknown; turnstile_token?: unknown };
   try {
     const raw = await req.text();
     if (raw.length > 4096) return json({ error: "Solicitação inválida." }, 413);
