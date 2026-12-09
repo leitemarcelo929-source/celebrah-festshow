@@ -71,7 +71,8 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: authorization } },
   });
-  const accessToken = authorization.slice("Bearer ".length).trim();\n  const { data: userData, error: authError } = await authClient.auth.getUser(accessToken);
+  const accessToken = authorization.slice("Bearer ".length).trim();
+  const { data: userData, error: authError } = await authClient.auth.getUser(accessToken);
   if (authError || !userData.user) {
     return json({ error: "Sessão inválida ou expirada." }, 401);
   }
