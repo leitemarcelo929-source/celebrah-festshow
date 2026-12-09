@@ -54,6 +54,46 @@ jobs:
           set -o pipefail
           supabase test db 2>&1 | tee database-test-results.log
 
+      - name: Run provisioning HTTP end-to-end tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          export API_URL ANON_KEY SERVICE_ROLE_KEY
+          E2E_ORIGIN="https://celebrah-e2e.example.invalid"
+          ENV_FILE="$RUNNER_TEMP/celebrah-provisioning-e2e.env"
+          FUNCTION_LOG="$RUNNER_TEMP/celebrah-function-serve.log"
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\nALLOWED_ORIGIN=%s\n' \
+            "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" "$E2E_ORIGIN" > "$ENV_FILE"
+          chmod 600 "$ENV_FILE"
+
+          supabase functions serve --env-file "$ENV_FILE" > "$FUNCTION_LOG" 2>&1 &
+          FUNCTION_PID=$!
+          cleanup() {
+            kill "$FUNCTION_PID" 2>/dev/null || true
+            wait "$FUNCTION_PID" 2>/dev/null || true
+            rm -f "$ENV_FILE"
+          }
+          trap cleanup EXIT
+
+          READY=0
+          for attempt in $(seq 1 45); do
+            HTTP_CODE="$(curl -sS -o /dev/null -w '%{http_code}' \
+              -H "apikey: $ANON_KEY" "$API_URL/functions/v1/provision-tenant" || true)"
+            if [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "405" ]; then
+              READY=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$READY" -ne 1 ]; then
+            echo "Edge Function local não ficou pronta. Diagnóstico sem variáveis de ambiente:"
+            tail -n 50 "$FUNCTION_LOG" || true
+            exit 1
+          fi
+
+          deno run --allow-net --allow-env scripts/provisioning-http-e2e.ts
+
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4
