@@ -200,8 +200,11 @@ Após cada marco importante:
 
 Executar na ordem, mantendo evidências:
 
-1. Revisar e implementar Auth e provisionamento server-side com testes de aceite.
-2. Implementar Storage privado, buckets e políticas com testes de acesso.
+1. Concluir revisão de segurança da base de provisionamento implementada na branch feat/auth-provisioning-foundation.
+2. Definir e implementar proteção antiabuso (Turnstile + rate limiting distribuído), com testes de falha segura.
+3. Criar aplicação administrativa separada e implementar Auth, sessão e rotas protegidas; este repositório ainda não contém o frontend do painel.
+4. Criar ambiente Supabase exclusivo da CELEBRAH somente após autorização; configurar Auth, redirects e CORS no domínio definitivo.
+5. Implementar Storage privado, buckets e políticas com testes de acesso.
 6. Implementar Edge Functions para acesso público por token, RSVP e lembretes.
 7. Implementar painéis administrativos e operacionais.
 8. Implementar biblioteca de modelos e motor central de convites.
@@ -238,3 +241,16 @@ Não enviar mensagens frequentes apenas para dizer que está trabalhando. Consol
 - Type-check do harness e relatório HTTP adicionados ao CI. Primeira execução dessa etapa aguarda resultado; não declarar testes HTTP aprovados antes do CI verde.
 - Execução anterior #146 aprovou Supabase local, Deno, migrations e pgTAP: 102/102 verificações.
 - PR #13 permanece em rascunho e sem merge. Nenhum banco remoto foi acessado; `main` e `index.html` permanecem preservados.
+
+
+## Atualização técnica — 09/12/2026 (provisionamento E2E aprovado)
+
+- Execução GitHub Actions #158 concluída com sucesso integral.
+- Testes pgTAP: 102/102 aprovados.
+- Testes HTTP de ponta a ponta: 25/25 aprovados, incluindo OPTIONS/preflight, bloqueio de Origin no POST, JWT ausente/inválido, e-mail não confirmado, payloads inválidos, criação, slug duplicado, identidade forjada e persistência tenant/membership/auditoria.
+- Relatório: https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48315233742/artifacts/16288714696
+- Execução #159 repetiu com sucesso as etapas principais; execução #160 está pendente para validar o commit documental mais recente.
+- Documentos de implementação e especificação atualizados para refletir o estado real.
+- O inventário do workspace Lovable mostrou somente o projeto “Convite Minecraft Joao Victor Victor Hugo”; nenhum projeto de aplicação CELEBRAH foi localizado. O projeto Minecraft e seu banco permanecem proibidos para reutilização.
+- Próximo bloqueio de produto: criar uma aplicação administrativa própria da CELEBRAH. O repositório atual contém a página institucional e backend/migrations/docs, mas não contém frontend de painel.
+- PR #13 continua draft e sem merge. Nenhum Supabase remoto criado/alterado; main e index.html preservados.
