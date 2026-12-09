@@ -12,10 +12,10 @@ const corsHeaders = {
   "Vary": "Origin",
 };
 
-function json(body: unknown, status = 200) {
+function json(body: unknown, status = 200, extraHeaders: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
+    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", ...extraHeaders },
   });
 }
 
@@ -109,14 +109,6 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Conclua a verificação antirobô." }, 400);
   }
 
-  const turnstile = await verifyTurnstile(payload.turnstile_token);
-  if (turnstile === "unavailable") {
-    return json({ error: "Verificação temporariamente indisponível." }, 503);
-  }
-  if (turnstile !== "valid") {
-    return json({ error: "Verificação antirobô inválida. Tente novamente." }, 403);
-  }
-
   const authClient = createClient(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: authorization } },
@@ -133,6 +125,35 @@ Deno.serve(async (req: Request) => {
   const adminClient = createClient(url, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  // Limite fixo e atômico por usuário; falha fechada se o banco não responder.
+  const { data: rateRows, error: rateError } = await adminClient.rpc(
+    "check_provisioning_rate_limit",
+    { p_user_id: userData.user.id, p_limit: 5, p_window_seconds: 900 },
+  );
+  const rate = Array.isArray(rateRows) ? rateRows[0] : null;
+  if (rateError || !rate || typeof rate.allowed !== "boolean") {
+    return json({ error: "Proteção temporariamente indisponível." }, 503);
+  }
+  if (!rate.allowed) {
+    const retryAfter = Number.isInteger(rate.retry_after_seconds)
+      ? Math.max(1, rate.retry_after_seconds)
+      : 900;
+    return json(
+      { error: "Muitas tentativas. Aguarde antes de tentar novamente." },
+      429,
+      { "Retry-After": String(retryAfter) },
+    );
+  }
+
+  const turnstile = await verifyTurnstile(payload.turnstile_token);
+  if (turnstile === "unavailable") {
+    return json({ error: "Verificação temporariamente indisponível." }, 503);
+  }
+  if (turnstile !== "valid") {
+    return json({ error: "Verificação antirobô inválida. Tente novamente." }, 403);
+  }
+
   const { data, error } = await adminClient.rpc("provision_tenant_secure", {
     p_user_id: userData.user.id,
     p_name: name,
