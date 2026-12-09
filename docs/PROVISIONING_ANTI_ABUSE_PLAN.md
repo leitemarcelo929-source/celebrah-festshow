@@ -1,6 +1,6 @@
 # Plano antiabuso — cadastro e provisionamento CELEBRAH
 
-**Estado:** Turnstile e rate limiting por usuário validados no CI. Proteção por IP permanece pendente e é bloqueio para cadastro público. Nada foi implantado ou habilitado em produção.  
+**Estado:** Turnstile e rate limiting por usuário validados no CI. Teste automatizado de fail-closed adicionado à branch e aguardando execução. Proteção por IP permanece pendente e é bloqueio para cadastro público. Nada foi implantado ou habilitado em produção.  
 **Escopo:** proteger cadastro e criação da primeira empresa antes de abrir o acesso público.
 
 ## Por que precisamos de camadas
@@ -41,7 +41,7 @@ Os números finais devem ser escolhidos antes do lançamento, com base no volume
 
 - [x] Testes HTTP ponta a ponta com JWT válido/inválido, e-mail não confirmado e Turnstile ausente/inválido.
 - [x] CI comprova as sete suítes pgTAP (120/120), provisionamento HTTP (26/26) e rate limit concorrente (4/4), incluindo HTTP 429 e `Retry-After`.
-- [ ] Teste de falha do RPC/indisponibilidade do banco deve confirmar fail-closed (503).
+- [ ] Teste E2E de indisponibilidade do RPC foi adicionado ao workflow: revoga temporariamente EXECUTE apenas no Supabase local descartável, confirma HTTP 503 e restaura a permissão inclusive em caso de falha. Aguardar CI verde para marcar como validado.
 - [ ] Limite por IP com fonte confiável permanece obrigatório antes de cadastro público.
 - Nenhum segredo no frontend ou no Git.
 - Projeto Supabase exclusivo CELEBRAH, CAPTCHA nativo do Auth ativo, limites de Auth revisados, CORS com domínio final e configuração de Auth revisada.
