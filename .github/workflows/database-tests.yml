@@ -141,3 +141,5 @@ jobs:
       - name: Stop local Supabase stack
         if: always()
         run: supabase stop --no-backup > /dev/null 2>&1 || true
+
+# Re-run validation after correcting the Turnstile E2E environment setup.
