@@ -1,6 +1,6 @@
 # Painel administrativo CELEBRAH — desenvolvimento local
 
-Aplicação separada da página institucional. Requer Node.js 20+ e npm.
+Aplicação separada da página institucional. Requer Node.js 22+ e npm.
 
 ## Executar
 
