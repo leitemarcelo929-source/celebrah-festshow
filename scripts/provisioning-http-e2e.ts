@@ -30,7 +30,7 @@ async function call(
   method: string,
   options: { token?: string; origin?: string; body?: string } = {},
 ): Promise<Response> {
-  const headers = new Headers({ apikey: anonKey });
+  const headers = new Headers({ apikey: anonKey! });
   if (options.token) headers.set("Authorization", `Bearer ${options.token}`);
   if (options.origin) headers.set("Origin", options.origin);
   if (options.body !== undefined) headers.set("Content-Type", "application/json");
