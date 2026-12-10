@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(14);
+select plan(15);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -18,6 +18,9 @@ values ('dddddddd-0000-4000-8000-000000000002', 'dddddddd-0000-4000-8000-0000000
 insert into public.events (id, tenant_id, client_id, title)
 values ('dddddddd-0000-4000-8000-000000000003', 'dddddddd-0000-4000-8000-000000000001',
         'dddddddd-0000-4000-8000-000000000002', 'Evento Portal QA');
+insert into public.events (id, tenant_id, client_id, title)
+values ('dddddddd-0000-4000-8000-000000000004', 'dddddddd-0000-4000-8000-000000000001',
+        'dddddddd-0000-4000-8000-000000000002', 'Segundo Evento Portal QA');
 
 select has_schema('private', 'schema private existe para dados sensíveis do portal');
 select has_table('private', 'client_portal_invites', 'tabela de convites do portal existe');
@@ -90,7 +93,18 @@ select throws_ok(
   'um convite não pode gerar duas associações');
 
 select throws_ok(
-  $$insert into private.client_event_access
+  $insert into private.client_event_access
+    (tenant_id, client_id, event_id, user_id, invite_id)
+    values ('dddddddd-0000-4000-8000-000000000001',
+            'dddddddd-0000-4000-8000-000000000002',
+            'dddddddd-0000-4000-8000-000000000004',
+            'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+            (select id from private.client_portal_invites where token_hash = repeat('a',64)))$,
+  '23503', null,
+  'convite de um evento não pode autorizar acesso a outro evento');
+
+select throws_ok(
+  $insert into private.client_event_access
     (tenant_id, client_id, event_id, user_id, invite_id)
     values ('dddddddd-0000-4000-8000-000000000001',
             'dddddddd-0000-4000-8000-000000000002',
