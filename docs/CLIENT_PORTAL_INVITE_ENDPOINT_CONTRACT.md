@@ -39,7 +39,7 @@ Este documento detalha as duas primeiras operações do portal. Não libera aces
 3. Exigir JWT Bearer e validar a sessão com `auth.getUser(token)`; não confiar em claims de `user_metadata`.
 4. Confirmar que o usuário está ativo e possui membership no tenant do evento.
 5. Verificar membership no tenant do evento e permitir somente os papéis `owner`, `admin` e `operator`, coerentes com as políticas atuais de escrita da equipe. O papel `viewer` não pode emitir nem revogar convites. Não aceitar `tenant_id`, `created_by` ou papel fornecido pelo cliente.
-6. Consultar o evento no servidor e confirmar que está ligado ao cliente informado e que o e-mail de destino corresponde ao contato autorizado do cliente, ou a um e-mail alternativo explicitamente aprovado pela equipe e registrado no fluxo.
+6. Consultar o evento no servidor e confirmar que está ligado a um cliente com e-mail cadastrado. Nesta primeira versão, exigir correspondência exata com `public.clients.email` após normalização. Não aceitar e-mail alternativo até existir campo/registro de aprovação auditável; isso evita uma autorização informal impossível de verificar depois.
 7. Aplicar rate limit por usuário e por evento. Falha do mecanismo de rate limit deve bloquear a emissão.
 
 ### Entrada permitida
@@ -108,7 +108,7 @@ Rejeitar token ausente, tamanho inesperado, formato inválido, corpo excessivo e
 
 ### Consumo atômico e proteção contra replay
 
-A validação e o consumo devem ocorrer em uma única transação no banco, por função/RPC interna não exposta ao Data API:
+A validação e o consumo devem ocorrer em uma única transação no banco. A implementação deve respeitar o fato de que o schema `private` não é exposto automaticamente pelo Data API: não chamar `private.*` diretamente por `supabase.rpc()` sem expor o schema. Preferir uma função interna em `private` e um wrapper mínimo no schema `public`, com `EXECUTE` revogado de `PUBLIC`, `anon` e `authenticated`, concedido somente a `service_role`; o wrapper não pode retornar dados sensíveis além do resultado mínimo. Fixar `search_path = ''`, qualificar todos os objetos e testar os privilégios efetivos. Alternativamente, usar conexão Postgres server-side já existente e segura, sem expor credenciais. A operação executa os passos abaixo em uma única transação:
 
 1. Calcular SHA-256 do token recebido.
 2. Localizar o convite pelo hash e bloquear a linha com `FOR UPDATE`.
