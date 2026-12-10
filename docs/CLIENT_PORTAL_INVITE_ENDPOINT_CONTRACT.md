@@ -38,7 +38,7 @@ Este documento detalha as duas primeiras operações do portal. Não libera aces
 2. Validar Origin contra a origem permitida, com CORS restrito.
 3. Exigir JWT Bearer e validar a sessão com `auth.getUser(token)`; não confiar em claims de `user_metadata`.
 4. Confirmar que o usuário está ativo e possui membership no tenant do evento.
-5. Verificar o papel de equipe permitido para emitir convite conforme a matriz de permissões real do painel. Não aceitar `tenant_id`, `created_by` ou papel fornecido pelo cliente.
+5. Verificar membership no tenant do evento e permitir somente os papéis `owner`, `admin` e `operator`, coerentes com as políticas atuais de escrita da equipe. O papel `viewer` não pode emitir nem revogar convites. Não aceitar `tenant_id`, `created_by` ou papel fornecido pelo cliente.
 6. Consultar o evento no servidor e confirmar que está ligado ao cliente informado e que o e-mail de destino corresponde ao contato autorizado do cliente, ou a um e-mail alternativo explicitamente aprovado pela equipe e registrado no fluxo.
 7. Aplicar rate limit por usuário e por evento. Falha do mecanismo de rate limit deve bloquear a emissão.
 
@@ -143,7 +143,7 @@ Não retornar IDs internos, token_hash, tenant_id, client_id, created_by, notas,
 
 ## 5. Revogação e reemissão
 
-- Revogação deve ser ação autenticada da equipe, com permissão validada no servidor.
+- Revogação deve ser ação autenticada de membro `owner`, `admin` ou `operator`, com permissão validada no servidor; `viewer` não pode revogar.
 - A operação marca `revoked_at` no convite pendente e `revoked_at` na autorização ativa correspondente, dentro de transação.
 - Cada endpoint do portal verifica a autorização ativa em tempo real; não confiar em estado salvo no frontend nem apenas em claims JWT.
 - Revogar deve bloquear a próxima requisição, mesmo que o cliente mantenha sessão Auth válida.
