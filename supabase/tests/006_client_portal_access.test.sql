@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(15);
+select plan(19);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -48,16 +48,40 @@ select lives_ok(
   'convite válido vinculado a tenant, cliente e evento pode ser criado pelo backend');
 
 select throws_ok(
-  $$insert into private.client_portal_invites
+  $insert into private.client_portal_invites
     (tenant_id, client_id, event_id, email_normalized, token_hash, expires_at, created_by)
     values ('dddddddd-0000-4000-8000-000000000001',
             'dddddddd-0000-4000-8000-000000000002',
             'dddddddd-0000-4000-8000-000000000003',
             'PORTAL-CLIENT@test.invalid',
             repeat('b',64), now() + interval '1 day',
-            'dddddddd-dddd-4ddd-8ddd-ddddddddddd1')$$,
+            'dddddddd-dddd-4ddd-8ddd-ddddddddddd1')$,
   '23514', null,
   'e-mail precisa estar normalizado em minúsculas');
+
+select throws_ok(
+  $insert into private.client_portal_invites
+    (tenant_id, client_id, event_id, email_normalized, token_hash, expires_at, created_by)
+    values ('dddddddd-0000-4000-8000-000000000001',
+            'dddddddd-0000-4000-8000-000000000002',
+            'dddddddd-0000-4000-8000-000000000003',
+            'portal-client@test.invalid',
+            repeat('a',64), now() + interval '1 day',
+            'dddddddd-dddd-4ddd-8ddd-ddddddddddd1')$,
+  '23505', null,
+  'hash de token não pode ser reutilizado em outro convite');
+
+select throws_ok(
+  $insert into private.client_portal_invites
+    (tenant_id, client_id, event_id, email_normalized, token_hash, expires_at, created_by)
+    values ('dddddddd-0000-4000-8000-000000000001',
+            'dddddddd-0000-4000-8000-000000000002',
+            'dddddddd-0000-4000-8000-000000000003',
+            'portal-client@test.invalid',
+            repeat('d',64), now() - interval '1 second',
+            'dddddddd-dddd-4ddd-8ddd-ddddddddddd1')$,
+  '23514', null,
+  'expiração não pode anteceder a criação do convite');
 
 select throws_ok(
   $$insert into private.client_portal_invites
@@ -82,6 +106,13 @@ values ('dddddddd-0000-4000-8000-000000000001',
         repeat('c',64), now() + interval '1 day',
         'dddddddd-dddd-4ddd-8ddd-ddddddddddd1');
 
+select throws_ok(
+  $update private.client_portal_invites
+    set used_at = now(), revoked_at = now()
+    where token_hash = repeat('c',64)$,
+  '23514', null,
+  'convite não pode estar consumido e revogado ao mesmo tempo');
+
 select lives_ok(
   $$insert into private.client_event_access
     (tenant_id, client_id, event_id, user_id, invite_id)
@@ -93,7 +124,18 @@ select lives_ok(
   'associação de usuário ao evento pode ser criada pelo backend');
 
 select throws_ok(
-  $$insert into private.client_event_access
+  $insert into private.client_event_access
+    (tenant_id, client_id, event_id, user_id, invite_id)
+    values ('dddddddd-0000-4000-8000-000000000001',
+            'dddddddd-0000-4000-8000-000000000002',
+            'dddddddd-0000-4000-8000-000000000003',
+            'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+            (select id from private.client_portal_invites where token_hash = repeat('c',64)))$,
+  '23505', null,
+  'um usuário não pode receber duas associações para o mesmo evento');
+
+select throws_ok(
+  $insert into private.client_event_access
     (tenant_id, client_id, event_id, user_id, invite_id)
     values ('dddddddd-0000-4000-8000-000000000001',
             'dddddddd-0000-4000-8000-000000000002',
