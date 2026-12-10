@@ -93,18 +93,18 @@ select throws_ok(
   'um convite não pode gerar duas associações');
 
 select throws_ok(
-  $insert into private.client_event_access
+  $$insert into private.client_event_access
     (tenant_id, client_id, event_id, user_id, invite_id)
     values ('dddddddd-0000-4000-8000-000000000001',
             'dddddddd-0000-4000-8000-000000000002',
             'dddddddd-0000-4000-8000-000000000004',
             'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
-            (select id from private.client_portal_invites where token_hash = repeat('a',64)))$,
+            (select id from private.client_portal_invites where token_hash = repeat('a',64)))$$,
   '23503', null,
   'convite de um evento não pode autorizar acesso a outro evento');
 
 select throws_ok(
-  $insert into private.client_event_access
+  $$insert into private.client_event_access
     (tenant_id, client_id, event_id, user_id, invite_id)
     values ('dddddddd-0000-4000-8000-000000000001',
             'dddddddd-0000-4000-8000-000000000002',
