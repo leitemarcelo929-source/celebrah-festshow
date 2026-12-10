@@ -37,7 +37,7 @@ select ok(has_table_privilege('service_role', 'private.client_event_access', 'IN
   'service_role pode criar associações no backend');
 
 select lives_ok(
-  $$$insert into private.client_portal_invites
+  $insert into private.client_portal_invites
     (tenant_id, client_id, event_id, email_normalized, token_hash, expires_at, created_by)
     values ('dddddddd-0000-4000-8000-000000000001',
             'dddddddd-0000-4000-8000-000000000002',
@@ -84,7 +84,7 @@ select throws_ok(
   'expiração não pode anteceder a criação do convite');
 
 select throws_ok(
-  $$$insert into private.client_portal_invites
+  $insert into private.client_portal_invites
     (tenant_id, client_id, event_id, email_normalized, token_hash, expires_at, created_by)
     values ('dddddddd-0000-4000-8000-000000000001',
             'dddddddd-0000-4000-8000-000000000002',
@@ -114,7 +114,7 @@ select throws_ok(
   'convite não pode estar consumido e revogado ao mesmo tempo');
 
 select lives_ok(
-  $$$insert into private.client_event_access
+  $insert into private.client_event_access
     (tenant_id, client_id, event_id, user_id, invite_id)
     values ('dddddddd-0000-4000-8000-000000000001',
             'dddddddd-0000-4000-8000-000000000002',
@@ -146,7 +146,7 @@ select throws_ok(
   'um convite não pode gerar duas associações');
 
 select throws_ok(
-  $$$insert into private.client_event_access
+  $insert into private.client_event_access
     (tenant_id, client_id, event_id, user_id, invite_id)
     values ('dddddddd-0000-4000-8000-000000000001',
             'dddddddd-0000-4000-8000-000000000002',
@@ -157,7 +157,7 @@ select throws_ok(
   'convite de um evento não pode autorizar acesso a outro evento');
 
 select throws_ok(
-  $$$insert into private.client_event_access
+  $insert into private.client_event_access
     (tenant_id, client_id, event_id, user_id, invite_id)
     values ('dddddddd-0000-4000-8000-000000000001',
             'dddddddd-0000-4000-8000-000000000002',
