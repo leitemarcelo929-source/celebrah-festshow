@@ -24,22 +24,28 @@
 ## Permissões mínimas do cliente
 
 - Consultar somente os dados básicos do próprio evento e sua lista de convidados.
-- Adicionar convidado com nome e telefone (e e-mail opcional).
+- Adicionar convidado com nome e telefone (e e-mail opcional), respeitando o limite contratado.
 - Editar e excluir convidados somente daquele evento.
 - Ver situação de RSVP e totais; não alterar resposta dada pelo próprio convidado.
 - Não consultar notas internas, outros clientes, pedidos, pagamentos, catálogo interno, equipe, auditoria ou outros eventos.
+- Não alterar limite, contrato, preço, desconto ou status de adicionais.
 
 ## Regra comercial de convidados aprovada
 
-- O pacote contratado tem preço-base para até 100 convidados cadastrados.
-- Não existe limite máximo de cadastro no portal.
-- Cada bloco adicional de até 100 convidados acrescenta 70% do preço-base do mesmo pacote.
-- Faixas: 1–100 = 100% do preço-base; 101–200 = 170%; 201–300 = 240%; 301–400 = 310%.
-- Cada registro de convidado conta uma vez. `party_size` não multiplica a contagem.
+- O pacote inicial inclui **150 convidados cadastrados**.
+- Ao atingir 150, o cadastro do convidado 151 fica bloqueado até a equipe registrar e ativar um adicional contratado.
+- Opções adicionais: **20, 50 ou 100 convidados**. Cada adicional aumenta o limite pelo número adquirido; contratações posteriores são cumulativas.
+- Preço do adicional de 20: (preço-base do pacote ÷ 100) × 20, sem desconto.
+- Preço do adicional de 50: (preço-base ÷ 100) × 50, com 15% de desconto.
+- Preço do adicional de 100: (preço-base ÷ 100) × 100, com 30% de desconto.
+- O preço-base fica congelado no pedido; snapshots de adicionais preservam quantidade, desconto, preço calculado e limite resultante.
+- Cada registro ativo conta uma vez; `party_size` não multiplica a contagem.
 - RSVP, lembretes e reenvios não alteram a quantidade comercial.
-- O portal não pode alterar preço-base, contrato, percentual ou histórico comercial.
-- Aumentos de quantidade depois da contratação devem ser tratados como revisão comercial auditada; não mudar pedido pago silenciosamente.
-- Preços-base ainda não foram aprovados/cadastrados; o sistema não pode inventar valores nem mostrar totais finais em reais.
+- Exclusão libera vaga, mas não apaga auditoria/histórico de contratação.
+- O limite é validado no servidor de forma concorrente-segura. O cliente não pode elevar seu próprio limite.
+- Os preços-base ainda não foram aprovados/cadastrados; não apresentar total real nem ativar cobrança.
+
+A especificação técnica detalhada está em `docs/INVITATION_SEND_ENTITLEMENT_SPEC.md`.
 
 ## Segurança e testes obrigatórios
 
@@ -50,9 +56,11 @@
 5. Acesso revogado deixa de funcionar nas operações seguintes.
 6. RLS protege consultas diretas ao Data API.
 7. Campos de RSVP e informações internas não podem ser alterados pelo cliente.
-8. Cálculo de adicional ocorre no servidor, em centavos inteiros; cadastro nunca é bloqueado por quantidade.
-9. Contrato preserva snapshot do preço-base e dos parâmetros comerciais aprovados.
-10. Testes de duas empresas, dois clientes e dois eventos isolados.
+8. O servidor permite exatamente 150 convidados iniciais e bloqueia o 151º sem adicional ativo.
+9. Adicionais ativos de 20/50/100 aumentam o limite de forma cumulativa e auditável.
+10. Cálculo usa centavos inteiros, com arredondamento definido; snapshots antigos não mudam.
+11. Duas inserções concorrentes na última vaga não podem ultrapassar o limite.
+12. Testes de duas empresas, dois clientes e dois eventos isolados.
 
 ## Fora do primeiro release do portal
 
@@ -64,4 +72,4 @@
 
 ## Critério de liberação
 
-O portal só será liberado após criação, envio manual, aceite, confirmação de e-mail, revogação, isolamento RLS, cálculo comercial, revisão de adicionais e atualização da lista terem sido testados ponta a ponta em ambiente local. Não publicar nem anunciar antes disso.
+O portal só será liberado após criação, envio manual, aceite, confirmação de e-mail, revogação, isolamento RLS, cálculo comercial, ativação de adicionais, bloqueio de excesso e atualização da lista terem sido testados ponta a ponta em ambiente local. Não publicar nem anunciar antes disso.
