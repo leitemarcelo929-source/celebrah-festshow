@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — testes da capacidade inicial e adicionais de convidados.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(20);
+select plan(21);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
