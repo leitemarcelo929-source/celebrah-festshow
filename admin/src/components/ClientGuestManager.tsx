@@ -175,7 +175,7 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
           <button type="button" className="client-guest-save"
             disabled={requestingAddon !== null || entitlement.base_price_cents <= 0 || !Number.isInteger(Number(customAddonSize)) || Number(customAddonSize) <= 100}
             onClick={() => void requestAddon(Number(customAddonSize))}>
-            {requestingAddon === Number(customAddonSize) ? "Enviando…" : `Solicitar +${customAddonSize || "…"} · ${entitlement.base_price_cents > 0 && Number(customAddonSize) > 100 ? (entitlement.base_price_cents * Number(customAddonSize) * 0.7 / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Informe uma quantidade válida"}`}
+            {requestingAddon === Number(customAddonSize) ? "Enviando…" : `Solicitar +${customAddonSize || "…"} · ${entitlement.base_price_cents > 0 && Number(customAddonSize) > 100 ? (entitlement.base_price_cents * Number(customAddonSize) * 0.7 / 10000).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Informe uma quantidade válida"}`}
           </button>
         </div>
       </div>}
