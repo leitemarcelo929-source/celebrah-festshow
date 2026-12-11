@@ -1,0 +1,153 @@
+-- CELEBRAH FESTSHOW — testes da capacidade inicial e adicionais de convidados.
+-- Fixtures sintéticas; executar somente em Supabase local/CI.
+begin;
+select plan(20);
+
+insert into auth.users
+  (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
+values
+  ('11111111-1111-4111-8111-111111111111', 'authenticated', 'authenticated', 'guest-staff@test.invalid', '', now(), now(), now()),
+  ('22222222-2222-4222-8222-222222222222', 'authenticated', 'authenticated', 'guest-client@test.invalid', '', now(), now(), now());
+
+insert into public.tenants (id, name, slug)
+values ('33333333-3333-4333-8333-333333333333', 'Tenant Guest Limit QA', 'tenant-guest-limit-qa');
+insert into public.memberships (tenant_id, user_id, role)
+values ('33333333-3333-4333-8333-333333333333',
+        '11111111-1111-4111-8111-111111111111', 'owner');
+insert into public.clients (id, tenant_id, full_name, email)
+values ('44444444-4444-4444-8444-444444444444',
+        '33333333-3333-4333-8333-333333333333', 'Cliente Guest Limit QA', 'guest-client@test.invalid');
+insert into public.events (id, tenant_id, client_id, title)
+values ('55555555-5555-4555-8555-555555555555',
+        '33333333-3333-4333-8333-333333333333',
+        '44444444-4444-4444-8444-444444444444', 'Evento Guest Limit QA');
+
+insert into public.orders (id, tenant_id, client_id, event_id, status, subtotal_cents, total_cents)
+values ('66666666-6666-4666-8666-666666666666',
+        '33333333-3333-4333-8333-333333333333',
+        '44444444-4444-4444-8444-444444444444',
+        '55555555-5555-4555-8555-555555555555', 'paid', 20000, 20000);
+insert into public.order_items
+  (tenant_id, order_id, package_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents)
+select '33333333-3333-4333-8333-333333333333',
+       '66666666-6666-4666-8666-666666666666', id, 'Essencial Guest Limit QA', 1, 20000, 20000
+from public.service_packages where code='ESSENCIAL';
+
+insert into private.client_portal_invites
+  (id, tenant_id, client_id, event_id, email_normalized, token_hash, expires_at, used_at, created_by)
+values ('77777777-7777-4777-8777-777777777777',
+        '33333333-3333-4333-8333-333333333333',
+        '44444444-4444-4444-8444-444444444444',
+        '55555555-5555-4555-8555-555555555555',
+        'guest-client@test.invalid', repeat('7',64), now()+interval '7 days', now(),
+        '11111111-1111-4111-8111-111111111111');
+insert into private.client_event_access
+  (tenant_id, client_id, event_id, user_id, invite_id)
+values ('33333333-3333-4333-8333-333333333333',
+        '44444444-4444-4444-8444-444444444444',
+        '55555555-5555-4555-8555-555555555555',
+        '22222222-2222-4222-8222-222222222222',
+        '77777777-7777-4777-8777-777777777777');
+
+select has_table('private', 'event_guest_entitlements',
+  'fonte privada de limite inicial por evento existe');
+select has_table('private', 'event_guest_addons',
+  'histórico privado de adicionais existe');
+select ok(not has_table_privilege('authenticated', 'private.event_guest_entitlements', 'SELECT'),
+  'contratante não consulta diretamente o contrato de capacidade');
+
+select lives_ok(
+  $$create temporary table entitlement_initial on commit drop as
+    select * from public.portal_get_client_guest_entitlement(
+      '22222222-2222-4222-8222-222222222222',
+      '55555555-5555-4555-8555-555555555555')$$,
+  'portal inicializa o snapshot do pacote pago');
+select is((select base_limit from entitlement_initial), 150,
+  'pacote inicial inclui exatamente 150 convidados');
+select is((select total_limit from entitlement_initial), 150,
+  'limite inicial total é 150');
+select is((select base_price_cents from entitlement_initial), 20000,
+  'preço-base é congelado a partir do item do pedido');
+
+select lives_ok(
+  $$insert into public.guests (tenant_id,event_id,full_name,party_size)
+    select '33333333-3333-4333-8333-333333333333',
+           '55555555-5555-4555-8555-555555555555',
+           'Convidado ' || n, 5
+    from generate_series(1,150) n$$,
+  '150 registros podem ser cadastrados; party_size não multiplica a contagem');
+select throws_ok(
+  $$select * from public.portal_create_client_guest(
+    '22222222-2222-4222-8222-222222222222',
+    '55555555-5555-4555-8555-555555555555',
+    'Convidado 151', null, null)$$,
+  'P0001', 'guest_limit_reached',
+  '151º convidado é bloqueado sem adicional ativo');
+
+select lives_ok(
+  $$create temporary table addon_20 on commit drop as
+    select * from public.portal_request_client_guest_addon(
+      '22222222-2222-4222-8222-222222222222',
+      '55555555-5555-4555-8555-555555555555', 20)$$,
+  'contratante pode solicitar bloco adicional de 20');
+select is((select calculated_price_cents from addon_20), 4000,
+  'bloco de 20 cobra 100% do valor proporcional');
+select lives_ok(
+  $$create temporary table addon_50 on commit drop as
+    select * from public.portal_request_client_guest_addon(
+      '22222222-2222-4222-8222-222222222222',
+      '55555555-5555-4555-8555-555555555555', 50)$$,
+  'contratante pode solicitar bloco adicional de 50');
+select is((select calculated_price_cents from addon_50), 8500,
+  'bloco de 50 aplica desconto de 15%');
+select lives_ok(
+  $$create temporary table addon_100 on commit drop as
+    select * from public.portal_request_client_guest_addon(
+      '22222222-2222-4222-8222-222222222222',
+      '55555555-5555-4555-8555-555555555555', 100)$$,
+  'contratante pode solicitar bloco adicional de 100');
+select is((select calculated_price_cents from addon_100), 14000,
+  'bloco de 100 aplica desconto de 30%');
+
+select is((select total_limit from public.portal_get_client_guest_entitlement(
+  '22222222-2222-4222-8222-222222222222',
+  '55555555-5555-4555-8555-555555555555')), 150,
+  'solicitações pendentes não liberam capacidade');
+select ok(not has_function_privilege('authenticated',
+  'public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid)', 'EXECUTE'),
+  'contratante não pode ativar o próprio adicional');
+select lives_ok(
+  $$select public.portal_activate_client_guest_addon(
+    '11111111-1111-4111-8111-111111111111',
+    '33333333-3333-4333-8333-333333333333',
+    '55555555-5555-4555-8555-555555555555',
+    (select addon_id from addon_20))$$,
+  'equipe autorizada confirma e ativa o bloco contratado');
+
+select is((select total_limit from public.portal_get_client_guest_entitlement(
+  '22222222-2222-4222-8222-222222222222',
+  '55555555-5555-4555-8555-555555555555')), 170,
+  'ativação do bloco de 20 eleva o limite para 170');
+select lives_ok(
+  $$do $fill$
+    declare i integer;
+    begin
+      for i in 151..170 loop
+        perform 1 from public.portal_create_client_guest(
+          '22222222-2222-4222-8222-222222222222',
+          '55555555-5555-4555-8555-555555555555',
+          'Convidado ' || i, null, null);
+      end loop;
+    end
+  $fill$;$$,
+  'cadastro prossegue até o novo limite de 170');
+select throws_ok(
+  $$select * from public.portal_create_client_guest(
+    '22222222-2222-4222-8222-222222222222',
+    '55555555-5555-4555-8555-555555555555',
+    'Convidado 171', null, null)$$,
+  'P0001', 'guest_limit_reached',
+  '171º convidado é bloqueado até ativação de outro adicional');
+
+select * from finish();
+rollback;
