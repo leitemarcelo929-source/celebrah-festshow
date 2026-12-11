@@ -38,8 +38,6 @@ select 'dddddddd-0000-4000-8000-000000000001',
        'dddddddd-0000-4000-8000-000000000005', id, 'Essencial QA', 1, 20000, 20000
 from public.service_packages where code='ESSENCIAL';
 update public.orders set status='paid'
-where id='eeeeeeee-0000-4000-8000-000000000005';
-update public.orders set status='paid'
 where id='dddddddd-0000-4000-8000-000000000005';
 
 
@@ -64,6 +62,8 @@ insert into public.order_items
 select 'eeeeeeee-0000-4000-8000-000000000001',
        'eeeeeeee-0000-4000-8000-000000000005', id, 'Essencial QA B', 1, 20000, 20000
 from public.service_packages where code='ESSENCIAL';
+update public.orders set status='paid'
+where id='eeeeeeee-0000-4000-8000-000000000005';
 insert into private.client_portal_invites
   (id, tenant_id, client_id, event_id, email_normalized, token_hash, expires_at, used_at, created_by)
 values ('eeeeeeee-0000-4000-8000-000000000004',
