@@ -107,7 +107,7 @@ try {
     tenant_id: tenantId, client_id: clientInsert.data.id, title: "Evento Portal E2E",
   }).select("id").single();
   if (eventInsert.error || !eventInsert.data) throw new Error("Falha ao criar evento sintético.");
-  await attachPaidPackageOrder(tenantId, clientInsert.data.id, eventInsert.data.id);
+  await attachPaidPackageOrder(tenantId!, clientInsert.data.id, eventInsert.data.id);
 
   const secondEventInsert = await admin.from("events").insert({
     tenant_id: tenantId, client_id: clientInsert.data.id, title: "Outro Evento Portal E2E",
@@ -131,7 +131,7 @@ try {
     tenant_id: tenantBId, client_id: clientBInsert.data.id, title: "Evento Empresa B",
   }).select("id").single();
   if (eventBInsert.error || !eventBInsert.data) throw new Error("Falha ao criar evento B.");
-  await attachPaidPackageOrder(tenantBId, clientBInsert.data.id, eventBInsert.data.id);
+  await attachPaidPackageOrder(tenantBId!, clientBInsert.data.id, eventBInsert.data.id);
 
   const request = {
     tenantId, clientId: clientInsert.data.id, eventId: eventInsert.data.id,
