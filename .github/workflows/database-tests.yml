@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, fix/order-item-snapshot-immutability]
+    branches: [main, fix/order-item-snapshot-immutability, feat/admin-frontend-shell]
   workflow_dispatch:
 
 permissions:
