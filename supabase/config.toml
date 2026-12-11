@@ -44,3 +44,6 @@ verify_jwt = true
 
 [functions.activate-client-guest-addon]
 verify_jwt = true
+
+[functions.manage-client-guest-addons]
+verify_jwt = true
