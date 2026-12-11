@@ -1,14 +1,16 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(62);
+select plan(73);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
 values
   ('dddddddd-dddd-4ddd-8ddd-ddddddddddd1', 'authenticated', 'authenticated', 'portal-staff@test.invalid', '', now(), now(), now()),
   ('dddddddd-dddd-4ddd-8ddd-ddddddddddd2', 'authenticated', 'authenticated', 'portal-client@test.invalid', '', now(), now(), now()),
-  ('dddddddd-dddd-4ddd-8ddd-ddddddddddd3', 'authenticated', 'authenticated', 'other-client@test.invalid', '', now(), now(), now());
+  ('dddddddd-dddd-4ddd-8ddd-ddddddddddd3', 'authenticated', 'authenticated', 'other-client@test.invalid', '', now(), now(), now()),
+  ('dddddddd-dddd-4ddd-8ddd-ddddddddddd4', 'authenticated', 'authenticated', 'other-staff@test.invalid', '', now(), now(), now()),
+  ('dddddddd-dddd-4ddd-8ddd-ddddddddddd5', 'authenticated', 'authenticated', 'other-portal-client@test.invalid', '', now(), now(), now());
 
 insert into public.tenants (id, name, slug)
 values ('dddddddd-0000-4000-8000-000000000001', 'Tenant Portal QA', 'tenant-portal-qa');
@@ -22,6 +24,34 @@ values ('dddddddd-0000-4000-8000-000000000003', 'dddddddd-0000-4000-8000-0000000
 insert into public.events (id, tenant_id, client_id, title)
 values ('dddddddd-0000-4000-8000-000000000004', 'dddddddd-0000-4000-8000-000000000001',
         'dddddddd-0000-4000-8000-000000000002', 'Segundo Evento Portal QA');
+
+
+insert into public.tenants (id, name, slug)
+values ('eeeeeeee-0000-4000-8000-000000000001', 'Tenant Portal QA B', 'tenant-portal-qa-b');
+insert into public.memberships (tenant_id, user_id, role)
+values ('eeeeeeee-0000-4000-8000-000000000001', 'dddddddd-dddd-4ddd-8ddd-ddddddddddd4', 'owner');
+insert into public.clients (id, tenant_id, full_name, email)
+values ('eeeeeeee-0000-4000-8000-000000000002', 'eeeeeeee-0000-4000-8000-000000000001',
+        'Cliente Portal QA B', 'other-portal-client@test.invalid');
+insert into public.events (id, tenant_id, client_id, title)
+values ('eeeeeeee-0000-4000-8000-000000000003', 'eeeeeeee-0000-4000-8000-000000000001',
+        'eeeeeeee-0000-4000-8000-000000000002', 'Evento Empresa B');
+insert into private.client_portal_invites
+  (id, tenant_id, client_id, event_id, email_normalized, token_hash, expires_at, used_at, created_by)
+values ('eeeeeeee-0000-4000-8000-000000000004',
+        'eeeeeeee-0000-4000-8000-000000000001',
+        'eeeeeeee-0000-4000-8000-000000000002',
+        'eeeeeeee-0000-4000-8000-000000000003',
+        'other-portal-client@test.invalid', repeat('e',64),
+        now()+interval '7 days', now(),
+        'dddddddd-dddd-4ddd-8ddd-ddddddddddd4');
+insert into private.client_event_access
+  (tenant_id, client_id, event_id, user_id, invite_id)
+values ('eeeeeeee-0000-4000-8000-000000000001',
+        'eeeeeeee-0000-4000-8000-000000000002',
+        'eeeeeeee-0000-4000-8000-000000000003',
+        'dddddddd-dddd-4ddd-8ddd-ddddddddddd5',
+        'eeeeeeee-0000-4000-8000-000000000004');
 
 select has_schema('private', 'schema private existe para dados sensíveis do portal');
 select has_table('private', 'client_portal_invites', 'tabela de convites do portal existe');
@@ -388,6 +418,65 @@ select is(
 select ok(
   position('rsvp' in pg_get_function_arguments('public.portal_update_client_guest(uuid,uuid,uuid,text,text,text)'::regprocedure)) = 0,
   'contrato de edição não aceita campo RSVP');
+
+
+select lives_ok(
+  $create temporary table portal_guest_other_company on commit drop as
+    select * from public.portal_create_client_guest(
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd5',
+      'eeeeeeee-0000-4000-8000-000000000003',
+      'Convidado Empresa B', null, null)$,
+  'cliente da segunda empresa administra seu próprio evento');
+select is(
+  (select count(*)::integer from public.portal_list_client_events(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd5', null)),
+  1, 'cliente da empresa B enxerga somente o evento B');
+select is(
+  (select count(*)::integer from public.portal_list_client_events(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2', null)),
+  1, 'cliente da empresa A não recebe eventos da empresa B');
+select throws_ok(
+  $select * from public.portal_create_client_guest(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    'eeeeeeee-0000-4000-8000-000000000003',
+    'Tentativa cruzada', null, null)$,
+  'P0001', 'event_not_available', 'cliente A não cria convidado na empresa B');
+select throws_ok(
+  $select * from public.portal_update_client_guest(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    'eeeeeeee-0000-4000-8000-000000000003',
+    (select guest_id from portal_guest_other_company),
+    'Tentativa cruzada', null, null)$,
+  'P0001', 'event_not_available', 'cliente A não edita convidado da empresa B');
+select throws_ok(
+  $select public.portal_delete_client_guest(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    'eeeeeeee-0000-4000-8000-000000000003',
+    (select guest_id from portal_guest_other_company))$,
+  'P0001', 'event_not_available', 'cliente A não exclui convidado da empresa B');
+select is(
+  (select count(*)::integer from public.portal_list_client_guests(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    'eeeeeeee-0000-4000-8000-000000000003')),
+  0, 'lista de convidados da empresa B não aparece para cliente A');
+select is(
+  (select count(*)::integer from public.portal_list_client_events(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd5',
+    'dddddddd-0000-4000-8000-000000000003')),
+  0, 'cliente B não consulta evento da empresa A');
+
+select set_config('request.jwt.claim.sub', 'dddddddd-dddd-4ddd-8ddd-ddddddddddd2', true);
+set local role authenticated;
+select is((select count(*)::integer from public.guests
+  where tenant_id='eeeeeeee-0000-4000-8000-000000000001'), 0,
+  'RLS impede cliente A de ler linhas da empresa B diretamente');
+reset role;
+select set_config('request.jwt.claim.sub', 'dddddddd-dddd-4ddd-8ddd-ddddddddddd5', true);
+set local role authenticated;
+select is((select count(*)::integer from public.guests
+  where tenant_id='dddddddd-0000-4000-8000-000000000001'), 0,
+  'RLS impede cliente B de ler linhas da empresa A diretamente');
+reset role;
 
 select * from finish();
 rollback;
