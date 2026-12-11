@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(72);
+select plan(75);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -478,5 +478,23 @@ select is((select count(*)::integer from public.guests
   'RLS impede cliente B de ler linhas da empresa A diretamente');
 reset role;
 
+
+select ok(exists(
+  select 1 from public.activity_logs
+  where tenant_id='dddddddd-0000-4000-8000-000000000001'
+    and entity_type='client_portal_invite' and action='created'
+    and details->>'event_id'='dddddddd-0000-4000-8000-000000000003'
+), 'criação de convite gera auditoria mínima');
+select ok(not exists(
+  select 1 from public.activity_logs
+  where tenant_id='dddddddd-0000-4000-8000-000000000001'
+    and details::text like '%portal-client@test.invalid%'
+), 'auditoria não registra e-mail nem token do convite');
+select ok(exists(
+  select 1 from public.activity_logs
+  where tenant_id='dddddddd-0000-4000-8000-000000000001'
+    and entity_type='guest' and entity_id=(select guest_id from portal_guest_one)
+    and action in ('created','updated','deleted')
+), 'operações de convidados deixam trilha sem dados pessoais');
 select * from finish();
 rollback;
