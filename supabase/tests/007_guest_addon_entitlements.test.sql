@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — testes da capacidade inicial e adicionais de convidados.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(23);
+select plan(24);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -131,12 +131,21 @@ select is((select total_limit from public.portal_get_client_guest_entitlement(
 select ok(not has_function_privilege('authenticated',
   'public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid)', 'EXECUTE'),
   'contratante não pode ativar o próprio adicional');
+select throws_ok(
+  $select public.portal_activate_client_guest_addon(
+    '88888888-8888-4888-8888-888888888888',
+    '33333333-3333-4333-8333-333333333333',
+    '55555555-5555-4555-8555-555555555555',
+    (select addon_id from addon_20))$,
+  '42501', 'not_authorized',
+  'membro viewer não pode ativar adicional');
+
 select lives_ok(
-  $$select public.portal_activate_client_guest_addon(
+  $select public.portal_activate_client_guest_addon(
     '11111111-1111-4111-8111-111111111111',
     '33333333-3333-4333-8333-333333333333',
     '55555555-5555-4555-8555-555555555555',
-    (select addon_id from addon_20))$$,
+    (select addon_id from addon_20))$,
   'equipe autorizada confirma e ativa o bloco contratado');
 
 select is((select total_limit from public.portal_get_client_guest_entitlement(
