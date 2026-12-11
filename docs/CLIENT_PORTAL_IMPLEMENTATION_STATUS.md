@@ -58,8 +58,9 @@ As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI 
 - Type-check Deno das Edge Functions e dos testes E2E: aprovado.
 - Migrações aplicadas somente no banco Supabase local do CI: aprovado.
 - Auth CAPTCHA E2E: **5/5**.
-- Portal Invite HTTP E2E: **35 verificações aprovadas**.
-- pgTAP: **191 testes em 7 arquivos, todos aprovados**, incluindo `006_client_portal_access` e `007_guest_addon_entitlements`.
+- Frontend: **24 testes em 8 arquivos aprovados**.
+- Portal HTTP E2E: **49/49 verificações aprovadas**, incluindo solicitação, autorização interna, ativação e soma cumulativa dos blocos +20/+50/+100 (limite final 320).
+- pgTAP: **todos os testes em 7 arquivos aprovados**, incluindo `006_client_portal_access` e `007_guest_addon_entitlements`.
 - Job principal: sucesso.
 
 ## Próximas verificações antes da liberação
