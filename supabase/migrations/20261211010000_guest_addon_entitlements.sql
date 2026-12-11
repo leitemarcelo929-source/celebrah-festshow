@@ -1,6 +1,9 @@
 -- CELEBRAH FESTSHOW — limite inicial e blocos adicionais de convidados.
 -- Desenvolvimento/CI apenas. Não aplicar manualmente em produção.
 
+create unique index if not exists order_items_tenant_id_id_uidx
+  on public.order_items(tenant_id, id);
+
 create table private.event_guest_entitlements (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null,
@@ -227,7 +230,7 @@ declare
   v_price integer;
   v_addon_id uuid;
 begin
-  if p_block_size not in (20, 50, 100) then
+  if p_block_size is null or p_block_size not in (20, 50, 100) then
     raise exception using errcode = '22023', message = 'invalid_guest_addon_size';
   end if;
 
@@ -293,7 +296,7 @@ begin
   end if;
 
   perform 1 from public.events e
-  where e.tenant_id=p_tenant_id and e.id=p_event_id
+  where e.tenant_id=p_tenant_id and e.id=p_event_id and e.status <> 'cancelled'
   for update;
 
   if not found then
