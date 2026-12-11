@@ -21,12 +21,17 @@ Deno.serve(async (req: Request) => {
       return response(req, 503, { error: "portal_url_not_configured" });
     }
 
+    const randomBytes = new Uint8Array(32);
+    crypto.getRandomValues(randomBytes);
+    const rawToken = Array.from(randomBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+
     const { data, error } = await auth.admin.rpc("portal_create_client_invite", {
       p_actor_user_id: auth.user.id,
       p_tenant_id: body.tenantId,
       p_client_id: body.clientId,
       p_event_id: body.eventId,
       p_email: body.email.trim(),
+      p_raw_token: rawToken,
       p_expires_in: `${days} days`,
     });
     if (error || !Array.isArray(data) || !data[0]?.invite_id || !data[0]?.raw_token) {
