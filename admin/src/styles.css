@@ -80,3 +80,18 @@
 .client-guest-actions button{border:1px solid #4a4055;background:#292332;color:#d6c9e4;border-radius:6px;padding:6px 8px;font-size:8px}
 .client-guest-actions button:last-child{color:#e6b5c0}
 @media(max-width:700px){.client-guest-fields{grid-template-columns:1fr}.client-guest-row{grid-template-columns:1fr auto}.client-guest-actions{grid-column:1/-1;justify-content:flex-end}.client-guests-heading{flex-direction:column}}
+
+.addon-admin-card{width:min(100%,680px)}
+.addon-request-list{display:flex;flex-direction:column;gap:12px;margin:18px 0}
+.addon-request{padding:15px;border:1px solid #40364d;background:#211c2a;border-radius:10px}
+.addon-request-top,.addon-request-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.addon-request-top strong{font-size:12px}
+.addon-request-top span{font-size:9px;color:#e5c78e;background:#302719;border:1px solid #55432c;border-radius:20px;padding:6px 9px;white-space:nowrap}
+.addon-request>p{font-size:10px;color:#c7bdcf;margin:8px 0 13px}
+.addon-request-meta{padding-top:10px;border-top:1px solid #3a3045}
+.addon-request-meta span{font-size:9px;color:#aaa2b7}
+.addon-request-meta strong{font-size:14px;color:#f1d7a9}
+.addon-request>small{display:block;color:#8f879d;font-size:9px;margin:10px 0 13px;line-height:1.5}
+.addon-request .auth-submit{margin-top:0}
+.auth-secondary{width:100%;margin:10px 0 17px;padding:11px;border:1px solid #51445e;border-radius:8px;background:#282233;color:#e5d9ef;font-size:11px;font-weight:700}
+.auth-secondary:disabled{opacity:.5;cursor:not-allowed}
