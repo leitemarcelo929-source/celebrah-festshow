@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(75);
+select plan(77);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -496,5 +496,31 @@ select ok(exists(
     and entity_type='guest' and entity_id=(select guest_id from portal_guest_one)
     and action in ('created','updated','deleted')
 ), 'operações de convidados deixam trilha sem dados pessoais');
+
+select lives_ok(
+  $do $rate$
+    declare i integer;
+    begin
+      for i in 1..29 loop
+        perform 1 from public.portal_create_client_invite(
+          'dddddddd-dddd-4ddd-8ddd-ddddddddddd4',
+          'eeeeeeee-0000-4000-8000-000000000001',
+          'eeeeeeee-0000-4000-8000-000000000002',
+          'eeeeeeee-0000-4000-8000-000000000003',
+          'other-portal-client@test.invalid',
+          lpad(to_hex(i),64,'0'), interval '7 days');
+      end loop;
+    end
+  $rate$;$,
+  'equipe pode emitir até 30 convites de acesso por hora');
+select throws_ok(
+  $select * from public.portal_create_client_invite(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd4',
+    'eeeeeeee-0000-4000-8000-000000000001',
+    'eeeeeeee-0000-4000-8000-000000000002',
+    'eeeeeeee-0000-4000-8000-000000000003',
+    'other-portal-client@test.invalid', repeat('f',64), interval '7 days')$,
+  'P0001', 'invite_rate_limited',
+  'limite de abuso bloqueia novas emissões sem afetar limite comercial');
 select * from finish();
 rollback;
