@@ -21,7 +21,7 @@ As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI 
 | 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados em HTTP E2E |
 | 5 | Consulta das confirmações | Implementada e aprovada em pgTAP/HTTP E2E |
 | 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP/HTTP E2E |
-| 7 | Limite de 150 convidados e adicionais de 20/50/100 | Implementada e aprovada em pgTAP, frontend e build CI |
+| 7 | Limite inicial de 150 convidados e adicionais de 20/50/100 ou quantidade personalizada acima de 100 | Implementada; nova validação CI pendente |
 
 ## Regra comercial aprovada para a etapa 7
 
@@ -31,6 +31,8 @@ As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI 
 - Bloco de 20: preço-base ÷ 100 × 20 (sem desconto).
 - Bloco de 50: preço-base ÷ 100 × 50, com 15% de desconto (cliente paga 85%).
 - Bloco de 100: preço-base ÷ 100 × 100, com 30% de desconto (cliente paga 70%).
+- Quantidade personalizada acima de 100: preço-base ÷ 100 × quantidade, mantendo 30% de desconto (cliente paga 70%).
+- Não existe limite máximo fixo de convidados; cada solicitação adicional depende de confirmação da equipe.
 - O preço-base vem do item do pedido pago e fica congelado no snapshot.
 - Cálculo em centavos inteiros. Exemplo matemático com preço-base de R$ 200: R$ 40, R$ 85 e R$ 140.
 - Os preços-base reais dos pacotes ainda precisam ser configurados a partir da tabela comercial aprovada; exemplos não ativam cobrança.
@@ -59,7 +61,7 @@ As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI 
 - Migrações aplicadas somente no banco Supabase local do CI: aprovado.
 - Auth CAPTCHA E2E: **5/5**.
 - Frontend: **24 testes em 8 arquivos aprovados**.
-- Portal HTTP E2E: **49/49 verificações aprovadas**, incluindo solicitação, autorização interna, ativação e soma cumulativa dos blocos +20/+50/+100 (limite final 320).
+- Portal HTTP E2E da versão anterior: **49/49 verificações aprovadas**. A nova versão acrescenta teste de quantidade personalizada +500 e capacidade acima de 320; resultado aguardando CI.
 - pgTAP: **todos os testes em 7 arquivos aprovados**, incluindo `006_client_portal_access` e `007_guest_addon_entitlements`.
 - Job principal: sucesso.
 
@@ -67,7 +69,7 @@ As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI 
 
 1. Revisar visualmente o portal do contratante e o painel interno com usuários de teste.
 2. Executar o fluxo completo: atingir 150, solicitar adicional, confirmar pela equipe e cadastrar o convidado 151.
-3. Repetir o fluxo para blocos de 50 e 100 e para adicionais cumulativos, conferindo os valores a partir de preços-base comerciais aprovados.
+3. Repetir o fluxo para blocos de 50 e 100 e quantidades personalizadas acima de 100 (incluindo +500), conferindo os valores a partir de preços-base comerciais aprovados.
 4. Validar recuperação de senha, convite, revogação e isolamento com duas contas e dois eventos em homologação.
 5. Só depois da aprovação operacional decidir sobre configuração no Supabase remoto e publicação.
 
