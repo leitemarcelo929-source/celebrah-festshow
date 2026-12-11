@@ -8,7 +8,7 @@ type AddonRequest = {
   event_id: string;
   client_name: string;
   event_title: string;
-  block_size: 20 | 50 | 100;
+  block_size: number;
   discount_percent: number;
   calculated_price_cents: number;
   requested_at: string;
@@ -79,7 +79,7 @@ export default function PendingWorkspace({ client, session }: { client: Supabase
       {message && <div className="auth-success" role="status">{message}</div>}
       {loading ? <p className="auth-intro">Carregando solicitações…</p> : requests.length === 0 ? <div className="auth-warning"><strong>Nenhuma solicitação pendente</strong><p>Quando um contratante solicitar mais convidados, o pedido aparecerá aqui.</p></div> :
         <div className="addon-request-list">{requests.map((item) => <article className="addon-request" key={item.addon_id}>
-          <div className="addon-request-top"><strong>{item.event_title}</strong><span>{item.block_size} convidados</span></div>
+          <div className="addon-request-top"><strong>{item.event_title}</strong><span>+{item.block_size} convidados</span></div>
           <p>{item.client_name}</p>
           <div className="addon-request-meta"><span>{item.discount_percent}% de desconto</span><strong>{money(item.calculated_price_cents)}</strong></div>
           <small>Solicitado em {new Date(item.requested_at).toLocaleString("pt-BR")}{item.requested_by_email ? ` · ${item.requested_by_email}` : ""}</small>
