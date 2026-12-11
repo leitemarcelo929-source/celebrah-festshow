@@ -14,7 +14,7 @@ Deno.serve(async (req: Request) => {
     const auth = await authenticate(req);
     if (!auth) return response(req, 401, { error: "authentication_required" });
     const body = await readJson(req);
-    if (!body || !uuid(body.eventId) || !text(body.action, 16)) {
+    if (!body || !uuid(body.eventId) || !text(body.action, 24)) {
       return response(req, 400, { error: "invalid_request" });
     }
 
@@ -26,12 +26,21 @@ Deno.serve(async (req: Request) => {
       if (accessError || !Array.isArray(allowedEvents) || allowedEvents.length === 0) {
         return response(req, 404, { error: "event_not_available" });
       }
-      const { data, error } = await auth.admin.rpc("portal_list_client_guests", {
-        p_user_id: auth.user.id,
-        p_event_id: body.eventId,
-      });
-      if (error || !Array.isArray(data)) return response(req, 404, { error: "event_not_available" });
-      return response(req, 200, { guests: data });
+      const [{ data: guests, error: guestsError }, { data: entitlement, error: entitlementError }] = await Promise.all([
+        auth.admin.rpc("portal_list_client_guests", {
+          p_user_id: auth.user.id,
+          p_event_id: body.eventId,
+        }),
+        auth.admin.rpc("portal_get_client_guest_entitlement", {
+          p_user_id: auth.user.id,
+          p_event_id: body.eventId,
+        }),
+      ]);
+      if (guestsError || !Array.isArray(guests)) return response(req, 404, { error: "event_not_available" });
+      if (entitlementError || !Array.isArray(entitlement) || !entitlement[0]) {
+        return response(req, 409, { error: "guest_entitlement_not_configured" });
+      }
+      return response(req, 200, { guests, entitlement: entitlement[0] });
     }
 
     if (body.action === "create" || body.action === "update") {
@@ -49,6 +58,12 @@ Deno.serve(async (req: Request) => {
       };
       if (body.action === "create") {
         const { data, error } = await auth.admin.rpc("portal_create_client_guest", common);
+        if (error?.message?.includes("guest_limit_reached")) {
+          return response(req, 409, { error: "guest_limit_reached" });
+        }
+        if (error?.message?.includes("guest_entitlement_not_configured")) {
+          return response(req, 409, { error: "guest_entitlement_not_configured" });
+        }
         if (error || !Array.isArray(data) || !data[0]) return response(req, 404, { error: "guest_could_not_be_saved" });
         return response(req, 201, { guest: data[0] });
       }
@@ -58,6 +73,24 @@ Deno.serve(async (req: Request) => {
       });
       if (error || !Array.isArray(data) || !data[0]) return response(req, 404, { error: "guest_could_not_be_saved" });
       return response(req, 200, { guest: data[0] });
+    }
+
+    if (body.action === "request_addon") {
+      if (![20, 50, 100].includes(body.blockSize as number)) {
+        return response(req, 400, { error: "invalid_guest_addon_size" });
+      }
+      const { data, error } = await auth.admin.rpc("portal_request_client_guest_addon", {
+        p_user_id: auth.user.id,
+        p_event_id: body.eventId,
+        p_block_size: body.blockSize,
+      });
+      if (error?.message?.includes("guest_addon_price_not_configured")) {
+        return response(req, 409, { error: "guest_addon_price_not_configured" });
+      }
+      if (error || !Array.isArray(data) || !data[0]) {
+        return response(req, 404, { error: "guest_addon_request_failed" });
+      }
+      return response(req, 201, { addon: data[0] });
     }
 
     if (body.action === "delete") {
