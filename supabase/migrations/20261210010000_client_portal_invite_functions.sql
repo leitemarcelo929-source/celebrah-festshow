@@ -32,7 +32,7 @@ begin
   if p_actor_user_id is null or p_tenant_id is null or p_client_id is null or p_event_id is null
      or v_email = '' or position('@' in v_email) < 2
      or p_raw_token is null or length(p_raw_token) <> 64
-     or p_raw_token !~ '^[0-9a-f]{64}
+     or p_raw_token !~ '^[0-9a-f]{64}$' then
     raise exception using errcode = '22023', message = 'invalid_invite_request';
   end if;
   if p_expires_in is null or p_expires_in < interval '1 hour' or p_expires_in > interval '30 days' then
