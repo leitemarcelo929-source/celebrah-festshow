@@ -34,6 +34,9 @@ Deno.serve(async (req: Request) => {
       p_raw_token: rawToken,
       p_expires_in: `${days} days`,
     });
+    if (error?.message?.includes("invite_rate_limited")) {
+      return response(req, 429, { error: "invite_rate_limited" });
+    }
     if (error || !Array.isArray(data) || !data[0]?.invite_id || !data[0]?.raw_token) {
       return response(req, 403, { error: "invite_could_not_be_created" });
     }
