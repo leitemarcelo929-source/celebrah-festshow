@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import ClientEventHome from "./ClientEventHome";
 
+vi.mock("./ClientGuestManager", () => ({ default: () => <div>GUEST_MANAGER</div> }));
+
 const eventOne = {
   event_id: "11111111-1111-4111-8111-111111111111",
   title: "Aniversário do João",
