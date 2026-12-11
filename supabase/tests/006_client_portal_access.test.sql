@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(73);
+select plan(72);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
