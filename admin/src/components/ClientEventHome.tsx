@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { useState } from "react";
+import ClientGuestManager from "./ClientGuestManager";
 
 type PortalEvent = {
   event_id: string;
@@ -36,6 +38,7 @@ export default function ClientEventHome({ client, onSignOut, notice = "" }: {
   const [selectedId, setSelectedId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -54,7 +57,7 @@ export default function ClientEventHome({ client, onSignOut, notice = "" }: {
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [client]);
+  }, [client, refreshKey]);
 
   const selected = useMemo(
     () => events.find(event => event.event_id === selectedId) ?? events[0] ?? null,
@@ -97,6 +100,7 @@ export default function ClientEventHome({ client, onSignOut, notice = "" }: {
           </div>
           <div className="client-event-next"><strong>Próxima etapa</strong><p>O gerenciamento da lista de convidados será liberado depois da conclusão dos testes de cadastro, edição, exclusão e confirmação de presença.</p></div>
         </article>}
+        {selected && <ClientGuestManager client={client} eventId={selected.event_id} onChanged={() => setRefreshKey(value => value + 1)} /> }
       </section>
       <footer className="client-portal-footer">CELEBRAH FESTSHOW · ACESSO INDIVIDUAL E PROTEGIDO</footer>
     </main>
