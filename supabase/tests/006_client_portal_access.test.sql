@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(46);
+select plan(52);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -323,6 +323,24 @@ select throws_ok(
     'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
     (select raw_token from portal_invite_expired))$$,
   'P0001', 'invalid_or_unavailable_invite', 'convite expirado não pode ser aceito');
+
+
+select ok(has_function_privilege('service_role', 'public.portal_list_client_events(uuid,uuid)', 'EXECUTE'),
+  'backend pode listar eventos autorizados');
+select ok(not has_function_privilege('authenticated', 'public.portal_list_client_events(uuid,uuid)', 'EXECUTE'),
+  'contratante não pode consultar a função de eventos diretamente');
+select lives_ok(
+  $create temporary table portal_event_overview on commit drop as
+    select * from public.portal_list_client_events(
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd2', null)$,
+  'consulta backend retorna os eventos autorizados');
+select is((select count(*)::integer from portal_event_overview), 1,
+  'contratante enxerga somente o evento ao qual recebeu acesso');
+select is((select event_id from portal_event_overview limit 1),
+  'dddddddd-0000-4000-8000-000000000003'::uuid,
+  'resultado contém o evento autorizado, não o segundo evento do mesmo cliente');
+select ok(position('internal_notes' in pg_get_function_result('public.portal_list_client_events(uuid,uuid)'::regprocedure)) = 0,
+  'contrato de leitura não expõe observações internas');
 
 select * from finish();
 rollback;
