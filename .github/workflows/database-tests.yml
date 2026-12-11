@@ -58,6 +58,13 @@ jobs:
       - name: Type-check local Auth CAPTCHA E2E
         run: deno check scripts/auth-local-e2e.ts
 
+      - name: Type-check client portal Edge Functions
+        run: |
+          deno check supabase/functions/_shared/portal.ts
+          deno check supabase/functions/create-client-portal-invite/index.ts
+          deno check supabase/functions/accept-client-portal-invite/index.ts
+          deno check supabase/functions/revoke-client-portal-access/index.ts
+
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
