@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(44);
+select plan(46);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -315,7 +315,8 @@ select lives_ok(
       'dddddddd-0000-4000-8000-000000000003',
       'portal-client@test.invalid', interval '1 hour')$$,
   'convite de curta duração pode ser criado');
-update private.client_portal_invites i set expires_at=now()-interval '1 second'
+update private.client_portal_invites i
+set created_at=now()-interval '2 days', expires_at=now()-interval '1 day'
 where i.id=(select invite_id from portal_invite_expired);
 select throws_ok(
   $$select * from public.portal_accept_client_invite(
