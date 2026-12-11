@@ -88,6 +88,28 @@ describe("gerenciamento de convidados pelo contratante", () => {
     expect(await screen.findByText(/A equipe CELEBRAH confirmará a contratação/)).toBeInTheDocument();
   });
 
+  it("permite solicitar uma quantidade personalizada acima de 100 com 30% de desconto", async () => {
+    invoke.mockImplementation((name: string, options: { body: { action: string; blockSize?: number } }) => {
+      if (options.body.action === "list") {
+        return Promise.resolve({ data: {
+          guests: [guest],
+          entitlement: { ...entitlement, registered_guests: 150, remaining_guests: 0 },
+        }, error: null });
+      }
+      if (options.body.action === "request_addon") {
+        return Promise.resolve({ data: { addon: { block_size: options.body.blockSize, status: "requested" } }, error: null });
+      }
+      return Promise.resolve({ data: { guest }, error: null });
+    });
+    render(<ClientGuestManager client={client} eventId="22222222-2222-4222-8222-222222222222" onChanged={onChanged} />);
+    expect(await screen.findByText("Limite de convidados atingido")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Solicitar \+500 · R\$ 700,00/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Solicitar \+500/ }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("client-portal-guests", expect.objectContaining({
+      body: { action: "request_addon", eventId: "22222222-2222-4222-8222-222222222222", blockSize: 500 },
+    })));
+  });
+
   it("confirma exclusão e atualiza a lista", async () => {
     invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
       if (options.body.action === "list") return Promise.resolve({ data: { guests: [guest], entitlement }, error: null });
