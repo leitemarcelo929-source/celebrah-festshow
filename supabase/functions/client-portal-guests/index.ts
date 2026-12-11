@@ -19,6 +19,13 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "list") {
+      const { data: allowedEvents, error: accessError } = await auth.admin.rpc("portal_list_client_events", {
+        p_user_id: auth.user.id,
+        p_event_id: body.eventId,
+      });
+      if (accessError || !Array.isArray(allowedEvents) || allowedEvents.length === 0) {
+        return response(req, 404, { error: "event_not_available" });
+      }
       const { data, error } = await auth.admin.rpc("portal_list_client_guests", {
         p_user_id: auth.user.id,
         p_event_id: body.eventId,
