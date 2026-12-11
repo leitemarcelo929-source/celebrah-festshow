@@ -170,7 +170,7 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
           </button>
         </div>
       </div>}
-      <form className="client-guest-form" onSubmit={submit} aria-label="Cadastro de convidado">
+      {(entitlement === null || entitlement.remaining_guests > 0 || editingId !== null) && <form className="client-guest-form" onSubmit={submit} aria-label="Cadastro de convidado">
         <div className="client-guest-form-title">{editingId ? "Editar convidado" : "Adicionar convidado"}</div>
         <div className="client-guest-fields">
           <label>Nome completo<input required maxLength={160} value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Nome do convidado" /></label>
@@ -181,7 +181,7 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
           {editingId && <button type="button" className="client-guest-cancel" onClick={resetForm}>Cancelar</button>}
           <button type="submit" className="client-guest-save" disabled={saving}>{saving ? "Salvando…" : editingId ? "Salvar alterações" : "Adicionar à lista"}</button>
         </div>
-      </form>
+      </form>}
       <div className="client-guest-list">
         {loading ? <p className="client-guest-empty">Carregando convidados…</p> :
           guests.length === 0 ? <p className="client-guest-empty">Ainda não há convidados cadastrados. Use o formulário acima para começar.</p> :
