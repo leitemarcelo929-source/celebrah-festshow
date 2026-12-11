@@ -468,14 +468,17 @@ revoke all on function public.portal_get_client_guest_entitlement(uuid,uuid)
   from public, anon, authenticated;
 revoke all on function public.portal_request_client_guest_addon(uuid,uuid,integer)
   from public, anon, authenticated;
-revoke all on function public.portal_list_pending_client_guest_addons(uuid)\n  from public, anon, authenticated;\nrevoke all on function public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid)
+revoke all on function public.portal_list_pending_client_guest_addons(uuid)
+  from public, anon, authenticated;
+revoke all on function public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid)
   from public, anon, authenticated;
 revoke all on function public.portal_create_client_guest(uuid,uuid,text,text,text)
   from public, anon, authenticated;
 
 grant execute on function public.portal_get_client_guest_entitlement(uuid,uuid) to service_role;
 grant execute on function public.portal_request_client_guest_addon(uuid,uuid,integer) to service_role;
-grant execute on function public.portal_list_pending_client_guest_addons(uuid) to service_role;\ngrant execute on function public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid) to service_role;
+grant execute on function public.portal_list_pending_client_guest_addons(uuid) to service_role;
+grant execute on function public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid) to service_role;
 grant execute on function public.portal_create_client_guest(uuid,uuid,text,text,text) to service_role;
 
 comment on table private.event_guest_entitlements is
