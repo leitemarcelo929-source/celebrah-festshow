@@ -22,16 +22,19 @@ values ('55555555-5555-4555-8555-555555555555',
         '33333333-3333-4333-8333-333333333333',
         '44444444-4444-4444-8444-444444444444', 'Evento Guest Limit QA');
 
-insert into public.orders (id, tenant_id, client_id, event_id, status, subtotal_cents, total_cents)
+update public.service_packages set status='active' where code='ESSENCIAL';
+insert into public.orders (id, tenant_id, client_id, event_id, status)
 values ('66666666-6666-4666-8666-666666666666',
         '33333333-3333-4333-8333-333333333333',
         '44444444-4444-4444-8444-444444444444',
-        '55555555-5555-4555-8555-555555555555', 'paid', 20000, 20000);
+        '55555555-5555-4555-8555-555555555555', 'draft');
 insert into public.order_items
   (tenant_id, order_id, package_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents)
 select '33333333-3333-4333-8333-333333333333',
        '66666666-6666-4666-8666-666666666666', id, 'Essencial Guest Limit QA', 1, 20000, 20000
 from public.service_packages where code='ESSENCIAL';
+update public.orders set status='paid'
+where id='66666666-6666-4666-8666-666666666666';
 
 insert into private.client_portal_invites
   (id, tenant_id, client_id, event_id, email_normalized, token_hash, expires_at, used_at, created_by)
