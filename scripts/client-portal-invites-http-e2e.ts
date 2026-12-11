@@ -313,7 +313,28 @@ try {
     action: "list", eventId: eventInsert.data.id,
   });
   check(after100.status === 200 && after100.payload.entitlement.total_limit === 320,
-    "limite final soma os adicionais de 20, 50 e 100 e chega a 320");
+    "limite soma os adicionais ativos e pode ultrapassar 320 convidados");
+
+  await fillTo(100, "Complemento até 320");
+  const request500 = await invoke("client-portal-guests", client.accessToken, {
+    action: "request_addon", eventId: eventInsert.data.id, blockSize: 500,
+  });
+  check(request500.status === 201 && request500.payload.addon.calculated_price_cents === 70000,
+    "contratante solicita +500 com desconto de 30%, sem teto de capacidade");
+  const activate500 = await invoke("manage-client-guest-addons", staff.accessToken, {
+    action: "activate", tenantId, eventId: eventInsert.data.id,
+    addonId: request500.payload.addon.addon_id,
+  });
+  check(activate500.status === 200, "equipe ativa adicional personalizado de 500 convidados");
+  const after500 = await invoke("client-portal-guests", client.accessToken, {
+    action: "list", eventId: eventInsert.data.id,
+  });
+  check(after500.status === 200 && after500.payload.entitlement.total_limit === 820,
+    "capacidade cresce de 320 para 820 após ativar +500, sem limite fixo de 320");
+  const guest821 = await invoke("client-portal-guests", client.accessToken, {
+    action: "create", eventId: eventInsert.data.id, fullName: "Convidado 821 HTTP",
+  });
+  check(guest821.status === 201, "cadastro além do antigo teto de 320 é liberado após aprovação");
 
   const retry = await invoke("accept-client-portal-invite", client.accessToken, { token: secondToken });
   check(retry.status === 200 && retry.payload.alreadyAccepted === true,
