@@ -23,15 +23,17 @@ O cadastro genérico da pasta `admin/` é apenas um esqueleto de Auth interno. N
 7. O cliente entra no portal e vê apenas o evento autorizado. Um mesmo cliente pode receber convites separados para eventos diferentes.
 8. A equipe pode revogar o acesso; convites expirados ou usados não podem ser reutilizados.
 
-## Modelo de dados a avaliar
+## Modelo implementado em migrações locais
 
-Não criar migration até a revisão das regras e dos testes.
+As migrations `20261210000000_client_portal_access_foundation.sql`, `20261210010000_client_portal_invite_scope_integrity.sql` e `20261210015000_client_portal_invite_functions.sql` implementam:
 
-- Tabela privada de convites: hash do token, tenant, cliente, evento, e-mail normalizado, expiração, usado_em, revogado_em, criado_por.
-- Tabela de acesso do portal: usuário Auth, tenant, cliente, evento, estado, criado_em, revogado_em.
-- Chaves estrangeiras compostas para garantir que cliente e evento pertençam ao mesmo tenant.
-- Índices únicos para impedir convite duplicado ativo e associação duplicada do mesmo usuário ao mesmo evento.
-- Token bruto nunca armazenado, nunca registrado em logs e nunca enviado ao navegador após o aceite.
+- Tabela privada de convites com hash SHA-256, tenant, cliente, evento, e-mail normalizado, expiração, uso, revogação e criador.
+- Tabela privada de acesso do usuário Auth ao evento, com chaves estrangeiras compostas e índice único parcial para uma associação ativa.
+- Token bruto gerado com Web Crypto e devolvido uma única vez à equipe; não é persistido nem registrado em logs.
+- Reemissão invalida convite pendente anterior e atualiza a associação existente sem duplicar acesso.
+- Funções backend-only de criação, aceite e revogação, com rate limit técnico e auditoria sem dados pessoais.
+
+As migrations seguintes implementam leitura do evento e CRUD de convidados por funções backend-only, sem conceder acesso direto do contratante às tabelas operacionais. Tudo permanece em desenvolvimento local/CI.
 
 ## Permissões mínimas do cliente
 
