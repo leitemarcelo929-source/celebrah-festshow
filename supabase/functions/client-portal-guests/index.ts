@@ -87,6 +87,9 @@ Deno.serve(async (req: Request) => {
       if (error?.message?.includes("guest_addon_price_not_configured")) {
         return response(req, 409, { error: "guest_addon_price_not_configured" });
       }
+      if (error?.message?.includes("guest_limit_not_reached")) {
+        return response(req, 409, { error: "guest_limit_not_reached" });
+      }
       if (error || !Array.isArray(data) || !data[0]) {
         return response(req, 404, { error: "guest_addon_request_failed" });
       }
