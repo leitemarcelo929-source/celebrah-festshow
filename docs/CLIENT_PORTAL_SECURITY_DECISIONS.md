@@ -1,6 +1,6 @@
 # Decisões de implementação — portal individual do cliente
 
-**Estado:** decisões técnicas em implementação local; etapas 1–6 implementadas na branch e aguardando validação automatizada final. Nenhum link foi liberado.
+**Estado:** decisões técnicas em implementação local; etapas 1–6 implementadas e aprovadas no CI local; etapa 7 comercial pendente. Nenhum link foi liberado.
 **Branch:** `feat/client-portal-access-sequence`
 
 ## Decisões fechadas
@@ -50,6 +50,6 @@ Todas as funções devem validar JWT no servidor, rejeitar origem inesperada, li
 6. **Isolamento:** testes pgTAP com duas empresas e HTTP E2E com contas/eventos separados.
 7. **Pacotes:** permanece bloqueado até confirmar os limites exatos e a definição operacional de convite enviado. Não inferir limite de order_items.quantity.
 
-A implementação local inclui 77 assertions pgTAP, 35 verificações HTTP E2E e testes de interface. Esses números descrevem cobertura adicionada, não aprovação: a liberação depende do workflow final passar integralmente.
+CI #420 aprovado: 77/77 assertions do portal, 167/167 testes pgTAP totais, Auth CAPTCHA 5/5, HTTP E2E 35/35, testes de interface, Deno e build passaram. A aprovação técnica cobre as etapas 1–6; a etapa 7 permanece bloqueada pelas regras comerciais.
 
 **Não fazer:** grant direto ao contratante nas tabelas operacionais, política RLS ampla para `authenticated`, tenant por evento, token persistido em texto puro, envio automático pago, conexão remota, merge ou publicação sem autorização.
