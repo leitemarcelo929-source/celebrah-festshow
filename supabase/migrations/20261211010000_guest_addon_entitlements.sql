@@ -229,6 +229,9 @@ declare
   v_discount integer;
   v_price integer;
   v_addon_id uuid;
+  v_active_additional integer;
+  v_registered bigint;
+  v_current_limit integer;
 begin
   if p_block_size is null or p_block_size not in (20, 50, 100) then
     raise exception using errcode = '22023', message = 'invalid_guest_addon_size';
@@ -254,6 +257,20 @@ begin
 
   if v_base_price <= 0 then
     raise exception using errcode = 'P0001', message = 'guest_addon_price_not_configured';
+  end if;
+
+  select coalesce(sum(a.block_size),0)::integer into v_active_additional
+  from private.event_guest_addons a
+  where a.tenant_id=v_tenant_id and a.event_id=p_event_id and a.status='active';
+
+  v_current_limit := 150 + v_active_additional;
+
+  select count(*) into v_registered
+  from public.guests g
+  where g.tenant_id=v_tenant_id and g.event_id=p_event_id;
+
+  if v_registered < v_current_limit then
+    raise exception using errcode = 'P0001', message = 'guest_limit_not_reached';
   end if;
 
   v_discount := case p_block_size when 20 then 0 when 50 then 15 else 30 end;
@@ -335,6 +352,7 @@ declare
 begin
   select m.role into v_role
   from public.memberships m
+  join public.tenants t on t.id=m.tenant_id and t.status='active'
   where m.tenant_id=p_tenant_id and m.user_id=p_actor_user_id
     and m.role in ('owner','admin','operator');
 
