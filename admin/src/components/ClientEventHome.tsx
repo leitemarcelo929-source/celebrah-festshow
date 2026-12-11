@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useState } from "react";
 import ClientGuestManager from "./ClientGuestManager";
 
 type PortalEvent = {
