@@ -255,11 +255,11 @@ revoke all on function public.portal_accept_client_invite(uuid,text)
 revoke all on function public.portal_revoke_client_access(uuid,uuid,uuid,uuid)
   from public, anon, authenticated;
 
-grant execute on function public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,interval) to service_role;
+grant execute on function public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,text,interval) to service_role;
 grant execute on function public.portal_accept_client_invite(uuid,text) to service_role;
 grant execute on function public.portal_revoke_client_access(uuid,uuid,uuid,uuid) to service_role;
 
-comment on function public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,interval) is
+comment on function public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,text,interval) is
   'Backend-only: creates a one-time hashed access invite after checking staff membership and client/event/email binding.';
 comment on function public.portal_accept_client_invite(uuid,text) is
   'Backend-only: consumes a one-time invite for the verified Auth email and grants access to exactly one event.';
@@ -482,18 +482,18 @@ begin
 end;
 $$;
 
-revoke all on function public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,interval)
+revoke all on function public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,text,interval)
   from public, anon, authenticated;
 revoke all on function public.portal_accept_client_invite(uuid,text)
   from public, anon, authenticated;
 revoke all on function public.portal_revoke_client_access(uuid,uuid,uuid,uuid)
   from public, anon, authenticated;
 
-grant execute on function public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,interval) to service_role;
+grant execute on function public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,text,interval) to service_role;
 grant execute on function public.portal_accept_client_invite(uuid,text) to service_role;
 grant execute on function public.portal_revoke_client_access(uuid,uuid,uuid,uuid) to service_role;
 
-comment on function public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,interval) is
+comment on function public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,text,interval) is
   'Backend-only: creates a one-time hashed access invite after checking staff membership and client/event/email binding.';
 comment on function public.portal_accept_client_invite(uuid,text) is
   'Backend-only: consumes a one-time invite for the verified Auth email and grants access to exactly one event.';
