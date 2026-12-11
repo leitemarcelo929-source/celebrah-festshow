@@ -1,69 +1,73 @@
 # CELEBRAH — status de implementação do portal individual
 
-**Branch:** `feat/client-portal-access-sequence`
+**Branch:** `feat/client-portal-access-sequence`  
+**PR:** [#15 — Implementar portal individual do contratante e isolamento por evento](https://github.com/leitemarcelo929-source/celebrah-festshow/pull/15)  
+**Última validação CI:** [execução 48848660452](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48848660452)  
 **Ambiente:** desenvolvimento isolado e Supabase local/CI.
-**Estado geral:** etapas 1 a 6 aprovadas no CI local; etapa 7 em implementação na branch, com migração, funções server-side, interface de solicitação e testes adicionados. Validação CI da nova etapa ainda pendente.
-**Não publicar, mesclar ou enviar links reais enquanto os testes completos não passarem.**
 
-## Sequência solicitada
+## Estado atual
+
+As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI indicada acima. A etapa 7 cobre limite inicial, cálculo de adicionais, solicitação pelo contratante, fila interna de aprovação e ativação pela equipe autorizada.
+
+**A aprovação no CI não equivale à liberação comercial.** Ainda falta revisão operacional ponta a ponta em ambiente de homologação controlado, com contas reais de teste e configuração de preço-base de pacote. Não publicar, mesclar ou enviar links reais antes dessa revisão.
+
+## Sequência implementada
 
 | Etapa | Entrega técnica | Estado |
 |---|---|---|
 | 1 | Gerar, aceitar e revogar convites individuais | Implementada e aprovada no CI |
-| 2 | Autenticação individual do contratante | Implementada e aprovada em testes de interface e Auth CAPTCHA E2E |
-| 3 | Portal limitado ao evento contratado | Implementado e aprovado no HTTP E2E |
-| 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados no HTTP E2E |
-| 5 | Consulta das confirmações | Implementada e aprovada no HTTP E2E/pgTAP |
-| 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP e HTTP E2E com duas empresas |
-| 7 | Limite inicial de 150 e adicionais de convidados | Implementação adicionada na branch; CI e revisão técnica pendentes |
+| 2 | Autenticação individual do contratante | Implementada e aprovada em Auth CAPTCHA E2E |
+| 3 | Portal limitado ao evento contratado | Implementado e aprovado em HTTP E2E |
+| 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados em HTTP E2E |
+| 5 | Consulta das confirmações | Implementada e aprovada em pgTAP/HTTP E2E |
+| 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP/HTTP E2E |
+| 7 | Limite de 150 convidados e adicionais de 20/50/100 | Implementada e aprovada em pgTAP, frontend e build CI |
 
 ## Regra comercial aprovada para a etapa 7
 
 - Pacote inicial: **150 convidados**.
 - O convidado 151 só pode ser cadastrado depois da contratação e ativação de um adicional.
-- Opções adicionais: **20, 50 ou 100 convidados**; cada contratação aumenta o limite pelo número adquirido.
+- Opções adicionais cumulativas: **20, 50 ou 100 convidados**.
 - Bloco de 20: preço-base ÷ 100 × 20 (sem desconto).
 - Bloco de 50: preço-base ÷ 100 × 50, com 15% de desconto (cliente paga 85%).
 - Bloco de 100: preço-base ÷ 100 × 100, com 30% de desconto (cliente paga 70%).
-- O preço-base de cada pacote fica congelado no pedido; adicionais e limites devem ter snapshots próprios e auditáveis.
-- Cada registro ativo de convidado conta uma vez; `party_size`, RSVP, lembretes e reenvios não multiplicam a contagem.
-- O servidor bloqueia cadastro acima do limite ativo; não basta esconder/desabilitar o botão no navegador.
-- Os preços-base reais continuam sem aprovação/cadastro. Exemplos matemáticos não ativam venda nem cobrança.
+- O preço-base vem do item do pedido pago e fica congelado no snapshot.
+- Cálculo em centavos inteiros. Exemplo matemático com preço-base de R$ 200: R$ 40, R$ 85 e R$ 140.
+- Os preços-base reais dos pacotes ainda precisam ser configurados a partir da tabela comercial aprovada; exemplos não ativam cobrança.
+- O contratante solicita; a equipe owner/admin/operator confirma e ativa. A solicitação pendente não libera vagas.
+- A solicitação só é aceita quando a capacidade atual estiver totalmente ocupada.
+- Cada registro de convidado conta uma vez; `party_size`, RSVP, lembretes e reenvios não multiplicam a contagem.
 
-A especificação completa está em `docs/INVITATION_SEND_ENTITLEMENT_SPEC.md`.
+## Controles de segurança
 
-## Controles já implementados
-
-- Token do convite gerado com Web Crypto (32 bytes aleatórios), armazenado no banco somente como SHA-256.
-- Convite vinculado a tenant, cliente, evento e e-mail normalizado; expiração configurável, uso único e revogação.
-- Aceite exige sessão Auth e e-mail confirmado; repetir o mesmo aceite é idempotente.
-- Reemissão invalida convite pendente anterior e atualiza a associação existente sem duplicar acesso.
-- Convites administrativos limitados a 30 emissões por hora por identidade de equipe (controle técnico contra abuso, não quota comercial).
-- JWT obrigatório no gateway das Edge Functions; origem do navegador precisa estar em allowlist.
+- Token do convite gerado com 32 bytes aleatórios e armazenado somente como SHA-256.
+- Convite vinculado a tenant, cliente, evento e e-mail normalizado; expiração, uso único, reemissão e revogação.
+- Aceite exige sessão Auth e e-mail confirmado; repetição do aceite é idempotente.
+- JWT obrigatório no gateway das Edge Functions e origem do navegador em allowlist.
 - Funções SQL privilegiadas executáveis somente por `service_role`; nenhuma chave privilegiada no frontend.
-- Cliente não recebe acesso direto às tabelas operacionais; consultas retornam apenas campos permitidos.
-- CRUD de convidados altera somente nome, telefone e e-mail; não permite alterar RSVP, notas internas ou campos de controle.
-- Operações de convite e convidados geram auditoria sem e-mail, token ou conteúdo pessoal.
-- Revogação é verificada nas operações seguintes; evento cancelado ou tenant suspenso não abre novas sessões.
+- Tabelas de capacidade e adicionais no schema privado, sem acesso direto por `anon`/ `authenticated`.
+- Cliente não recebe acesso direto às tabelas operacionais; consultas retornam somente campos permitidos.
+- CRUD do contratante altera somente nome, telefone e e-mail; RSVP permanece somente leitura.
+- Cadastro de convidados é serializado por evento e bloqueado no servidor quando o limite ativo é atingido.
+- Aprovação do adicional valida novamente o papel da equipe no banco.
 - Página institucional `index.html` permanece intocada.
 
-## Testes já aprovados nas etapas 1–6
+## Resultado da execução CI 48848660452
 
-- 77 assertions pgTAP no contrato do portal.
-- HTTP E2E local para geração/aceite/revogação, lista do evento, CRUD de convidados e isolamento entre duas empresas.
-- Testes de interface para Auth do contratante, gate de aceite, resumo do evento e CRUD de convidados.
-- Workflow CI #420: sucesso; 77/77 assertions do portal e 167/167 testes pgTAP totais, Auth CAPTCHA 5/5, HTTP E2E 35/35, type-check Deno e build aprovados.
+- Testes do frontend e build: aprovados.
+- Type-check Deno das Edge Functions e dos testes E2E: aprovado.
+- Migrações aplicadas somente no banco Supabase local do CI: aprovado.
+- Auth CAPTCHA E2E: **5/5**.
+- Portal Invite HTTP E2E: **35 verificações aprovadas**.
+- pgTAP: **191 testes em 7 arquivos, todos aprovados**, incluindo `006_client_portal_access` e `007_guest_addon_entitlements`.
+- Job principal: sucesso.
 
-A aprovação acima cobre as etapas 1–6, não a etapa comercial 7.
+## Próximas verificações antes da liberação
 
-## Próximos passos da etapa 7
+1. Revisar visualmente o portal do contratante e o painel interno com usuários de teste.
+2. Executar o fluxo completo: atingir 150, solicitar adicional, confirmar pela equipe e cadastrar o convidado 151.
+3. Repetir o fluxo para blocos de 50 e 100 e para adicionais cumulativos, conferindo os valores a partir de preços-base comerciais aprovados.
+4. Validar recuperação de senha, convite, revogação e isolamento com duas contas e dois eventos em homologação.
+5. Só depois da aprovação operacional decidir sobre configuração no Supabase remoto e publicação.
 
-1. Criar a fonte de verdade do limite por evento: 150 iniciais mais adicionais contratados e ativados.
-2. Implementar cálculo server-side dos blocos de 20/50/100 em centavos inteiros.
-3. Registrar snapshots contratuais imutáveis e auditoria dos adicionais.
-4. Bloquear o cadastro acima do limite no banco/servidor, com proteção a inserções concorrentes.
-5. Implementar fluxo interno de confirmação/ativação do adicional; contratante não pode ativá-lo sozinho.
-6. Testar limites, arredondamento, exclusões, adicionais repetidos, concorrência e isolamento.
-7. Executar a suíte completa local/CI antes de considerar a etapa aprovada.
-
-Nenhuma migração foi aplicada em projeto remoto. A PR continua em rascunho e não deve ser mesclada ou publicada.
+**Proteção atual:** nenhuma migração foi aplicada em projeto remoto; PR #15 permanece em rascunho; nada foi mesclado ou publicado; `index.html` não foi alterado.
