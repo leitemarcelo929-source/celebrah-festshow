@@ -26,7 +26,7 @@ create table private.event_guest_addons (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null,
   event_id uuid not null,
-  block_size integer not null check (block_size in (20, 50, 100)),
+  block_size integer not null check (block_size in (20, 50, 100) or block_size > 100),
   discount_percent integer not null check (discount_percent in (0, 15, 30)),
   base_price_snapshot_cents integer not null check (base_price_snapshot_cents > 0),
   calculated_price_cents integer not null check (calculated_price_cents >= 0),
@@ -42,7 +42,7 @@ create table private.event_guest_addons (
   check (
     (block_size = 20 and discount_percent = 0) or
     (block_size = 50 and discount_percent = 15) or
-    (block_size = 100 and discount_percent = 30)
+    (block_size >= 100 and discount_percent = 30)
   ),
   check (
     (status = 'active' and confirmed_by is not null and confirmed_at is not null) or
@@ -233,7 +233,7 @@ declare
   v_registered bigint;
   v_current_limit integer;
 begin
-  if p_block_size is null or p_block_size not in (20, 50, 100) then
+  if p_block_size is null or p_block_size < 20 or (p_block_size not in (20, 50, 100) and p_block_size <= 100) then
     raise exception using errcode = '22023', message = 'invalid_guest_addon_size';
   end if;
 
