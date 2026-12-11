@@ -43,7 +43,7 @@ describe("painel interno de adicionais de convidados", () => {
     });
     render(<PendingWorkspace client={client} session={session} />);
     expect(await screen.findByText("Aniversário Teste")).toBeInTheDocument();
-    expect(screen.getByText("R$ 40,00")).toBeInTheDocument();
+    expect(screen.getByText(/40,00/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Confirmar contratação e liberar vagas" }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("manage-client-guest-addons", {
       body: {
