@@ -1,6 +1,6 @@
 # Especificação — portal individual do cliente CELEBRAH
 
-**Estado:** implementação local das etapas 1–6 aprovada no CI; etapa 7 em implementação.
+**Estado:** etapas 1–6 aprovadas no CI; etapa 7 em implementação na branch, com migração e fluxo inicial adicionados; CI pendente.
 **Objetivo:** permitir que a pessoa que contratou um convite administre somente a lista de convidados do evento contratado.
 
 ## Separação obrigatória
@@ -62,7 +62,7 @@ A especificação técnica detalhada está em `docs/INVITATION_SEND_ENTITLEMENT_
 11. Duas inserções concorrentes na última vaga não podem ultrapassar o limite.
 12. Testes de duas empresas, dois clientes e dois eventos isolados.
 
-## Fora do primeiro release do portal
+## Estado da etapa 7\n\nO portal consulta a capacidade contratada, mostra os blocos adicionais quando não há vagas e permite registrar uma solicitação. A ativação continua restrita à equipe CELEBRAH. O servidor bloqueia novos registros acima do limite e calcula o adicional em centavos inteiros com snapshot do preço-base. A migração e os testes novos ainda precisam passar no CI local antes de considerar a regra pronta.\n\n## Fora do primeiro release do portal
 
 - Disparo automático de WhatsApp.
 - Cobranças e pagamentos online.
