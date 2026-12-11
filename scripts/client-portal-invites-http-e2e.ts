@@ -22,6 +22,23 @@ function check(condition: boolean, label: string) {
   console.log(`PASS ${label}`);
 }
 
+async function attachPaidPackageOrder(tenantId: string, clientId: string, eventId: string) {
+  const packageResult = await admin.from("service_packages").select("id").eq("code", "ESSENCIAL").single();
+  if (packageResult.error || !packageResult.data) throw new Error("Pacote sintético ausente.");
+  const orderId = crypto.randomUUID();
+  const order = await admin.from("orders").insert({
+    id: orderId, tenant_id: tenantId, client_id: clientId, event_id: eventId,
+    status: "paid", subtotal_cents: 20000, total_cents: 20000, currency: "BRL",
+  });
+  if (order.error) throw new Error("Falha ao criar pedido sintético pago.");
+  const item = await admin.from("order_items").insert({
+    tenant_id: tenantId, order_id: orderId, package_id: packageResult.data.id,
+    item_name_snapshot: "Essencial QA", quantity: 1,
+    unit_price_cents: 20000, total_price_cents: 20000,
+  });
+  if (item.error) throw new Error("Falha ao criar item sintético do pacote.");
+}
+
 async function createIdentity(email: string) {
   const password = `Portal-${crypto.randomUUID()}-Aa9!`;
   const { data, error } = await admin.auth.admin.createUser({
@@ -90,6 +107,7 @@ try {
     tenant_id: tenantId, client_id: clientInsert.data.id, title: "Evento Portal E2E",
   }).select("id").single();
   if (eventInsert.error || !eventInsert.data) throw new Error("Falha ao criar evento sintético.");
+  await attachPaidPackageOrder(tenantId, clientInsert.data.id, eventInsert.data.id);
 
   const secondEventInsert = await admin.from("events").insert({
     tenant_id: tenantId, client_id: clientInsert.data.id, title: "Outro Evento Portal E2E",
@@ -113,6 +131,7 @@ try {
     tenant_id: tenantBId, client_id: clientBInsert.data.id, title: "Evento Empresa B",
   }).select("id").single();
   if (eventBInsert.error || !eventBInsert.data) throw new Error("Falha ao criar evento B.");
+  await attachPaidPackageOrder(tenantBId, clientBInsert.data.id, eventBInsert.data.id);
 
   const request = {
     tenantId, clientId: clientInsert.data.id, eventId: eventInsert.data.id,
