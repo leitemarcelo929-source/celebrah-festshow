@@ -3,6 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import ClientGuestManager from "./ClientGuestManager";
 
+const entitlement = {
+  base_limit: 150, additional_limit: 0, total_limit: 150,
+  registered_guests: 1, remaining_guests: 149, base_price_cents: 20000,
+  price_20_cents: 4000, price_50_cents: 8500, price_100_cents: 14000,
+  pending_addons: 0,
+};
+
 const guest = {
   guest_id: "11111111-1111-4111-8111-111111111111",
   full_name: "Ana Convidada",
@@ -22,7 +29,7 @@ describe("gerenciamento de convidados pelo contratante", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
-      if (options.body.action === "list") return Promise.resolve({ data: { guests: [guest] }, error: null });
+      if (options.body.action === "list") return Promise.resolve({ data: { guests: [guest], entitlement }, error: null });
       if (options.body.action === "update") return Promise.resolve({ data: { guest: { ...guest, full_name: "Ana Atualizada" } }, error: null });
       if (options.body.action === "delete") return Promise.resolve({ data: { deleted: true }, error: null });
       return Promise.resolve({ data: { guest }, error: null });
@@ -46,7 +53,7 @@ describe("gerenciamento de convidados pelo contratante", () => {
 
   it("cadastra convidado sem permitir escolher RSVP", async () => {
     invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
-      if (options.body.action === "list") return Promise.resolve({ data: { guests: [] }, error: null });
+      if (options.body.action === "list") return Promise.resolve({ data: { guests: [], entitlement: { ...entitlement, registered_guests: 0, remaining_guests: 150 } }, error: null });
       return Promise.resolve({ data: { guest: { ...guest, full_name: "Bruno Novo" } }, error: null });
     });
     render(<ClientGuestManager client={client} eventId="22222222-2222-4222-8222-222222222222" onChanged={onChanged} />);
@@ -59,9 +66,31 @@ describe("gerenciamento de convidados pelo contratante", () => {
     expect(screen.getByText("Convidado adicionado.")).toBeInTheDocument();
   });
 
+  it("mostra os blocos adicionais e registra uma solicitação sem liberar o limite", async () => {
+    invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
+      if (options.body.action === "list") {
+        return Promise.resolve({ data: {
+          guests: [guest],
+          entitlement: { ...entitlement, registered_guests: 150, remaining_guests: 0 },
+        }, error: null });
+      }
+      if (options.body.action === "request_addon") {
+        return Promise.resolve({ data: { addon: { block_size: 20, status: "requested" } }, error: null });
+      }
+      return Promise.resolve({ data: { guest }, error: null });
+    });
+    render(<ClientGuestManager client={client} eventId="22222222-2222-4222-8222-222222222222" onChanged={onChanged} />);
+    expect(await screen.findByText("Limite de convidados atingido")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Solicitar \+20/ }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("client-portal-guests", expect.objectContaining({
+      body: { action: "request_addon", eventId: "22222222-2222-4222-8222-222222222222", blockSize: 20 },
+    })));
+    expect(await screen.findByText(/A equipe CELEBRAH confirmará a contratação/)).toBeInTheDocument();
+  });
+
   it("confirma exclusão e atualiza a lista", async () => {
     invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
-      if (options.body.action === "list") return Promise.resolve({ data: { guests: [guest] }, error: null });
+      if (options.body.action === "list") return Promise.resolve({ data: { guests: [guest], entitlement }, error: null });
       return Promise.resolve({ data: { deleted: true }, error: null });
     });
     render(<ClientGuestManager client={client} eventId="22222222-2222-4222-8222-222222222222" onChanged={onChanged} />);
