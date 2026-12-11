@@ -3,6 +3,9 @@
 -- com service_role após validar o JWT do usuário no servidor.
 
 -- Permite reativar uma associação já revogada sem duplicar o acesso ao mesmo evento.
+create index if not exists client_portal_invites_creator_created_idx
+  on private.client_portal_invites (created_by, created_at desc);
+
 alter table private.client_event_access
   drop constraint if exists client_event_access_tenant_id_event_id_user_id_key;
 create unique index if not exists client_event_access_one_active_user_event_uidx
@@ -49,6 +52,14 @@ begin
       and t.status = 'active'
   ) then
     raise exception using errcode = '42501', message = 'not_authorized';
+  end if;
+
+  -- Proteção de abuso por identidade de equipe; teto operacional não é limite comercial.
+  perform pg_advisory_xact_lock(hashtextextended('client-portal-invite-rate:' || p_actor_user_id::text, 0));
+  if (select count(*) from private.client_portal_invites i
+      where i.created_by = p_actor_user_id
+        and i.created_at > now() - interval '1 hour') >= 30 then
+    raise exception using errcode = 'P0001', message = 'invite_rate_limited';
   end if;
 
   select lower(btrim(c.email))
