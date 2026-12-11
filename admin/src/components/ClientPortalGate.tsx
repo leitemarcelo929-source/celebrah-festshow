@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import ClientAuthPage from "./ClientAuthPage";
 import PasswordUpdatePage from "./PasswordUpdatePage";
+import ClientEventHome from "./ClientEventHome";
 
 export default function ClientPortalGate({ client, configured }: { client: SupabaseClient | null; configured: boolean }) {
   const token = new URLSearchParams(window.location.search).get("token") ?? "";
@@ -74,20 +75,5 @@ export default function ClientPortalGate({ client, configured }: { client: Supab
   if (!session) return <ClientAuthPage client={client} configured={true} tokenPresent={Boolean(token)} />;
   if (busy) return <main className="auth-screen"><section className="auth-card"><div className="auth-brand"><span className="brand-mark">C</span><span><strong>CELEBRAH</strong><small>FESTSHOW</small></span></div><p className="auth-intro">Confirmando seu acesso individual…</p></section></main>;
 
-  return (
-    <main className="auth-screen">
-      <section className="auth-card">
-        <div className="auth-brand"><span className="brand-mark">C</span><span><strong>CELEBRAH</strong><small>FESTSHOW</small></span></div>
-        <div className="auth-eyebrow">PORTAL DO CONTRATANTE</div>
-        <h1>{accepted ? "Acesso confirmado" : "Conta autenticada"}</h1>
-        <p className="auth-intro">Você entrou como <strong>{session.user.email}</strong>.</p>
-        {error && <div className="auth-error" role="alert">{error}</div>}
-        {accepted
-          ? <div className="auth-success" role="status">Seu acesso individual foi confirmado. A área de organização do evento está sendo finalizada e será liberada após os testes de segurança.</div>
-          : <div className="auth-warning" role="status"><strong>Convite de acesso necessário</strong><p>Para abrir sua festa, utilize o link individual enviado pela equipe CELEBRAH. Esta conta ainda não tem um evento autorizado nesta sessão.</p></div>}
-        <button className="auth-submit" onClick={signOut}>Sair da conta</button>
-        <div className="auth-footer">CELEBRAH FESTSHOW · ACESSO INDIVIDUAL</div>
-      </section>
-    </main>
-  );
+  return <ClientEventHome client={client} onSignOut={signOut} notice={error} />;
 }
