@@ -64,6 +64,7 @@ jobs:
           deno check supabase/functions/create-client-portal-invite/index.ts
           deno check supabase/functions/accept-client-portal-invite/index.ts
           deno check supabase/functions/revoke-client-portal-access/index.ts
+          deno check supabase/functions/client-portal-event/index.ts
 
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
