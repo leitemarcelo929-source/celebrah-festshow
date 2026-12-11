@@ -170,10 +170,10 @@ select throws_ok(
 
 
 select ok(has_function_privilege('service_role',
-  'public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,interval)', 'EXECUTE'),
+  'public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,text,interval)', 'EXECUTE'),
   'backend service_role pode executar geração');
 select ok(not has_function_privilege('authenticated',
-  'public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,interval)', 'EXECUTE'),
+  'public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,text,interval)', 'EXECUTE'),
   'authenticated não pode executar geração diretamente');
 select ok(has_function_privilege('service_role',
   'public.portal_accept_client_invite(uuid,text)', 'EXECUTE'),
@@ -192,7 +192,7 @@ select lives_ok(
       'dddddddd-0000-4000-8000-000000000001',
       'dddddddd-0000-4000-8000-000000000002',
       'dddddddd-0000-4000-8000-000000000003',
-      ' PORTAL-CLIENT@test.invalid ', interval '7 days')$$,
+      ' PORTAL-CLIENT@test.invalid ', repeat('1',64), interval '7 days')$$,
   'equipe autorizada gera convite com e-mail normalizado');
 select is((select length(raw_token) from portal_invite_one), 64,
   'token bruto tem 256 bits representados em 64 caracteres hexadecimais');
@@ -232,7 +232,7 @@ select lives_ok(
       'dddddddd-0000-4000-8000-000000000001',
       'dddddddd-0000-4000-8000-000000000002',
       'dddddddd-0000-4000-8000-000000000003',
-      'portal-client@test.invalid', interval '7 days')$$,
+      'portal-client@test.invalid', repeat('2',64), interval '7 days')$$,
   'equipe cria segundo convite');
 select lives_ok(
   $$create temporary table portal_invite_three on commit drop as
@@ -241,7 +241,7 @@ select lives_ok(
       'dddddddd-0000-4000-8000-000000000001',
       'dddddddd-0000-4000-8000-000000000002',
       'dddddddd-0000-4000-8000-000000000003',
-      'portal-client@test.invalid', interval '7 days')$$,
+      'portal-client@test.invalid', repeat('3',64), interval '7 days')$$,
   'novo link substitui convite pendente anterior');
 select ok(
   (select revoked_at is not null from private.client_portal_invites i join portal_invite_two p on i.id=p.invite_id),
@@ -283,7 +283,7 @@ select lives_ok(
       'dddddddd-0000-4000-8000-000000000001',
       'dddddddd-0000-4000-8000-000000000002',
       'dddddddd-0000-4000-8000-000000000003',
-      'portal-client@test.invalid', interval '7 days')$$,
+      'portal-client@test.invalid', repeat('4',64), interval '7 days')$$,
   'equipe emite novo convite após revogação');
 select lives_ok(
   $$create temporary table portal_accept_four on commit drop as
@@ -303,7 +303,7 @@ select throws_ok(
     'dddddddd-0000-4000-8000-000000000001',
     'dddddddd-0000-4000-8000-000000000002',
     'dddddddd-0000-4000-8000-000000000003',
-    'portal-client@test.invalid', interval '7 days')$$,
+    'portal-client@test.invalid', repeat('6',64), interval '7 days')$$,
   '42501', 'not_authorized', 'usuário sem vínculo de equipe não gera convite');
 
 select lives_ok(
@@ -313,7 +313,7 @@ select lives_ok(
       'dddddddd-0000-4000-8000-000000000001',
       'dddddddd-0000-4000-8000-000000000002',
       'dddddddd-0000-4000-8000-000000000003',
-      'portal-client@test.invalid', interval '1 hour')$$,
+      'portal-client@test.invalid', repeat('5',64), interval '1 hour')$$,
   'convite de curta duração pode ser criado');
 update private.client_portal_invites i
 set created_at=now()-interval '2 days', expires_at=now()-interval '1 day'
