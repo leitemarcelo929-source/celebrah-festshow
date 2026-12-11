@@ -89,6 +89,10 @@ begin
      v_expires_at, p_actor_user_id)
   returning id into v_invite_id;
 
+  insert into public.activity_logs (tenant_id, actor_user_id, entity_type, entity_id, action, details)
+  values (p_tenant_id, p_actor_user_id, 'client_portal_invite', v_invite_id, 'created',
+          jsonb_build_object('event_id', p_event_id));
+
   return query select v_invite_id, p_raw_token, v_expires_at;
 end;
 $$;
@@ -192,6 +196,10 @@ begin
     set used_at = now()
   where id = v_invite.id;
 
+  insert into public.activity_logs (tenant_id, actor_user_id, entity_type, entity_id, action, details)
+  values (v_invite.tenant_id, p_user_id, 'client_portal_access', v_access_id, 'accepted',
+          jsonb_build_object('event_id', v_invite.event_id, 'invite_id', v_invite.id));
+
   return query select v_access_id, v_invite.tenant_id, v_invite.client_id,
                       v_invite.event_id, false;
 end;
@@ -249,6 +257,12 @@ begin
   where a.invite_id = v_invite.id
     and a.revoked_at is null;
   v_access_changed := found;
+
+  if v_invite_changed or v_access_changed then
+    insert into public.activity_logs (tenant_id, actor_user_id, entity_type, entity_id, action, details)
+    values (p_tenant_id, p_actor_user_id, 'client_portal_access', v_invite.id, 'revoked',
+            jsonb_build_object('event_id', p_event_id, 'invite_id', p_invite_id));
+  end if;
 
   return query select v_invite_changed, v_access_changed;
 end;
