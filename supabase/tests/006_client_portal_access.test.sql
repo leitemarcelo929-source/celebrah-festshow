@@ -360,9 +360,9 @@ select ok(has_function_privilege('service_role', 'public.portal_list_client_even
 select ok(not has_function_privilege('authenticated', 'public.portal_list_client_events(uuid,uuid)', 'EXECUTE'),
   'contratante não pode consultar a função de eventos diretamente');
 select lives_ok(
-  $create temporary table portal_event_overview on commit drop as
+  $$create temporary table portal_event_overview on commit drop as
     select * from public.portal_list_client_events(
-      'dddddddd-dddd-4ddd-8ddd-ddddddddddd2', null)$,
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd2', null)$$,
   'consulta backend retorna os eventos autorizados');
 select is((select count(*)::integer from portal_event_overview), 1,
   'contratante enxerga somente o evento ao qual recebeu acesso');
@@ -378,37 +378,37 @@ select ok(has_function_privilege('service_role', 'public.portal_list_client_gues
 select ok(not has_function_privilege('authenticated', 'public.portal_create_client_guest(uuid,uuid,text,text,text)', 'EXECUTE'),
   'contratante não pode executar CRUD de convidados diretamente');
 select lives_ok(
-  $create temporary table portal_guest_one on commit drop as
+  $$create temporary table portal_guest_one on commit drop as
     select * from public.portal_create_client_guest(
       'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
       'dddddddd-0000-4000-8000-000000000003',
-      '  Ana Convidada  ', '(21) 99999-0000', 'ANA@EXAMPLE.COM')$,
+      '  Ana Convidada  ', '(21) 99999-0000', 'ANA@EXAMPLE.COM')$$,
   'contratante autorizado cria convidado no próprio evento');
 select is((select rsvp from portal_guest_one), 'pending',
   'novo convidado começa pendente e o contratante não escolhe o RSVP');
 select lives_ok(
-  $create temporary table portal_guest_updated on commit drop as
+  $$create temporary table portal_guest_updated on commit drop as
     select * from public.portal_update_client_guest(
       'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
       'dddddddd-0000-4000-8000-000000000003',
       (select guest_id from portal_guest_one),
-      'Ana Convidada Atualizada', '(21) 98888-0000', 'ana.updated@example.com')$,
+      'Ana Convidada Atualizada', '(21) 98888-0000', 'ana.updated@example.com')$$,
   'contratante autorizado atualiza somente dados de contato');
 select is((select rsvp from portal_guest_updated), 'pending',
   'edição de contato não altera a confirmação de presença');
 select throws_ok(
-  $select * from public.portal_update_client_guest(
+  $$select * from public.portal_update_client_guest(
     'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
     'dddddddd-0000-4000-8000-000000000004',
     (select guest_id from portal_guest_one),
-    'Tentativa fora do evento', null, null)$,
+    'Tentativa fora do evento', null, null)$$,
   'P0001', 'event_not_available',
   'usuário não pode editar convidado de outro evento');
 select lives_ok(
-  $select public.portal_delete_client_guest(
+  $$select public.portal_delete_client_guest(
     'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
     'dddddddd-0000-4000-8000-000000000003',
-    (select guest_id from portal_guest_one))$,
+    (select guest_id from portal_guest_one))$$,
   'contratante autorizado exclui convidado do próprio evento');
 select is(
   (select count(*)::integer from public.portal_list_client_guests(
@@ -421,11 +421,11 @@ select ok(
 
 
 select lives_ok(
-  $create temporary table portal_guest_other_company on commit drop as
+  $$create temporary table portal_guest_other_company on commit drop as
     select * from public.portal_create_client_guest(
       'dddddddd-dddd-4ddd-8ddd-ddddddddddd5',
       'eeeeeeee-0000-4000-8000-000000000003',
-      'Convidado Empresa B', null, null)$,
+      'Convidado Empresa B', null, null)$$,
   'cliente da segunda empresa administra seu próprio evento');
 select is(
   (select count(*)::integer from public.portal_list_client_events(
@@ -436,23 +436,23 @@ select is(
     'dddddddd-dddd-4ddd-8ddd-ddddddddddd2', null)),
   1, 'cliente da empresa A não recebe eventos da empresa B');
 select throws_ok(
-  $select * from public.portal_create_client_guest(
+  $$select * from public.portal_create_client_guest(
     'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
     'eeeeeeee-0000-4000-8000-000000000003',
-    'Tentativa cruzada', null, null)$,
+    'Tentativa cruzada', null, null)$$,
   'P0001', 'event_not_available', 'cliente A não cria convidado na empresa B');
 select throws_ok(
-  $select * from public.portal_update_client_guest(
+  $$select * from public.portal_update_client_guest(
     'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
     'eeeeeeee-0000-4000-8000-000000000003',
     (select guest_id from portal_guest_other_company),
-    'Tentativa cruzada', null, null)$,
+    'Tentativa cruzada', null, null)$$,
   'P0001', 'event_not_available', 'cliente A não edita convidado da empresa B');
 select throws_ok(
-  $select public.portal_delete_client_guest(
+  $$select public.portal_delete_client_guest(
     'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
     'eeeeeeee-0000-4000-8000-000000000003',
-    (select guest_id from portal_guest_other_company))$,
+    (select guest_id from portal_guest_other_company))$$,
   'P0001', 'event_not_available', 'cliente A não exclui convidado da empresa B');
 select is(
   (select count(*)::integer from public.portal_list_client_guests(
@@ -498,7 +498,7 @@ select ok(exists(
 ), 'operações de convidados deixam trilha sem dados pessoais');
 
 select lives_ok(
-  $do $rate$
+  $$do $rate$
     declare i integer;
     begin
       for i in 1..29 loop
@@ -511,15 +511,15 @@ select lives_ok(
           lpad(to_hex(i),64,'0'), interval '7 days');
       end loop;
     end
-  $rate$;$,
+  $rate$;$$,
   'equipe pode emitir até 30 convites de acesso por hora');
 select throws_ok(
-  $select * from public.portal_create_client_invite(
+  $$select * from public.portal_create_client_invite(
     'dddddddd-dddd-4ddd-8ddd-ddddddddddd4',
     'eeeeeeee-0000-4000-8000-000000000001',
     'eeeeeeee-0000-4000-8000-000000000002',
     'eeeeeeee-0000-4000-8000-000000000003',
-    'other-portal-client@test.invalid', repeat('f',64), interval '7 days')$,
+    'other-portal-client@test.invalid', repeat('f',64), interval '7 days')$$,
   'P0001', 'invite_rate_limited',
   'limite de abuso bloqueia novas emissões sem afetar limite comercial');
 select * from finish();
