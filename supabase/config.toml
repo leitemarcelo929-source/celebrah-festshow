@@ -41,3 +41,6 @@ verify_jwt = true
 
 [functions.client-portal-guests]
 verify_jwt = true
+
+[functions.activate-client-guest-addon]
+verify_jwt = true
