@@ -38,3 +38,6 @@ verify_jwt = true
 
 [functions.client-portal-event]
 verify_jwt = true
+
+[functions.client-portal-guests]
+verify_jwt = true
