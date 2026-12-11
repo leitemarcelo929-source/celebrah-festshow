@@ -1,0 +1,71 @@
+import { authenticate, options, originAllowed, readJson, response, text, uuid, validEmail } from "../_shared/portal.ts";
+
+function optionalText(value: unknown, max: number): boolean {
+  return value === undefined || value === null || value === "" ||
+    (typeof value === "string" && value.length <= max);
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return originAllowed(req) ? options(req) : new Response(null, { status: 403 });
+  if (req.method !== "POST") return response(req, 405, { error: "method_not_allowed" });
+  if (!originAllowed(req)) return response(req, 403, { error: "origin_not_allowed" });
+
+  try {
+    const auth = await authenticate(req);
+    if (!auth) return response(req, 401, { error: "authentication_required" });
+    const body = await readJson(req);
+    if (!body || !uuid(body.eventId) || !text(body.action, 16)) {
+      return response(req, 400, { error: "invalid_request" });
+    }
+
+    if (body.action === "list") {
+      const { data, error } = await auth.admin.rpc("portal_list_client_guests", {
+        p_user_id: auth.user.id,
+        p_event_id: body.eventId,
+      });
+      if (error || !Array.isArray(data)) return response(req, 404, { error: "event_not_available" });
+      return response(req, 200, { guests: data });
+    }
+
+    if (body.action === "create" || body.action === "update") {
+      if (!text(body.fullName, 160) || !optionalText(body.phone, 40) ||
+          !optionalText(body.email, 254) ||
+          (typeof body.email === "string" && body.email.trim() !== "" && !validEmail(body.email))) {
+        return response(req, 400, { error: "invalid_guest_data" });
+      }
+      const common = {
+        p_user_id: auth.user.id,
+        p_event_id: body.eventId,
+        p_full_name: body.fullName.trim(),
+        p_phone: typeof body.phone === "string" ? body.phone.trim() : null,
+        p_email: typeof body.email === "string" ? body.email.trim() : null,
+      };
+      if (body.action === "create") {
+        const { data, error } = await auth.admin.rpc("portal_create_client_guest", common);
+        if (error || !Array.isArray(data) || !data[0]) return response(req, 404, { error: "guest_could_not_be_saved" });
+        return response(req, 201, { guest: data[0] });
+      }
+      if (!uuid(body.guestId)) return response(req, 400, { error: "invalid_guest_data" });
+      const { data, error } = await auth.admin.rpc("portal_update_client_guest", {
+        ...common, p_guest_id: body.guestId,
+      });
+      if (error || !Array.isArray(data) || !data[0]) return response(req, 404, { error: "guest_could_not_be_saved" });
+      return response(req, 200, { guest: data[0] });
+    }
+
+    if (body.action === "delete") {
+      if (!uuid(body.guestId)) return response(req, 400, { error: "invalid_guest_data" });
+      const { data, error } = await auth.admin.rpc("portal_delete_client_guest", {
+        p_user_id: auth.user.id,
+        p_event_id: body.eventId,
+        p_guest_id: body.guestId,
+      });
+      if (error || data !== true) return response(req, 404, { error: "guest_not_available" });
+      return response(req, 200, { deleted: true });
+    }
+
+    return response(req, 400, { error: "unsupported_action" });
+  } catch {
+    return response(req, 500, { error: "internal_error" });
+  }
+});
