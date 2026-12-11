@@ -32,16 +32,21 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
 
   const loadGuests = useCallback(async () => {
     setLoading(true);
-    const { data, error: invokeError } = await client.functions.invoke("client-portal-guests", {
-      body: { action: "list", eventId },
-    });
-    if (invokeError || !Array.isArray(data?.guests)) {
+    try {
+      const { data, error: invokeError } = await client.functions.invoke("client-portal-guests", {
+        body: { action: "list", eventId },
+      });
+      if (invokeError || !Array.isArray(data?.guests)) {
+        setError("Não foi possível carregar a lista de convidados.");
+      } else {
+        setGuests(data.guests as Guest[]);
+        setError("");
+      }
+    } catch {
       setError("Não foi possível carregar a lista de convidados.");
-    } else {
-      setGuests(data.guests as Guest[]);
-      setError("");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, [client, eventId]);
 
   useEffect(() => { void loadGuests(); }, [loadGuests]);
@@ -62,34 +67,43 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
     if (!fullName.trim()) { setError("Informe o nome do convidado."); return; }
     setSaving(true);
     const action = editingId ? "update" : "create";
-    const { data, error: invokeError } = await client.functions.invoke("client-portal-guests", {
-      body: { action, eventId, ...(editingId ? { guestId: editingId } : {}),
-        fullName: fullName.trim(), phone: phone.trim(), email: email.trim() },
-    });
-    if (invokeError || !data?.guest) {
-      setError("Não foi possível salvar este convidado. Verifique os dados e tente novamente.");
-    } else {
-      setMessage(editingId ? "Convidado atualizado." : "Convidado adicionado.");
-      resetForm();
-      await loadGuests();
-      onChanged();
+    try {
+      const { data, error: invokeError } = await client.functions.invoke("client-portal-guests", {
+        body: { action, eventId, ...(editingId ? { guestId: editingId } : {}),
+          fullName: fullName.trim(), phone: phone.trim(), email: email.trim() },
+      });
+      if (invokeError || !data?.guest) {
+        setError("Não foi possível salvar este convidado. Verifique os dados e tente novamente.");
+      } else {
+        setMessage(editingId ? "Convidado atualizado." : "Convidado adicionado.");
+        resetForm();
+        await loadGuests();
+        onChanged();
+      }
+    } catch {
+      setError("Não foi possível salvar este convidado. Tente novamente.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   }
 
   async function deleteGuest(guest: Guest) {
     if (!window.confirm(`Deseja excluir ${guest.full_name} da lista?`)) return;
     setError(""); setMessage("");
-    const { data, error: invokeError } = await client.functions.invoke("client-portal-guests", {
-      body: { action: "delete", eventId, guestId: guest.guest_id },
-    });
-    if (invokeError || data?.deleted !== true) {
+    try {
+      const { data, error: invokeError } = await client.functions.invoke("client-portal-guests", {
+        body: { action: "delete", eventId, guestId: guest.guest_id },
+      });
+      if (invokeError || data?.deleted !== true) {
+        setError("Não foi possível excluir este convidado.");
+        return;
+      }
+      setMessage("Convidado excluído.");
+      await loadGuests();
+      onChanged();
+    } catch {
       setError("Não foi possível excluir este convidado.");
-      return;
     }
-    setMessage("Convidado excluído.");
-    await loadGuests();
-    onChanged();
   }
 
   return (
