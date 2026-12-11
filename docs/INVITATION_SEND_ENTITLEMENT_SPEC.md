@@ -7,7 +7,7 @@
 
 - O pacote inicial inclui **150 convidados cadastrados**.
 - Ao atingir 150 convidados, o contratante precisa adquirir um bloco adicional antes de cadastrar o convidado 151.
-- Os blocos adicionais disponíveis são de **20, 50 ou 100 convidados**.
+- As opções rápidas são de **20, 50 ou 100 convidados**. Para necessidades acima de 100, o contratante pode informar uma quantidade personalizada, sem teto máximo comercial fixo.
 - Cada bloco comprado aumenta o limite total pelo número exato de convidados adquirido. Os blocos podem ser contratados novamente conforme a necessidade.
 - Sem adicional contratado e ativado, o servidor bloqueia novos cadastros acima do limite vigente.
 - O limite deve ser conferido no servidor, nunca apenas no navegador. A operação precisa ser atômica para impedir que cadastros simultâneos ultrapassem o limite.
@@ -20,12 +20,13 @@ O preço-base é o preço contratado do pacote, congelado no pedido. A fórmula 
 |---:|---:|---|---:|
 | 20 convidados | 0% | (preço-base ÷ 100) × 20 | 100% |
 | 50 convidados | 15% | (preço-base ÷ 100) × 50 × 85% | 85% |
-| 100 convidados | 30% | (preço-base ÷ 100) × 100 × 70% | 70% |
+| 100 convidados ou quantidade personalizada acima de 100 | 30% | (preço-base ÷ 100) × quantidade × 70% | 70% |
 
 Exemplo ilustrativo com preço-base de R$ 200,00:
 - 20 convidados: R$ 40,00.
 - 50 convidados: R$ 85,00.
 - 100 convidados: R$ 140,00.
+- 500 convidados adicionais: R$ 700,00.
 
 Esses valores são apenas exemplos matemáticos. Os preços-base reais dos pacotes ainda não foram aprovados/cadastrados; não inventar valores nem ativar cobrança.
 
@@ -37,7 +38,7 @@ Esses valores são apenas exemplos matemáticos. Os preços-base reais dos pacot
 - Inicial + adicional de 100: 250.
 - Contratações adicionais posteriores somam suas quantidades ao limite anterior.
 
-O portal deve apresentar o limite vigente e a quantidade já cadastrada. Ao atingir o limite, deve explicar que é necessário contratar mais 20, 50 ou 100 convidados. Não deve permitir cadastro excedente até que a contratação adicional esteja registrada e ativada pela equipe.
+O portal deve apresentar o limite vigente e a quantidade já cadastrada. Ao atingir o limite, deve permitir contratar +20, +50, +100 ou informar qualquer quantidade acima de 100, mantendo 30% de desconto nesta última faixa. Não deve permitir cadastro excedente até que a contratação adicional esteja registrada e ativada pela equipe.
 
 ## O que conta como convidado
 
@@ -76,7 +77,9 @@ O portal deve apresentar o limite vigente e a quantidade já cadastrada. Ao atin
 - Adicional de 20 libera exatamente até 170.
 - Adicional de 50 libera exatamente até 200.
 - Adicional de 100 libera exatamente até 250.
+- Quantidade personalizada de 500, após as contratações anteriores, soma +500 ao limite vigente.
 - Mais de um adicional soma corretamente os limites e preserva cada snapshot.
+- Quantidade personalizada acima de 100 (ex.: +500) mantém 30% de desconto e não encontra teto fixo de capacidade.
 - Sem ativação/confirmacão do adicional, o limite não aumenta.
 - Contratante não consegue ativar adicional nem alterar preço/limite.
 - Valores de exemplo: base R$ 200,00 resulta em R$ 40,00 / R$ 85,00 / R$ 140,00.
