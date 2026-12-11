@@ -87,6 +87,11 @@ try {
   }).select("id").single();
   if (eventInsert.error || !eventInsert.data) throw new Error("Falha ao criar evento sintético.");
 
+  const secondEventInsert = await admin.from("events").insert({
+    tenant_id: tenantId, client_id: clientInsert.data.id, title: "Outro Evento Portal E2E",
+  }).select("id").single();
+  if (secondEventInsert.error || !secondEventInsert.data) throw new Error("Falha ao criar segundo evento sintético.");
+
   const request = {
     tenantId, clientId: clientInsert.data.id, eventId: eventInsert.data.id,
     email: clientEmail, expiresInDays: 7,
@@ -108,6 +113,49 @@ try {
   const accepted = await invoke("accept-client-portal-invite", client.accessToken, { token: secondToken });
   check(accepted.status === 200 && accepted.payload.accepted === true,
     "contratante autenticado aceita o convite");
+  const eventOverview = await invoke("client-portal-event", client.accessToken, {});
+  check(eventOverview.status === 200 && eventOverview.payload.events.length === 1 &&
+    eventOverview.payload.events[0].event_id === eventInsert.data.id,
+    "portal lista somente o evento explicitamente autorizado");
+  check(!JSON.stringify(eventOverview.payload).includes("internal_notes"),
+    "resposta do portal não contém observações internas");
+  const otherEvent = await invoke("client-portal-event", client.accessToken, { eventId: secondEventInsert.data.id });
+  check(otherEvent.status === 404, "cliente não consulta outro evento do mesmo cadastro");
+
+  const guestList = await invoke("client-portal-guests", client.accessToken, {
+    action: "list", eventId: eventInsert.data.id,
+  });
+  check(guestList.status === 200 && guestList.payload.guests.length === 0,
+    "contratante consulta a lista de convidados do próprio evento");
+  const guestCreate = await invoke("client-portal-guests", client.accessToken, {
+    action: "create", eventId: eventInsert.data.id, fullName: "Ana E2E",
+    phone: "(21) 99999-0000", email: "ana@example.invalid", rsvp: "confirmed", notes: "não permitido",
+  });
+  check(guestCreate.status === 201 && guestCreate.payload.guest.rsvp === "pending",
+    "criação aceita somente dados de contato e mantém RSVP pendente");
+  const guestId = guestCreate.payload.guest.guest_id;
+  const guestUpdate = await invoke("client-portal-guests", client.accessToken, {
+    action: "update", eventId: eventInsert.data.id, guestId,
+    fullName: "Ana E2E Atualizada", phone: "(21) 98888-0000",
+    email: "ana.updated@example.invalid", rsvp: "declined",
+  });
+  check(guestUpdate.status === 200 && guestUpdate.payload.guest.rsvp === "pending",
+    "edição de contato não permite adulterar RSVP");
+  const guestDelete = await invoke("client-portal-guests", client.accessToken, {
+    action: "delete", eventId: eventInsert.data.id, guestId,
+  });
+  check(guestDelete.status === 200 && guestDelete.payload.deleted === true,
+    "contratante exclui convidado do próprio evento");
+  const afterDelete = await invoke("client-portal-guests", client.accessToken, {
+    action: "list", eventId: eventInsert.data.id,
+  });
+  check(afterDelete.status === 200 && afterDelete.payload.guests.length === 0,
+    "lista reflete a exclusão do convidado");
+  const guestOtherEvent = await invoke("client-portal-guests", client.accessToken, {
+    action: "list", eventId: secondEventInsert.data.id,
+  });
+  check(guestOtherEvent.status === 404, "CRUD de convidados não atravessa o limite do evento");
+
   const retry = await invoke("accept-client-portal-invite", client.accessToken, { token: secondToken });
   check(retry.status === 200 && retry.payload.alreadyAccepted === true,
     "repetição da aceitação é idempotente");
@@ -119,6 +167,9 @@ try {
     "equipe revoga acesso individual");
   const afterRevoke = await invoke("accept-client-portal-invite", client.accessToken, { token: secondToken });
   check(afterRevoke.status === 400, "convite revogado não pode ser reutilizado");
+  const eventsAfterRevoke = await invoke("client-portal-event", client.accessToken, {});
+  check(eventsAfterRevoke.status === 200 && eventsAfterRevoke.payload.events.length === 0,
+    "revogação remove imediatamente o evento da lista autorizada");
 
   const third = await invoke("create-client-portal-invite", staff.accessToken, request);
   check(third.status === 201, "equipe consegue emitir novo convite após revogação");
@@ -135,7 +186,7 @@ try {
   const blockedOrigin = await invoke("create-client-portal-invite", staff.accessToken, request, "https://attacker.invalid");
   check(blockedOrigin.status === 403, "origem não autorizada é bloqueada");
 
-  console.log(`Resultado Portal Invite HTTP E2E: ${assertions}/14 verificações aprovadas.`);
+  console.log(`Resultado Portal Invite HTTP E2E: ${assertions}/25 verificações aprovadas.`);
 } finally {
   if (tenantId) await admin.from("tenants").delete().eq("id", tenantId);
   if (staffId) await admin.auth.admin.deleteUser(staffId);
