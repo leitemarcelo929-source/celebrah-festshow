@@ -41,6 +41,7 @@ export default function ClientEventHome({ client, onSignOut, notice = "" }: {
 
   useEffect(() => {
     let active = true;
+    setError("");
     client.functions.invoke("client-portal-event", { body: {} })
       .then(({ data, error: invokeError }) => {
         if (!active) return;
@@ -49,7 +50,8 @@ export default function ClientEventHome({ client, onSignOut, notice = "" }: {
           return;
         }
         setEvents(data.events as PortalEvent[]);
-        setSelectedId((data.events[0] as PortalEvent | undefined)?.event_id ?? "");
+        setSelectedId(current => data.events.some((event: PortalEvent) => event.event_id === current)
+          ? current : (data.events[0] as PortalEvent | undefined)?.event_id ?? "");
       })
       .catch(() => {
         if (active) setError("Não foi possível carregar seus eventos agora. Tente novamente.");
@@ -97,7 +99,7 @@ export default function ClientEventHome({ client, onSignOut, notice = "" }: {
             <div><span>NÃO VÃO</span><strong>{selected.declined_guests}</strong></div>
             <div><span>TALVEZ</span><strong>{selected.maybe_guests}</strong></div>
           </div>
-          <div className="client-event-next"><strong>Próxima etapa</strong><p>O gerenciamento da lista de convidados será liberado depois da conclusão dos testes de cadastro, edição, exclusão e confirmação de presença.</p></div>
+          <div className="client-event-next"><strong>Lista e confirmações</strong><p>Gerencie seus contatos abaixo. O status de presença é atualizado pelo próprio convidado e fica disponível para consulta nesta área.</p></div>
         </article>}
         {selected && <ClientGuestManager client={client} eventId={selected.event_id} onChanged={() => setRefreshKey(value => value + 1)} /> }
       </section>
