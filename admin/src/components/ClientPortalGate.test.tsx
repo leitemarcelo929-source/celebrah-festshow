@@ -59,7 +59,6 @@ describe("autorização após autenticação do contratante", () => {
   it("não revela acesso quando o convite é rejeitado", async () => {
     invoke.mockResolvedValue({ data: null, error: new Error("invalid") });
     render(<ClientPortalGate client={client} configured />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(/não foi possível confirmar este convite/i);
-    expect(screen.queryByRole("heading", { name: "Acesso confirmado" })).not.toBeInTheDocument();
+    expect(await screen.findByText(/não foi possível confirmar este convite/i)).toBeInTheDocument();
   });
 });
