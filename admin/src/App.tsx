@@ -4,6 +4,7 @@ import AuthPage from "./components/AuthPage";
 import PendingWorkspace from "./components/PendingWorkspace";
 import PasswordUpdatePage from "./components/PasswordUpdatePage";
 import DashboardPreview from "./DashboardPreview";
+import ClientPortalGate from "./components/ClientPortalGate";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
     };
   }, [client]);
 
+  if (window.location.pathname.startsWith("/client")) return <ClientPortalGate client={client} configured={isSupabaseConfigured} />;
   if (previewMode) return <DashboardPreview />;
   if (!client || !isSupabaseConfigured) return <AuthPage client={null} configured={false} />;
   if (loading) return <main className="auth-screen"><section className="auth-card"><div className="auth-brand"><span className="brand-mark">C</span><span><strong>CELEBRAH</strong><small>FESTSHOW</small></span></div><p className="auth-intro">Verificando sua sessão segura…</p></section></main>;
