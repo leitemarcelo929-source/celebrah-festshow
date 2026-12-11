@@ -1,19 +1,22 @@
 -- CELEBRAH FESTSHOW — testes da capacidade inicial e adicionais de convidados.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(21);
+select plan(23);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
 values
   ('11111111-1111-4111-8111-111111111111', 'authenticated', 'authenticated', 'guest-staff@test.invalid', '', now(), now(), now()),
-  ('22222222-2222-4222-8222-222222222222', 'authenticated', 'authenticated', 'guest-client@test.invalid', '', now(), now(), now());
+  ('22222222-2222-4222-8222-222222222222', 'authenticated', 'authenticated', 'guest-client@test.invalid', '', now(), now(), now()),
+  ('88888888-8888-4888-8888-888888888888', 'authenticated', 'authenticated', 'guest-viewer@test.invalid', '', now(), now(), now());
 
 insert into public.tenants (id, name, slug)
 values ('33333333-3333-4333-8333-333333333333', 'Tenant Guest Limit QA', 'tenant-guest-limit-qa');
 insert into public.memberships (tenant_id, user_id, role)
 values ('33333333-3333-4333-8333-333333333333',
-        '11111111-1111-4111-8111-111111111111', 'owner');
+        '11111111-1111-4111-8111-111111111111', 'owner'),
+       ('33333333-3333-4333-8333-333333333333',
+        '88888888-8888-4888-8888-888888888888', 'viewer');
 insert into public.clients (id, tenant_id, full_name, email)
 values ('44444444-4444-4444-8444-444444444444',
         '33333333-3333-4333-8333-333333333333', 'Cliente Guest Limit QA', 'guest-client@test.invalid');
@@ -111,6 +114,15 @@ select lives_ok(
   'contratante pode solicitar bloco adicional de 100');
 select is((select calculated_price_cents from addon_100), 14000,
   'bloco de 100 aplica desconto de 30%');
+
+select is((select count(*)::integer from public.portal_list_pending_client_guest_addons(
+  '11111111-1111-4111-8111-111111111111')), 3,
+  'equipe autorizada visualiza as solicitações pendentes');
+select throws_ok(
+  $select * from public.portal_list_pending_client_guest_addons(
+    '88888888-8888-4888-8888-888888888888')$,
+  '42501', 'not_authorized',
+  'membro viewer não pode consultar solicitações comerciais');
 
 select is((select total_limit from public.portal_get_client_guest_entitlement(
   '22222222-2222-4222-8222-222222222222',
