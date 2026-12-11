@@ -176,6 +176,9 @@ try {
   const thirdToken = new URL(third.payload.inviteUrl).searchParams.get("token") ?? "";
   const reactivated = await invoke("accept-client-portal-invite", client.accessToken, { token: thirdToken });
   check(reactivated.status === 200, "novo aceite reativa a associação sem duplicá-la");
+  const eventsAfterReactivate = await invoke("client-portal-event", client.accessToken, {});
+  check(eventsAfterReactivate.status === 200 && eventsAfterReactivate.payload.events.length === 1,
+    "novo aceite restaura somente o evento vinculado");
 
   const unauthorized = await invoke("create-client-portal-invite", client.accessToken, request);
   check(unauthorized.status === 403, "contratante não pode gerar convites administrativos");
