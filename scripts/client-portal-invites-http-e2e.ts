@@ -23,12 +23,12 @@ function check(condition: boolean, label: string) {
 }
 
 async function attachPaidPackageOrder(tenantId: string, clientId: string, eventId: string) {
-  const packageResult = await admin.from("service_packages").select("id").eq("code", "ESSENCIAL").single();
+  const packageResult = await admin.from("service_packages").update({ status: "active" }).eq("code", "ESSENCIAL").select("id").single();
   if (packageResult.error || !packageResult.data) throw new Error("Pacote sintético ausente.");
   const orderId = crypto.randomUUID();
   const order = await admin.from("orders").insert({
     id: orderId, tenant_id: tenantId, client_id: clientId, event_id: eventId,
-    status: "paid", subtotal_cents: 20000, total_cents: 20000, currency: "BRL",
+    status: "draft", subtotal_cents: 20000, total_cents: 20000, currency: "BRL",
   });
   if (order.error) throw new Error("Falha ao criar pedido sintético pago.");
   const item = await admin.from("order_items").insert({
@@ -37,6 +37,8 @@ async function attachPaidPackageOrder(tenantId: string, clientId: string, eventI
     unit_price_cents: 20000, total_price_cents: 20000,
   });
   if (item.error) throw new Error("Falha ao criar item sintético do pacote.");
+  const paid = await admin.from("orders").update({ status: "paid" }).eq("tenant_id", tenantId).eq("id", orderId);
+  if (paid.error) throw new Error("Falha ao marcar pedido sintético como pago.");
 }
 
 async function createIdentity(email: string) {
