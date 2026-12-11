@@ -2,19 +2,19 @@
 
 **Branch:** `feat/client-portal-access-sequence`  
 **Ambiente:** desenvolvimento isolado e Supabase local/CI.  
-**Estado geral:** implementação das etapas 1 a 6 em andamento de validação; etapa 7 bloqueada por definições comerciais ainda não confirmadas.  
+**Estado geral:** etapas 1 a 6 implementadas e aprovadas no CI local; etapa 7 bloqueada por definições comerciais ainda não confirmadas.  
 **Não publicar, mesclar ou enviar links reais enquanto os testes completos não passarem.**
 
 ## Sequência solicitada
 
 | Etapa | Entrega técnica | Estado |
 |---|---|---|
-| 1 | Gerar, aceitar e revogar convites individuais | Implementada na branch; validação CI pendente |
-| 2 | Autenticação individual do contratante | Interface de cadastro, login, recuperação e confirmação com CAPTCHA; testes de componente adicionados |
-| 3 | Portal limitado ao evento contratado | Leitura por Edge Function com lista explícita de campos e resumo de RSVP |
-| 4 | Cadastro, edição e exclusão de convidados | Edge Function + funções SQL limitadas ao evento autorizado |
-| 5 | Consulta das confirmações | Status RSVP somente leitura, totais e lista alfabética |
-| 6 | Isolamento entre clientes e empresas | pgTAP com duas empresas e testes HTTP de escopo; validação CI pendente |
+| 1 | Gerar, aceitar e revogar convites individuais | Implementada e aprovada no CI |
+| 2 | Autenticação individual do contratante | Implementada e aprovada em testes de interface e Auth CAPTCHA E2E |
+| 3 | Portal limitado ao evento contratado | Implementado e aprovado no HTTP E2E |
+| 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados no HTTP E2E/pgTAP |
+| 5 | Consulta das confirmações | Implementada e aprovada no HTTP E2E/pgTAP |
+| 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP e HTTP E2E com duas empresas |
 | 7 | Limites comerciais dos pacotes | Não ativado: valores exatos e regra de contagem precisam de aprovação comercial |
 
 ## Controles implementados
@@ -39,7 +39,7 @@
 - Testes de interface para Auth do contratante, gate de aceite, resumo do evento e CRUD de convidados.
 - Workflow ampliado para checar Deno, executar Edge Functions localmente e rodar pgTAP.
 
-**Importante:** testes adicionados não significam testes aprovados. A aprovação depende do workflow executar com sucesso na revisão final da branch.
+**Validação aprovada:** workflow CI #420 concluído com sucesso; 77/77 assertions do portal e 167/167 testes pgTAP totais, Auth CAPTCHA 5/5, HTTP E2E 35/35, testes de interface, type-check Deno e build aprovados. A aprovação cobre as etapas 1–6, não a etapa comercial 7.
 
 ## Bloqueio comercial da etapa 7
 
@@ -56,4 +56,4 @@ Até essas decisões serem aprovadas, nenhum pacote recebe quota presumida e nen
 
 ## Próximo passo
 
-Executar a validação completa do Supabase local/CI na revisão mais recente, corrigir toda falha encontrada e só então fechar a aprovação técnica das etapas 1–6. A etapa 7 só pode ser finalizada após a regra comercial ser confirmada e testada sob concorrência.
+Concluir a etapa 7 somente após confirmar os limites exatos por pacote e a definição de envio; então implementar snapshot contratual, contagem transacional e teste de concorrência antes de liberar a função comercial.
