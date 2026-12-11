@@ -26,16 +26,21 @@ values ('dddddddd-0000-4000-8000-000000000004', 'dddddddd-0000-4000-8000-0000000
         'dddddddd-0000-4000-8000-000000000002', 'Segundo Evento Portal QA');
 
 -- Pedido pago sintético para inicializar o limite contratual de 150 convidados.
-insert into public.orders (id, tenant_id, client_id, event_id, status, subtotal_cents, total_cents)
+update public.service_packages set status='active' where code='ESSENCIAL';
+insert into public.orders (id, tenant_id, client_id, event_id, status)
 values ('dddddddd-0000-4000-8000-000000000005',
         'dddddddd-0000-4000-8000-000000000001',
         'dddddddd-0000-4000-8000-000000000002',
-        'dddddddd-0000-4000-8000-000000000003', 'paid', 20000, 20000);
+        'dddddddd-0000-4000-8000-000000000003', 'draft');
 insert into public.order_items
   (tenant_id, order_id, package_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents)
 select 'dddddddd-0000-4000-8000-000000000001',
        'dddddddd-0000-4000-8000-000000000005', id, 'Essencial QA', 1, 20000, 20000
 from public.service_packages where code='ESSENCIAL';
+update public.orders set status='paid'
+where id='eeeeeeee-0000-4000-8000-000000000005';
+update public.orders set status='paid'
+where id='dddddddd-0000-4000-8000-000000000005';
 
 
 insert into public.tenants (id, name, slug)
@@ -49,11 +54,11 @@ insert into public.events (id, tenant_id, client_id, title)
 values ('eeeeeeee-0000-4000-8000-000000000003', 'eeeeeeee-0000-4000-8000-000000000001',
         'eeeeeeee-0000-4000-8000-000000000002', 'Evento Empresa B');
 
-insert into public.orders (id, tenant_id, client_id, event_id, status, subtotal_cents, total_cents)
+insert into public.orders (id, tenant_id, client_id, event_id, status)
 values ('eeeeeeee-0000-4000-8000-000000000005',
         'eeeeeeee-0000-4000-8000-000000000001',
         'eeeeeeee-0000-4000-8000-000000000002',
-        'eeeeeeee-0000-4000-8000-000000000003', 'paid', 20000, 20000);
+        'eeeeeeee-0000-4000-8000-000000000003', 'draft');
 insert into public.order_items
   (tenant_id, order_id, package_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents)
 select 'eeeeeeee-0000-4000-8000-000000000001',
