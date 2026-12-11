@@ -103,7 +103,7 @@ describe("gerenciamento de convidados pelo contratante", () => {
     });
     render(<ClientGuestManager client={client} eventId="22222222-2222-4222-8222-222222222222" onChanged={onChanged} />);
     expect(await screen.findByText("Limite de convidados atingido")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Solicitar \+500 · R\$ 700,00/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Solicitar \+500 · R\$.*700,00/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Solicitar \+500/ }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("client-portal-guests", expect.objectContaining({
       body: { action: "request_addon", eventId: "22222222-2222-4222-8222-222222222222", blockSize: 500 },
