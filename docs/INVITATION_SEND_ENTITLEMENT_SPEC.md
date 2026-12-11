@@ -1,94 +1,72 @@
-# Invitation-send entitlement and accounting — design proposal
+# Precificação por faixa de convidados — CELEBRAH FESTSHOW
 
-**Status:** design only; not activated in the database or customer-facing product.  
-**Cost constraint:** implementation must remain within the existing free/local development setup.  
-**Commercial constraint:** no package limit or add-on entitlement may be invented from a package name or an order-line quantity.
+**Status:** regra comercial aprovada em 11/12/2026; implementação técnica ainda pendente.
+**Ambiente:** somente desenvolvimento local/CI. Não aplicar em banco remoto, não mesclar e não publicar.
 
-## Why this needs a separate contract snapshot
+## Regra comercial aprovada
 
-The current schema stores commercial order-line quantity and price:
+- Cada pacote tem um preço-base próprio que cobre **até 100 convidados**.
+- Não existe limite máximo de convidados.
+- Para cada bloco adicional de até 100 convidados, acrescenta-se **70% do preço-base do mesmo pacote**.
+- O primeiro bloco adicional começa no convidado 101.
+- A cobrança adicional é cumulativa por bloco, sem criar um novo pacote ou uma versão técnica diferente.
 
-- `order_items.quantity` is the number of commercial units on the order line.
-- `order_items.item_name_snapshot` and price fields preserve what was contracted commercially.
-- The catalog currently has no structured invitation-send allowance.
-- An event can have one order, but an order line quantity is not a reliable measure of how many invitation links a customer may send.
+Exemplos de faixas:
 
-Therefore, `order_items.quantity` must never be used as the invitation-send cap.
+| Convidados cadastrados | Blocos adicionais | Preço total |
+|---:|---:|---:|
+| 1–100 | 0 | 100% do preço-base |
+| 101–200 | 1 | 170% do preço-base |
+| 201–300 | 2 | 240% do preço-base |
+| 301–400 | 3 | 310% do preço-base |
+| 401–500 | 4 | 380% do preço-base |
 
-## Business meaning to preserve
+Fórmula:
+- `additional_blocks = ceil(max(guest_count - 100, 0) / 100)`
+- `additional_block_price = round(base_package_price × 70 / 100)`
+- `total_package_price = base_package_price + additional_blocks × additional_block_price`
 
-The existing commercial language describes package quantities as **invitations sent**, not people in a household and not the number of guests physically attending.
+O arredondamento deve ocorrer em centavos, usando valores inteiros de BRL centavos; nunca usar ponto flutuante para dinheiro.
 
-The system must distinguish at least these concepts:
+## O que significa convidado
 
-1. **Guest record:** one person/contact managed in the event list.
-2. **Invitation send:** a successful first delivery/issuance of the invitation link to a recipient.
-3. **Resend/reminder:** a later message to the same recipient; it should not silently consume another contracted invitation.
-4. **Party size:** the guest's number of attendees; it must not multiply invitation consumption.
-5. **Contracted allowance:** the exact entitlement agreed for that event, frozen at contract activation.
+- Um registro de convidado na lista do evento representa um convidado para fins desta faixa comercial.
+- `party_size` (quantidade de acompanhantes/pessoas que irão junto) não multiplica o número de registros cobrados.
+- RSVP, confirmação, recusa, lembrete e reenvio não alteram a contagem comercial.
+- Excluir um registro reduz a contagem atual da lista, mas não deve apagar o histórico de uma faixa/valor já contratado.
+- A regra trata de quantidade de convidados cadastrados, não de quantidade de mensagens WhatsApp efetivamente entregues.
 
-## Proposed data model (not yet migrated)
+## Requisitos técnicos antes de ativar
 
-### A. Event contract entitlement snapshot
+1. Guardar no contrato/pedido um snapshot imutável: pacote, preço-base em centavos, 100 convidados incluídos, bloco de 100, percentual adicional de 70%, quantidade considerada, blocos adicionais e valor calculado.
+2. Usar o preço do pacote contratado congelado no pedido; nunca consultar o preço atual do catálogo para recalcular um contrato antigo.
+3. Não usar `order_items.quantity` como quantidade de convidados. Esse campo continua representando unidades comerciais do item.
+4. O cálculo deve ocorrer no servidor, com aritmética inteira em centavos.
+5. O portal pode permitir cadastrar qualquer quantidade de convidados; não deve bloquear o cadastro ao chegar a 100, 200 ou qualquer outra faixa.
+6. Mudança de quantidade após a contratação deve gerar uma revisão/ajuste comercial rastreável. Não alterar silenciosamente um pedido já pago e não realizar cobrança automática sem fluxo de aprovação.
+7. Projetos personalizados devem ter o preço e a regra de faixa expressamente registrados no contrato; não inferir valores.
+8. Preços-base ainda não foram definidos no catálogo: todos os pacotes permanecem em rascunho e sem preço ativo. A fórmula pode ser implementada, mas não se deve apresentar total em reais nem ativar venda antes de cadastrar os preços aprovados.
 
-Create one immutable, versioned entitlement record per event contract revision, containing:
+## Testes obrigatórios
 
-- `tenant_id`, `event_id`, `order_id` and the relevant order-item reference(s).
-- `contract_revision` and `activated_at`.
-- `invitation_send_limit` as a positive integer for a finite allowance.
-- An explicit `invitation_sends_unlimited` boolean, rather than interpreting NULL as unlimited.
-- A short `limit_source` value (package, custom agreement, approved add-on, or manual adjustment).
-- A minimal human-readable snapshot of the agreed entitlement and approval metadata.
+- 100 convidados: nenhum adicional.
+- 101 e 200 convidados: exatamente um bloco adicional.
+- 201 e 300 convidados: exatamente dois blocos adicionais.
+- 301 convidados: exatamente três blocos adicionais.
+- Preços-base com centavos que exijam arredondamento.
+- Contagem não multiplica por `party_size`.
+- RSVP, lembrete e reenvio não alteram o cálculo.
+- Cliente pode cadastrar acima de 100 sem bloqueio.
+- Contrato histórico mantém o preço-base original após mudança de catálogo.
+- Revisão de contrato não sobrescreve o snapshot anterior.
+- Isolamento entre tenants e eventos.
+- Atualizações concorrentes não geram valores inconsistentes.
 
-A contract revision is appended when the commercial agreement changes. Historical revisions must not be overwritten. Only one revision may be active for an event at a time.
+## Fora do escopo desta regra
 
-### B. Immutable invitation-send ledger
-
-Record the first successful send/issuance per event recipient, including:
-
-- `tenant_id`, `event_id`, stable guest reference, recipient identifier fingerprint, first successful timestamp, channel and idempotency key.
-- A uniqueness rule that prevents retries or repeated reminders from consuming the allowance again.
-- No message body, raw invitation token, or unnecessary personal data in the ledger.
-- A retained tombstone/fingerprint strategy so deleting and recreating a guest cannot reset the count.
-
-The counter must be calculated and enforced server-side in one atomic transaction. A client-side count is only informational and cannot authorize a send.
-
-## Rules the implementation must enforce
-
-- Count successful first invitation sends, not guest rows, household members, RSVP responses, reminders or failed attempts.
-- Resending/reminding the same recipient does not consume another unit.
-- Concurrent sends cannot exceed a finite allowance.
-- A failed provider attempt does not consume a unit; the final definition of “successful send” must match the actual delivery integration available at launch.
-- Guest deletion, phone edits and retries must not provide a way to reset or evade the allowance.
-- Unlimited means explicitly unlimited; zero or missing configuration must fail closed.
-- The customer portal must never be able to edit the contract limit or ledger.
-- Staff adjustments require an audited contract revision; do not directly edit the current counter.
-- Event and tenant scope must be checked on every operation.
-
-## Decisions still required before migration
-
-1. Confirm the precise package allowances from the current commercial offer, including whether Arte Digital is unlimited and the finite packages are 100–300 sends.
-2. Decide whether the allowance is attached to one event only (recommended) and how event date changes or event transfers are handled.
-3. Define whether an approved add-on can increase the send allowance; do not assume it does.
-4. Define how multiple package lines, custom projects, discounts, complimentary pilots and contract upgrades affect the allowance.
-5. Confirm the delivery provider's reliable success signal. Until that exists, do not claim that a WhatsApp link was delivered merely because the user clicked a send button.
-6. Define the treatment of replacing a recipient (same person/new phone) versus adding a genuinely new recipient.
-7. Define cancellation/refund and whether a paid contract can be revised or reinstated.
-
-## Safe implementation sequence
-
-1. Approve the commercial rules above without activating customer-facing promises.
-2. Add structured package allowance fields and immutable order/event contract snapshots.
-3. Add the send ledger, idempotency, atomic quota enforcement and audit trail.
-4. Add pgTAP coverage for finite/unlimited limits, resends, failures, concurrent attempts, deletion/recreation, contract revisions and tenant/event isolation.
-5. Add server-side Edge Functions.
-6. Integrate the internal send UI and then the client portal.
-7. Run full end-to-end tests before generating customer links or advertising the feature.
-
-## Explicit non-goals
-
-- Do not infer invitation allowance from `order_items.quantity`.
-- Do not count `guests.party_size` as invitations.
-- Do not treat a reminder as a new invitation.
-- Do not expose raw send tokens or internal contract data to customers.
-- Do not migrate this proposal to a remote database or publish/merge it without authorization.
+- Limitar ou bloquear cadastro de convidados.
+- Cobrar por cada mensagem ou reenvio.
+- Cobrança automática por WhatsApp.
+- Usar `order_items.quantity` como número de convidados.
+- Inventar preços-base dos pacotes.
+- Aplicar migrações em banco remoto, mesclar a PR ou publicar o portal.
