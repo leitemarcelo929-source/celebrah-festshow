@@ -36,7 +36,7 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
   const [requestingAddon, setRequestingAddon] = useState<number | null>(null);
-  const [customAddonSize, setCustomAddonSize] = useState("500");
+  const [customAddonSize, setCustomAddonSize] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
