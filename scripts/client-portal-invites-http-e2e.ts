@@ -56,7 +56,9 @@ const otherEmail = `portal-other-${suffix}@example.invalid`;
 let staffId: string | null = null;
 let clientId: string | null = null;
 let otherId: string | null = null;
+let otherStaffId: string | null = null;
 let tenantId: string | null = null;
+let tenantBId: string | null = null;
 
 try {
   const staff = await createIdentity(staffEmail);
@@ -65,6 +67,8 @@ try {
   clientId = client.id;
   const other = await createIdentity(otherEmail);
   otherId = other.id;
+  const otherStaff = await createIdentity(`portal-staff-b-${suffix}@example.invalid`);
+  otherStaffId = otherStaff.id;
 
   const tenantInsert = await admin.from("tenants").insert({
     name: "Portal E2E", slug: `portal-e2e-${suffix}`,
@@ -92,6 +96,24 @@ try {
   }).select("id").single();
   if (secondEventInsert.error || !secondEventInsert.data) throw new Error("Falha ao criar segundo evento sintético.");
 
+  const tenantBInsert = await admin.from("tenants").insert({
+    name: "Portal E2E Empresa B", slug: `portal-e2e-b-${suffix}`,
+  }).select("id").single();
+  if (tenantBInsert.error || !tenantBInsert.data) throw new Error("Falha ao criar segundo tenant sintético.");
+  tenantBId = tenantBInsert.data.id;
+  const membershipB = await admin.from("memberships").insert({
+    tenant_id: tenantBId, user_id: otherStaff.id, role: "owner",
+  });
+  if (membershipB.error) throw new Error("Falha ao criar vínculo de equipe B.");
+  const clientBInsert = await admin.from("clients").insert({
+    tenant_id: tenantBId, full_name: "Cliente Portal Empresa B", email: otherEmail,
+  }).select("id").single();
+  if (clientBInsert.error || !clientBInsert.data) throw new Error("Falha ao criar cliente B.");
+  const eventBInsert = await admin.from("events").insert({
+    tenant_id: tenantBId, client_id: clientBInsert.data.id, title: "Evento Empresa B",
+  }).select("id").single();
+  if (eventBInsert.error || !eventBInsert.data) throw new Error("Falha ao criar evento B.");
+
   const request = {
     tenantId, clientId: clientInsert.data.id, eventId: eventInsert.data.id,
     email: clientEmail, expiresInDays: 7,
@@ -117,6 +139,43 @@ try {
   check(eventOverview.status === 200 && eventOverview.payload.events.length === 1 &&
     eventOverview.payload.events[0].event_id === eventInsert.data.id,
     "portal lista somente o evento explicitamente autorizado");
+  const inviteB = await invoke("create-client-portal-invite", otherStaff.accessToken, {
+    tenantId: tenantBId, clientId: clientBInsert.data.id, eventId: eventBInsert.data.id,
+    email: otherEmail, expiresInDays: 7,
+  });
+  check(inviteB.status === 201, "equipe da empresa B gera convite próprio");
+  const tokenB = new URL(inviteB.payload.inviteUrl).searchParams.get("token") ?? "";
+  const acceptB = await invoke("accept-client-portal-invite", other.accessToken, { token: tokenB });
+  check(acceptB.status === 200, "cliente da empresa B aceita somente o próprio convite");
+  const overviewB = await invoke("client-portal-event", other.accessToken, {});
+  check(overviewB.status === 200 && overviewB.payload.events.length === 1 &&
+    overviewB.payload.events[0].event_id === eventBInsert.data.id,
+    "cliente B visualiza exclusivamente o evento da empresa B");
+  const clientReadsB = await invoke("client-portal-event", client.accessToken, { eventId: eventBInsert.data.id });
+  check(clientReadsB.status === 404, "cliente A não consulta evento da empresa B");
+  const clientBReadsA = await invoke("client-portal-event", other.accessToken, { eventId: eventInsert.data.id });
+  check(clientBReadsA.status === 404, "cliente B não consulta evento da empresa A");
+  const guestB = await invoke("client-portal-guests", other.accessToken, {
+    action: "create", eventId: eventBInsert.data.id, fullName: "Convidado Empresa B",
+  });
+  check(guestB.status === 201, "cliente B administra convidado do próprio evento");
+  const guestBId = guestB.payload.guest.guest_id;
+  const clientListsBGuests = await invoke("client-portal-guests", client.accessToken, {
+    action: "list", eventId: eventBInsert.data.id,
+  });
+  check(clientListsBGuests.status === 404, "cliente A não consulta convidados da empresa B");
+  const clientEditsBGuest = await invoke("client-portal-guests", client.accessToken, {
+    action: "update", eventId: eventBInsert.data.id, guestId: guestBId, fullName: "Alteração indevida",
+  });
+  check(clientEditsBGuest.status === 404, "cliente A não edita convidado da empresa B");
+  const clientDeletesBGuest = await invoke("client-portal-guests", client.accessToken, {
+    action: "delete", eventId: eventBInsert.data.id, guestId: guestBId,
+  });
+  check(clientDeletesBGuest.status === 404, "cliente A não exclui convidado da empresa B");
+  const clientBListsAGuests = await invoke("client-portal-guests", other.accessToken, {
+    action: "list", eventId: eventInsert.data.id,
+  });
+  check(clientBListsAGuests.status === 404, "cliente B não consulta convidados da empresa A");
   check(!JSON.stringify(eventOverview.payload).includes("internal_notes"),
     "resposta do portal não contém observações internas");
   const otherEvent = await invoke("client-portal-event", client.accessToken, { eventId: secondEventInsert.data.id });
@@ -191,8 +250,10 @@ try {
 
   console.log(`Resultado Portal Invite HTTP E2E: ${assertions}/25 verificações aprovadas.`);
 } finally {
+  if (tenantBId) await admin.from("tenants").delete().eq("id", tenantBId);
   if (tenantId) await admin.from("tenants").delete().eq("id", tenantId);
   if (staffId) await admin.auth.admin.deleteUser(staffId);
   if (clientId) await admin.auth.admin.deleteUser(clientId);
   if (otherId) await admin.auth.admin.deleteUser(otherId);
+  if (otherStaffId) await admin.auth.admin.deleteUser(otherStaffId);
 }
