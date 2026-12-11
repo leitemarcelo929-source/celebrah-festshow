@@ -25,6 +25,18 @@ insert into public.events (id, tenant_id, client_id, title)
 values ('dddddddd-0000-4000-8000-000000000004', 'dddddddd-0000-4000-8000-000000000001',
         'dddddddd-0000-4000-8000-000000000002', 'Segundo Evento Portal QA');
 
+-- Pedido pago sintético para inicializar o limite contratual de 150 convidados.
+insert into public.orders (id, tenant_id, client_id, event_id, status, subtotal_cents, total_cents)
+values ('dddddddd-0000-4000-8000-000000000005',
+        'dddddddd-0000-4000-8000-000000000001',
+        'dddddddd-0000-4000-8000-000000000002',
+        'dddddddd-0000-4000-8000-000000000003', 'paid', 20000, 20000);
+insert into public.order_items
+  (tenant_id, order_id, package_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents)
+select 'dddddddd-0000-4000-8000-000000000001',
+       'dddddddd-0000-4000-8000-000000000005', id, 'Essencial QA', 1, 20000, 20000
+from public.service_packages where code='ESSENCIAL';
+
 
 insert into public.tenants (id, name, slug)
 values ('eeeeeeee-0000-4000-8000-000000000001', 'Tenant Portal QA B', 'tenant-portal-qa-b');
@@ -36,6 +48,17 @@ values ('eeeeeeee-0000-4000-8000-000000000002', 'eeeeeeee-0000-4000-8000-0000000
 insert into public.events (id, tenant_id, client_id, title)
 values ('eeeeeeee-0000-4000-8000-000000000003', 'eeeeeeee-0000-4000-8000-000000000001',
         'eeeeeeee-0000-4000-8000-000000000002', 'Evento Empresa B');
+
+insert into public.orders (id, tenant_id, client_id, event_id, status, subtotal_cents, total_cents)
+values ('eeeeeeee-0000-4000-8000-000000000005',
+        'eeeeeeee-0000-4000-8000-000000000001',
+        'eeeeeeee-0000-4000-8000-000000000002',
+        'eeeeeeee-0000-4000-8000-000000000003', 'paid', 20000, 20000);
+insert into public.order_items
+  (tenant_id, order_id, package_id, item_name_snapshot, quantity, unit_price_cents, total_price_cents)
+select 'eeeeeeee-0000-4000-8000-000000000001',
+       'eeeeeeee-0000-4000-8000-000000000005', id, 'Essencial QA B', 1, 20000, 20000
+from public.service_packages where code='ESSENCIAL';
 insert into private.client_portal_invites
   (id, tenant_id, client_id, event_id, email_normalized, token_hash, expires_at, used_at, created_by)
 values ('eeeeeeee-0000-4000-8000-000000000004',
