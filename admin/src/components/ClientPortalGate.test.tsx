@@ -6,6 +6,9 @@ import ClientPortalGate from "./ClientPortalGate";
 vi.mock("./ClientAuthPage", () => ({
   default: () => <div>CLIENT_AUTH_FORM</div>,
 }));
+vi.mock("./ClientEventHome", () => ({
+  default: ({ notice }: { notice?: string }) => <div>CLIENT_EVENT_HOME {notice}</div>,
+}));
 vi.mock("./PasswordUpdatePage", () => ({
   default: () => <div>PASSWORD_UPDATE_FORM</div>,
 }));
@@ -41,7 +44,7 @@ describe("autorização após autenticação do contratante", () => {
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("accept-client-portal-invite", {
       body: { token: "b".repeat(64) },
     }));
-    expect(await screen.findByRole("heading", { name: "Acesso confirmado" })).toBeInTheDocument();
+    expect(await screen.findByText(/CLIENT_EVENT_HOME/)).toBeInTheDocument();
     expect(window.location.pathname).toBe("/client");
     expect(window.location.search).toBe("");
   });
