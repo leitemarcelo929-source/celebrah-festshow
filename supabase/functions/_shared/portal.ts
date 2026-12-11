@@ -36,10 +36,10 @@ export function options(req: Request): Response {
 
 export async function readJson(req: Request): Promise<Record<string, unknown> | null> {
   if (!req.headers.get("content-type")?.toLowerCase().includes("application/json")) return null;
-  const declared = Number(req.headers.get("content-length") ?? "0");
-  if (declared > 8192) return null;
   try {
-    const value: unknown = await req.json();
+    const raw = await req.text();
+    if (raw.length > 8192) return null;
+    const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
     return value as Record<string, unknown>;
   } catch {
