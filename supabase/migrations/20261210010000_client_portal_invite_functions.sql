@@ -149,16 +149,29 @@ begin
     raise exception using errcode = 'P0001', message = 'invalid_or_unavailable_invite';
   end if;
 
-  -- Se já houve acesso revogado ao evento, reativa a mesma linha e troca o invite_id.
+  -- Se já existe acesso ativo (reenvio de link), transfere a associação
+  -- para o convite novo sem criar uma segunda linha.
   update private.client_event_access a
     set invite_id = v_invite.id,
-        granted_at = now(),
-        revoked_at = null
+        granted_at = now()
   where a.tenant_id = v_invite.tenant_id
     and a.event_id = v_invite.event_id
     and a.user_id = p_user_id
-    and a.revoked_at is not null
+    and a.revoked_at is null
   returning a.id into v_access_id;
+
+  -- Se o acesso anterior foi revogado, reativa a mesma linha.
+  if v_access_id is null then
+    update private.client_event_access a
+      set invite_id = v_invite.id,
+          granted_at = now(),
+          revoked_at = null
+    where a.tenant_id = v_invite.tenant_id
+      and a.event_id = v_invite.event_id
+      and a.user_id = p_user_id
+      and a.revoked_at is not null
+    returning a.id into v_access_id;
+  end if;
 
   if v_access_id is null then
     insert into private.client_event_access
