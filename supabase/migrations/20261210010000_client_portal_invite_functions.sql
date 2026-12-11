@@ -59,6 +59,7 @@ begin
   where e.tenant_id = p_tenant_id
     and e.client_id = p_client_id
     and e.id = p_event_id
+    and e.status <> 'cancelled'
   for update of e;
 
   if not found or v_client_email is null or v_client_email <> v_email then
@@ -124,8 +125,13 @@ begin
 
   select i.* into v_invite
   from private.client_portal_invites i
+  join public.events e
+    on e.tenant_id = i.tenant_id and e.client_id = i.client_id and e.id = i.event_id
+  join public.tenants t on t.id = i.tenant_id
   where i.token_hash = encode(sha256(convert_to(p_raw_token, 'UTF8')), 'hex')
-  for update;
+    and e.status <> 'cancelled'
+    and t.status = 'active'
+  for update of i;
 
   if not found or v_invite.email_normalized <> v_user_email then
     raise exception using errcode = 'P0001', message = 'invalid_or_unavailable_invite';
@@ -275,11 +281,9 @@ comment on function public.portal_revoke_client_access(uuid,uuid,uuid,uuid) is
   if not exists (
     select 1
     from public.memberships m
-    join public.tenants t on t.id = m.tenant_id
     where m.tenant_id = p_tenant_id
       and m.user_id = p_actor_user_id
       and m.role in ('owner', 'admin', 'operator')
-      and t.status = 'active'
   ) then
     raise exception using errcode = '42501', message = 'not_authorized';
   end if;
