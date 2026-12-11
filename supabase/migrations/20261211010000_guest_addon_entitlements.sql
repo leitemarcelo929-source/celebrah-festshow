@@ -306,7 +306,7 @@ returns table(
 language plpgsql
 security definer
 set search_path = pg_catalog, public, private
-as $
+as $guest_addon_list$
 begin
   if p_actor_user_id is null or not exists (
     select 1
@@ -333,7 +333,7 @@ begin
     where a.status='requested'
     order by a.created_at asc;
 end;
-$;
+$guest_addon_list$;
 
 create or replace function public.portal_activate_client_guest_addon(
   p_actor_user_id uuid,
