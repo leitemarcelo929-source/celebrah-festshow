@@ -28,7 +28,7 @@ async function attachPaidPackageOrder(tenantId: string, clientId: string, eventI
   const orderId = crypto.randomUUID();
   const order = await admin.from("orders").insert({
     id: orderId, tenant_id: tenantId, client_id: clientId, event_id: eventId,
-    status: "draft", subtotal_cents: 20000, total_cents: 20000, currency: "BRL",
+    status: "draft", subtotal_cents: 0, total_cents: 0, currency: "BRL",
   });
   if (order.error) throw new Error("Falha ao criar pedido sintético pago.");
   const item = await admin.from("order_items").insert({
