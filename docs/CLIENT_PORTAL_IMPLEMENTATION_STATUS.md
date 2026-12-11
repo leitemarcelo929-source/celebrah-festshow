@@ -15,19 +15,22 @@
 | 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados no HTTP E2E |
 | 5 | Consulta das confirmações | Implementada e aprovada no HTTP E2E/pgTAP |
 | 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP e HTTP E2E com duas empresas |
-| 7 | Precificação por faixa de convidados | Regra aprovada e documentada; código e testes ainda pendentes |
+| 7 | Limite inicial de 150 e adicionais de convidados | Regra aprovada e documentada; código e testes ainda pendentes |
 
 ## Regra comercial aprovada para a etapa 7
 
-- Cada pacote terá seu próprio preço-base para até 100 convidados.
-- Não haverá limite máximo de convidados nem bloqueio de cadastro.
-- Cada bloco adicional de até 100 convidados acrescenta 70% do preço-base do mesmo pacote.
-- Faixas: 1–100 = preço-base; 101–200 = 170%; 201–300 = 240%; 301–400 = 310%.
-- Um registro de convidado conta como uma unidade; `party_size`, RSVP, lembretes e reenvios não multiplicam a contagem.
-- O preço-base deve ser congelado no contrato/pedido. Alterações após contratação precisam de revisão comercial rastreável.
-- O catálogo atual mantém os pacotes em rascunho e sem preço. Não inventar valores nem ativar cobrança antes da aprovação dos preços-base.
+- Pacote inicial: **150 convidados**.
+- O convidado 151 só pode ser cadastrado depois da contratação e ativação de um adicional.
+- Opções adicionais: **20, 50 ou 100 convidados**; cada contratação aumenta o limite pelo número adquirido.
+- Bloco de 20: preço-base ÷ 100 × 20 (sem desconto).
+- Bloco de 50: preço-base ÷ 100 × 50, com 15% de desconto (cliente paga 85%).
+- Bloco de 100: preço-base ÷ 100 × 100, com 30% de desconto (cliente paga 70%).
+- O preço-base de cada pacote fica congelado no pedido; adicionais e limites devem ter snapshots próprios e auditáveis.
+- Cada registro ativo de convidado conta uma vez; `party_size`, RSVP, lembretes e reenvios não multiplicam a contagem.
+- O servidor bloqueia cadastro acima do limite ativo; não basta esconder/desabilitar o botão no navegador.
+- Os preços-base reais continuam sem aprovação/cadastro. Exemplos matemáticos não ativam venda nem cobrança.
 
-A especificação completa está em `docs/INVITATION_SEND_ENTITLEMENT_SPEC.md` (o documento passa a tratar de precificação por faixa de convidados, substituindo a antiga proposta de limite de envios).
+A especificação completa está em `docs/INVITATION_SEND_ENTITLEMENT_SPEC.md`.
 
 ## Controles já implementados
 
@@ -55,10 +58,12 @@ A aprovação acima cobre as etapas 1–6, não a etapa comercial 7.
 
 ## Próximos passos da etapa 7
 
-1. Implementar cálculo server-side em centavos inteiros, sem teto de convidados.
-2. Registrar snapshot contratual imutável com preço-base, faixa incluída e adicionais aprovados.
-3. Tratar aumento de convidados após contratação por revisão comercial, sem alterar silenciosamente pedido pago.
-4. Testar arredondamento, limites de faixa, alterações concorrentes e isolamento por tenant/evento.
-5. Executar a suíte completa local/CI antes de considerar a etapa aprovada.
+1. Criar a fonte de verdade do limite por evento: 150 iniciais mais adicionais contratados e ativados.
+2. Implementar cálculo server-side dos blocos de 20/50/100 em centavos inteiros.
+3. Registrar snapshots contratuais imutáveis e auditoria dos adicionais.
+4. Bloquear o cadastro acima do limite no banco/servidor, com proteção a inserções concorrentes.
+5. Implementar fluxo interno de confirmação/ativação do adicional; contratante não pode ativá-lo sozinho.
+6. Testar limites, arredondamento, exclusões, adicionais repetidos, concorrência e isolamento.
+7. Executar a suíte completa local/CI antes de considerar a etapa aprovada.
 
 Nenhuma migração foi aplicada em projeto remoto. A PR continua em rascunho e não deve ser mesclada ou publicada.
