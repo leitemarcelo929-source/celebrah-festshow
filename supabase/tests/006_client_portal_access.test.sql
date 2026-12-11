@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(52);
+select plan(62);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -341,6 +341,53 @@ select is((select event_id from portal_event_overview limit 1),
   'resultado contém o evento autorizado, não o segundo evento do mesmo cliente');
 select ok(position('internal_notes' in pg_get_function_result('public.portal_list_client_events(uuid,uuid)'::regprocedure)) = 0,
   'contrato de leitura não expõe observações internas');
+
+
+select ok(has_function_privilege('service_role', 'public.portal_list_client_guests(uuid,uuid)', 'EXECUTE'),
+  'backend pode listar convidados do evento');
+select ok(not has_function_privilege('authenticated', 'public.portal_create_client_guest(uuid,uuid,text,text,text)', 'EXECUTE'),
+  'contratante não pode executar CRUD de convidados diretamente');
+select lives_ok(
+  $create temporary table portal_guest_one on commit drop as
+    select * from public.portal_create_client_guest(
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+      'dddddddd-0000-4000-8000-000000000003',
+      '  Ana Convidada  ', '(21) 99999-0000', 'ANA@EXAMPLE.COM')$,
+  'contratante autorizado cria convidado no próprio evento');
+select is((select rsvp from portal_guest_one), 'pending',
+  'novo convidado começa pendente e o contratante não escolhe o RSVP');
+select lives_ok(
+  $create temporary table portal_guest_updated on commit drop as
+    select * from public.portal_update_client_guest(
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+      'dddddddd-0000-4000-8000-000000000003',
+      (select guest_id from portal_guest_one),
+      'Ana Convidada Atualizada', '(21) 98888-0000', 'ana.updated@example.com')$,
+  'contratante autorizado atualiza somente dados de contato');
+select is((select rsvp from portal_guest_updated), 'pending',
+  'edição de contato não altera a confirmação de presença');
+select throws_ok(
+  $select * from public.portal_update_client_guest(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    'dddddddd-0000-4000-8000-000000000004',
+    (select guest_id from portal_guest_one),
+    'Tentativa fora do evento', null, null)$,
+  'P0001', 'event_not_available',
+  'usuário não pode editar convidado de outro evento');
+select lives_ok(
+  $select public.portal_delete_client_guest(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    'dddddddd-0000-4000-8000-000000000003',
+    (select guest_id from portal_guest_one))$,
+  'contratante autorizado exclui convidado do próprio evento');
+select is(
+  (select count(*)::integer from public.portal_list_client_guests(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    'dddddddd-0000-4000-8000-000000000003')),
+  0, 'lista não contém convidado após exclusão');
+select ok(
+  position('rsvp' in pg_get_function_arguments('public.portal_update_client_guest(uuid,uuid,uuid,text,text,text)'::regprocedure)) = 0,
+  'contrato de edição não aceita campo RSVP');
 
 select * from finish();
 rollback;
