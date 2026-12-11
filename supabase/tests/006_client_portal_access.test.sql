@@ -1,13 +1,14 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(19);
+select plan(43);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
 values
   ('dddddddd-dddd-4ddd-8ddd-ddddddddddd1', 'authenticated', 'authenticated', 'portal-staff@test.invalid', '', now(), now(), now()),
-  ('dddddddd-dddd-4ddd-8ddd-ddddddddddd2', 'authenticated', 'authenticated', 'portal-client@test.invalid', '', now(), now(), now());
+  ('dddddddd-dddd-4ddd-8ddd-ddddddddddd2', 'authenticated', 'authenticated', 'portal-client@test.invalid', '', now(), now(), now()),
+  ('dddddddd-dddd-4ddd-8ddd-ddddddddddd3', 'authenticated', 'authenticated', 'other-client@test.invalid', '', now(), now(), now());
 
 insert into public.tenants (id, name, slug)
 values ('dddddddd-0000-4000-8000-000000000001', 'Tenant Portal QA', 'tenant-portal-qa');
@@ -166,6 +167,139 @@ select throws_ok(
             gen_random_uuid())$$,
   '23503', null,
   'associação não pode apontar para evento diferente ou inexistente');
+
+
+select ok(has_function_privilege('service_role',
+  'public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,interval)', 'EXECUTE'),
+  'backend service_role pode executar geração');
+select ok(not has_function_privilege('authenticated',
+  'public.portal_create_client_invite(uuid,uuid,uuid,uuid,text,interval)', 'EXECUTE'),
+  'authenticated não pode executar geração diretamente');
+select ok(has_function_privilege('service_role',
+  'public.portal_accept_client_invite(uuid,text)', 'EXECUTE'),
+  'backend pode executar aceite');
+select ok(not has_function_privilege('anon',
+  'public.portal_accept_client_invite(uuid,text)', 'EXECUTE'),
+  'anon não pode executar aceite diretamente');
+select ok(has_function_privilege('service_role',
+  'public.portal_revoke_client_access(uuid,uuid,uuid,uuid)', 'EXECUTE'),
+  'backend pode executar revogação');
+
+select lives_ok(
+  $create temporary table portal_invite_one on commit drop as
+    select * from public.portal_create_client_invite(
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd1',
+      'dddddddd-0000-4000-8000-000000000001',
+      'dddddddd-0000-4000-8000-000000000002',
+      'dddddddd-0000-4000-8000-000000000003',
+      ' PORTAL-CLIENT@test.invalid ', interval '7 days')$,
+  'equipe autorizada gera convite com e-mail normalizado');
+select is((select length(raw_token) from portal_invite_one), 64,
+  'token bruto tem 256 bits representados em 64 caracteres hexadecimais');
+select is(
+  (select i.token_hash from private.client_portal_invites i join portal_invite_one p on p.invite_id=i.id),
+  (select encode(sha256(convert_to(raw_token,'UTF8')),'hex') from portal_invite_one),
+  'banco armazena somente SHA-256 do token');
+select ok(
+  (select i.token_hash <> p.raw_token from private.client_portal_invites i join portal_invite_one p on p.invite_id=i.id),
+  'token bruto não é armazenado na tabela');
+
+select lives_ok(
+  $create temporary table portal_accept_one on commit drop as
+    select * from public.portal_accept_client_invite(
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+      (select raw_token from portal_invite_one))$,
+  'contratante com e-mail confirmado aceita convite válido');
+select ok(
+  exists(select 1 from private.client_event_access a join portal_accept_one p on p.access_id=a.id
+         where a.user_id='dddddddd-dddd-4ddd-8ddd-ddddddddddd2'
+           and a.event_id='dddddddd-0000-4000-8000-000000000003' and a.revoked_at is null),
+  'aceite concede acesso somente ao evento vinculado');
+select is(
+  (select already_accepted from public.portal_accept_client_invite(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',(select raw_token from portal_invite_one))),
+  true, 'repetir aceite é idempotente');
+select throws_ok(
+  $select * from public.portal_accept_client_invite(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd3',(select raw_token from portal_invite_one))$,
+  'P0001', 'invalid_or_unavailable_invite',
+  'token não pode ser aceito por usuário com outro e-mail');
+
+select lives_ok(
+  $create temporary table portal_invite_two on commit drop as
+    select * from public.portal_create_client_invite(
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd1',
+      'dddddddd-0000-4000-8000-000000000001',
+      'dddddddd-0000-4000-8000-000000000002',
+      'dddddddd-0000-4000-8000-000000000003',
+      'portal-client@test.invalid', interval '7 days')$,
+  'equipe cria segundo convite');
+select lives_ok(
+  $create temporary table portal_invite_three on commit drop as
+    select * from public.portal_create_client_invite(
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd1',
+      'dddddddd-0000-4000-8000-000000000001',
+      'dddddddd-0000-4000-8000-000000000002',
+      'dddddddd-0000-4000-8000-000000000003',
+      'portal-client@test.invalid', interval '7 days')$,
+  'novo link substitui convite pendente anterior');
+select ok(
+  (select revoked_at is not null from private.client_portal_invites i join portal_invite_two p on i.id=p.invite_id),
+  'gerar novo link invalida link pendente anterior');
+select throws_ok(
+  $select * from public.portal_accept_client_invite(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',(select raw_token from portal_invite_two))$,
+  'P0001', 'invalid_or_unavailable_invite',
+  'convite substituído não pode ser aceito');
+
+select lives_ok(
+  $select * from public.portal_revoke_client_access(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd1',
+    'dddddddd-0000-4000-8000-000000000001',
+    'dddddddd-0000-4000-8000-000000000003',
+    (select invite_id from portal_invite_one))$,
+  'equipe autorizada revoga acesso concedido');
+select ok(
+  exists(select 1 from private.client_event_access a join portal_accept_one p on p.access_id=a.id
+         where a.revoked_at is not null),
+  'revogação bloqueia associação ativa imediatamente');
+select lives_ok(
+  $create temporary table portal_accept_three on commit drop as
+    select * from public.portal_accept_client_invite(
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+      (select raw_token from portal_invite_three))$,
+  'novo convite reativa associação revogada');
+select is(
+  (select count(*)::integer from private.client_event_access
+   where user_id='dddddddd-dddd-4ddd-8ddd-ddddddddddd2'
+     and event_id='dddddddd-0000-4000-8000-000000000003' and revoked_at is null),
+  1, 'há exatamente uma associação ativa após reativação');
+
+select throws_ok(
+  $select * from public.portal_create_client_invite(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd3',
+    'dddddddd-0000-4000-8000-000000000001',
+    'dddddddd-0000-4000-8000-000000000002',
+    'dddddddd-0000-4000-8000-000000000003',
+    'portal-client@test.invalid', interval '7 days')$,
+  '42501', 'not_authorized', 'usuário sem vínculo de equipe não gera convite');
+
+select lives_ok(
+  $create temporary table portal_invite_expired on commit drop as
+    select * from public.portal_create_client_invite(
+      'dddddddd-dddd-4ddd-8ddd-ddddddddddd1',
+      'dddddddd-0000-4000-8000-000000000001',
+      'dddddddd-0000-4000-8000-000000000002',
+      'dddddddd-0000-4000-8000-000000000003',
+      'portal-client@test.invalid', interval '1 hour')$,
+  'convite de curta duração pode ser criado');
+update private.client_portal_invites i set expires_at=now()-interval '1 second'
+where i.id=(select invite_id from portal_invite_expired);
+select throws_ok(
+  $select * from public.portal_accept_client_invite(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    (select raw_token from portal_invite_expired))$,
+  'P0001', 'invalid_or_unavailable_invite', 'convite expirado não pode ser aceito');
 
 select * from finish();
 rollback;
