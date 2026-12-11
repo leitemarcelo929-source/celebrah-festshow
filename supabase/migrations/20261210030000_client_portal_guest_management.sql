@@ -76,6 +76,10 @@ begin
   values (v_tenant_id,p_event_id,v_name,v_phone,v_email)
   returning id into v_guest_id;
 
+  insert into public.activity_logs (tenant_id, actor_user_id, entity_type, entity_id, action, details)
+  values (v_tenant_id, p_user_id, 'guest', v_guest_id, 'created',
+          jsonb_build_object('event_id', p_event_id));
+
   return query
     select g.id,g.full_name,g.phone,g.email,g.rsvp::text,g.created_at
     from public.guests g where g.tenant_id=v_tenant_id and g.id=v_guest_id;
@@ -129,6 +133,10 @@ begin
     raise exception using errcode = 'P0001', message = 'guest_not_available';
   end if;
 
+  insert into public.activity_logs (tenant_id, actor_user_id, entity_type, entity_id, action, details)
+  values (v_tenant_id, p_user_id, 'guest', v_guest_id, 'updated',
+          jsonb_build_object('event_id', p_event_id));
+
   return query
     select g.id,g.full_name,g.phone,g.email,g.rsvp::text,g.updated_at
     from public.guests g where g.tenant_id=v_tenant_id and g.id=v_guest_id;
@@ -170,6 +178,10 @@ begin
   if not found then
     raise exception using errcode = 'P0001', message = 'guest_not_available';
   end if;
+
+  insert into public.activity_logs (tenant_id, actor_user_id, entity_type, entity_id, action, details)
+  values (v_tenant_id, p_user_id, 'guest', p_guest_id, 'deleted',
+          jsonb_build_object('event_id', p_event_id));
   return true;
 end;
 $$;
