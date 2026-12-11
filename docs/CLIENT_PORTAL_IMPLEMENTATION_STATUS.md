@@ -2,7 +2,7 @@
 
 **Branch:** `feat/client-portal-access-sequence`
 **Ambiente:** desenvolvimento isolado e Supabase local/CI.
-**Estado geral:** etapas 1 a 6 implementadas e aprovadas no CI local; etapa 7 teve a regra comercial aprovada e está em implementação.
+**Estado geral:** etapas 1 a 6 implementadas e aprovadas no CI local; regra comercial da etapa 7 aprovada e documentada, mas implementação técnica ainda pendente.
 **Não publicar, mesclar ou enviar links reais enquanto os testes completos não passarem.**
 
 ## Sequência solicitada
@@ -15,7 +15,7 @@
 | 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados no HTTP E2E |
 | 5 | Consulta das confirmações | Implementada e aprovada no HTTP E2E/pgTAP |
 | 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP e HTTP E2E com duas empresas |
-| 7 | Precificação por faixa de convidados | Regra comercial aprovada; implementação e testes pendentes |
+| 7 | Precificação por faixa de convidados | Regra aprovada e documentada; código e testes ainda pendentes |
 
 ## Regra comercial aprovada para a etapa 7
 
