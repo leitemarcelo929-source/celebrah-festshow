@@ -36,6 +36,7 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
   const [requestingAddon, setRequestingAddon] = useState<number | null>(null);
+  const [customAddonSize, setCustomAddonSize] = useState("500");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -103,7 +104,7 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
     }
   }
 
-  async function requestAddon(blockSize: 20 | 50 | 100) {
+  async function requestAddon(blockSize: number) {
     setRequestingAddon(blockSize);
     setError(""); setMessage("");
     try {
@@ -167,6 +168,14 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
           </button>
           <button type="button" className="client-guest-save" disabled={requestingAddon !== null || entitlement.price_100_cents === null} onClick={() => void requestAddon(100)}>
             {requestingAddon === 100 ? "Enviando…" : `Solicitar +100 · ${entitlement.price_100_cents === null ? "Preço indisponível" : (entitlement.price_100_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}
+          </button>
+          <label className="client-guest-addon-custom">Outra quantidade (acima de 100)
+            <input type="number" min="101" step="1" value={customAddonSize} onChange={event => setCustomAddonSize(event.target.value)} />
+          </label>
+          <button type="button" className="client-guest-save"
+            disabled={requestingAddon !== null || entitlement.base_price_cents <= 0 || !Number.isInteger(Number(customAddonSize)) || Number(customAddonSize) <= 100}
+            onClick={() => void requestAddon(Number(customAddonSize))}>
+            {requestingAddon === Number(customAddonSize) ? "Enviando…" : `Solicitar +${customAddonSize || "…"} · ${entitlement.base_price_cents > 0 && Number(customAddonSize) > 100 ? (entitlement.base_price_cents * Number(customAddonSize) * 0.7 / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Informe uma quantidade válida"}`}
           </button>
         </div>
       </div>}
