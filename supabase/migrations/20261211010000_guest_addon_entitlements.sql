@@ -271,6 +271,53 @@ begin
 end;
 $$;
 
+create or replace function public.portal_list_pending_client_guest_addons(
+  p_actor_user_id uuid
+)
+returns table(
+  addon_id uuid,
+  tenant_id uuid,
+  event_id uuid,
+  client_name text,
+  event_title text,
+  block_size integer,
+  discount_percent integer,
+  calculated_price_cents integer,
+  requested_at timestamptz,
+  requested_by_email text
+)
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $
+begin
+  if p_actor_user_id is null or not exists (
+    select 1
+    from public.memberships m
+    join public.tenants t on t.id=m.tenant_id
+    where m.user_id=p_actor_user_id
+      and m.role in ('owner','admin','operator')
+      and t.status='active'
+  ) then
+    raise exception using errcode = '42501', message = 'not_authorized';
+  end if;
+
+  return query
+    select a.id, a.tenant_id, a.event_id,
+           c.full_name, e.title, a.block_size, a.discount_percent,
+           a.calculated_price_cents, a.created_at, u.email::text
+    from private.event_guest_addons a
+    join public.events e on e.tenant_id=a.tenant_id and e.id=a.event_id
+    join public.clients c on c.tenant_id=e.tenant_id and c.id=e.client_id
+    join public.tenants t on t.id=a.tenant_id and t.status='active'
+    left join auth.users u on u.id=a.requested_by
+    join public.memberships m on m.tenant_id=a.tenant_id
+      and m.user_id=p_actor_user_id and m.role in ('owner','admin','operator')
+    where a.status='requested'
+    order by a.created_at asc;
+end;
+$;
+
 create or replace function public.portal_activate_client_guest_addon(
   p_actor_user_id uuid,
   p_tenant_id uuid,
@@ -421,14 +468,14 @@ revoke all on function public.portal_get_client_guest_entitlement(uuid,uuid)
   from public, anon, authenticated;
 revoke all on function public.portal_request_client_guest_addon(uuid,uuid,integer)
   from public, anon, authenticated;
-revoke all on function public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid)
+revoke all on function public.portal_list_pending_client_guest_addons(uuid)\n  from public, anon, authenticated;\nrevoke all on function public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid)
   from public, anon, authenticated;
 revoke all on function public.portal_create_client_guest(uuid,uuid,text,text,text)
   from public, anon, authenticated;
 
 grant execute on function public.portal_get_client_guest_entitlement(uuid,uuid) to service_role;
 grant execute on function public.portal_request_client_guest_addon(uuid,uuid,integer) to service_role;
-grant execute on function public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid) to service_role;
+grant execute on function public.portal_list_pending_client_guest_addons(uuid) to service_role;\ngrant execute on function public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid) to service_role;
 grant execute on function public.portal_create_client_guest(uuid,uuid,text,text,text) to service_role;
 
 comment on table private.event_guest_entitlements is
