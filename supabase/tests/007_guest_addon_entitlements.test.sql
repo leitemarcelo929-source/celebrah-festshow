@@ -119,8 +119,8 @@ select is((select count(*)::integer from public.portal_list_pending_client_guest
   '11111111-1111-4111-8111-111111111111')), 3,
   'equipe autorizada visualiza as solicitações pendentes');
 select throws_ok(
-  $select * from public.portal_list_pending_client_guest_addons(
-    '88888888-8888-4888-8888-888888888888')$,
+  $test$select * from public.portal_list_pending_client_guest_addons(
+    '88888888-8888-4888-8888-888888888888')$test$,
   '42501', 'not_authorized',
   'membro viewer não pode consultar solicitações comerciais');
 
@@ -132,20 +132,20 @@ select ok(not has_function_privilege('authenticated',
   'public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid)', 'EXECUTE'),
   'contratante não pode ativar o próprio adicional');
 select throws_ok(
-  $select public.portal_activate_client_guest_addon(
+  $test$select public.portal_activate_client_guest_addon(
     '88888888-8888-4888-8888-888888888888',
     '33333333-3333-4333-8333-333333333333',
     '55555555-5555-4555-8555-555555555555',
-    (select addon_id from addon_20))$,
+    (select addon_id from addon_20))$test$,
   '42501', 'not_authorized',
   'membro viewer não pode ativar adicional');
 
 select lives_ok(
-  $select public.portal_activate_client_guest_addon(
+  $test$select public.portal_activate_client_guest_addon(
     '11111111-1111-4111-8111-111111111111',
     '33333333-3333-4333-8333-333333333333',
     '55555555-5555-4555-8555-555555555555',
-    (select addon_id from addon_20))$,
+    (select addon_id from addon_20))$test$,
   'equipe autorizada confirma e ativa o bloco contratado');
 
 select is((select total_limit from public.portal_get_client_guest_entitlement(
