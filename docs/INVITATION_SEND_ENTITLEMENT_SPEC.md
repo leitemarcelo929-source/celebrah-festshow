@@ -1,6 +1,6 @@
 # Regra comercial de convidados adicionais — CELEBRAH FESTSHOW
 
-**Status:** regra aprovada em 11/12/2026; implementação técnica pendente.
+**Status:** regra aprovada em 11/12/2026; implementação inicial adicionada na branch de desenvolvimento; validação CI pendente.
 **Ambiente:** somente desenvolvimento local/CI. Não aplicar em banco remoto, não mesclar e não publicar.
 
 ## Regra comercial aprovada
@@ -57,7 +57,7 @@ O portal deve apresentar o limite vigente e a quantidade já cadastrada. Ao atin
 - Não presumir pagamento online nem executar cobrança automática: o fluxo de pagamento/baixa ainda precisa ser integrado e testado.
 - Mudança posterior deve gerar revisão comercial auditável; nunca sobrescrever silenciosamente pedido pago.
 
-## Requisitos técnicos antes de ativar
+## Implementação adicionada na branch\n\nA migração de desenvolvimento adiciona snapshots privados de capacidade por evento e registros de adicionais solicitados/confirmados. O portal consulta o limite e os valores calculados; o contratante pode solicitar um adicional, mas a capacidade só aumenta após a equipe ativá-lo por endpoint autenticado. A criação de convidado verifica o limite no servidor e bloqueia excesso com serialização por evento. A validação automatizada ainda está pendente.\n\n## Requisitos técnicos antes de ativar
 
 1. Implementar cálculo server-side em centavos inteiros, sem ponto flutuante.
 2. Implementar fonte de verdade do limite por evento, com 150 iniciais mais adicionais confirmados.
