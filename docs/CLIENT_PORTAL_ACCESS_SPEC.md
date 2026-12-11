@@ -1,6 +1,6 @@
 # Especificação — portal individual do cliente CELEBRAH
 
-**Estado:** desenho técnico; ainda não implementado nem liberado para clientes.
+**Estado:** implementação local parcial das etapas 1–6; validação CI pendente e sem liberação para clientes.
 **Objetivo:** permitir que a pessoa que contratou um convite administre somente a lista de convidados do evento contratado.
 
 ## Separação obrigatória
