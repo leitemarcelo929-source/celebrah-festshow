@@ -49,16 +49,18 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
   const [message, setMessage] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [rsvpFilter, setRsvpFilter] = useState<"all" | Guest["rsvp"]>("all");
+  const [sendFilter, setSendFilter] = useState<"all" | "sent" | "not_sent">("all");
 
   const visibleGuests = useMemo(() => guests
     .filter(guest => guest.full_name.toLocaleLowerCase("pt-BR").includes(searchTerm.trim().toLocaleLowerCase("pt-BR")))
     .filter(guest => rsvpFilter === "all" || guest.rsvp === rsvpFilter)
+    .filter(guest => sendFilter === "all" || (sendFilter === "sent" ? Boolean(guest.invitation_sent_at) : !guest.invitation_sent_at))
     .sort((a, b) => a.full_name.localeCompare(b.full_name, "pt-BR", { sensitivity: "base" })),
-  [guests, searchTerm, rsvpFilter]);
+  [guests, searchTerm, rsvpFilter, sendFilter]);
 
   function exportGuestsCsv() {
-    const headers = ["Nome", "Telefone", "E-mail", "RSVP"];
-    const rows = visibleGuests.map(guest => [guest.full_name, guest.phone ?? "", guest.email ?? "", rsvpLabel(guest.rsvp)]);
+    const headers = ["Nome", "Telefone", "E-mail", "RSVP", "Envio do convite", "Enviado em"];
+    const rows = visibleGuests.map(guest => [guest.full_name, guest.phone ?? "", guest.email ?? "", rsvpLabel(guest.rsvp), guest.invitation_sent_at ? "Enviado (registro manual)" : "Não registrado", guest.invitation_sent_at ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(guest.invitation_sent_at)) : ""]);
     const csv = [headers, ...rows].map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(";")).join("\r\n");
     const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -241,6 +243,9 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
         <label>Filtrar por confirmação<select value={rsvpFilter} onChange={event => setRsvpFilter(event.target.value as "all" | Guest["rsvp"])}>
           <option value="all">Todas as situações</option><option value="confirmed">Confirmados</option>
           <option value="pending">Pendentes</option><option value="declined">Não vão</option><option value="maybe">Talvez</option>
+        </select></label>
+        <label>Filtrar por envio<select value={sendFilter} onChange={event => setSendFilter(event.target.value as "all" | "sent" | "not_sent")}>
+          <option value="all">Todos os convites</option><option value="sent">Envio registrado</option><option value="not_sent">Sem registro de envio</option>
         </select></label>
         <button type="button" onClick={exportGuestsCsv} disabled={loading || visibleGuests.length === 0}>Exportar lista CSV ({visibleGuests.length})</button>
       </div>
