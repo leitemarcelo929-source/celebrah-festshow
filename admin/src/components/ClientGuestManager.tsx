@@ -155,7 +155,7 @@ export default function ClientGuestManager({ client, eventId, onChanged, eventTi
   }
 
   function sendWhatsAppReminder(guest: Guest) {
-    const digits = (guest.phone ?? "").replace(/\\D/g, "");
+    const digits = (guest.phone ?? "").replace(/\D/g, "");
     const international = digits.startsWith("55") ? digits : `55${digits}`;
     if (international.length < 12 || international.length > 13) {
       setError("Este contato precisa de um telefone válido com DDD para abrir o WhatsApp.");
@@ -164,7 +164,7 @@ export default function ClientGuestManager({ client, eventId, onChanged, eventTi
     const dateText = eventStartsAt
       ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "full", timeStyle: "short" }).format(new Date(eventStartsAt))
       : "data a confirmar";
-    const firstName = guest.full_name.trim().split(/\\s+/)[0] || guest.full_name;
+    const firstName = guest.full_name.trim().split(/\s+/)[0] || guest.full_name;
     const reminder = `Olá, ${firstName}! Tudo bem? Estamos passando para lembrar do convite para ${eventTitle}, marcado para ${dateText}. Quando puder, confirme sua presença pelo convite que recebeu. Será um prazer contar com você!`;
     window.open(`https://wa.me/${international}?text=${encodeURIComponent(reminder)}`, "_blank", "noopener,noreferrer");
   }
