@@ -176,6 +176,17 @@ describe("gerenciamento de convidados pelo contratante", () => {
     const createObjectURL = vi.fn((blob: Blob) => { exportedBlob = blob; return "blob:celebrah-test"; });
     const revokeObjectURL = vi.fn();
     vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+    vi.stubGlobal("Blob", class {
+      private parts: BlobPart[];
+      type: string;
+      constructor(parts: BlobPart[], options?: BlobPropertyBag) {
+        this.parts = parts;
+        this.type = options?.type ?? "";
+      }
+      async text() {
+        return this.parts.map((part) => typeof part === "string" ? part : "").join("");
+      }
+    });
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
       if (options.body.action === "list") return Promise.resolve({ data: { guests: [bruno, guest], entitlement }, error: null });
