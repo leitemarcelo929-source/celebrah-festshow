@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Entitlement = {
@@ -45,6 +45,29 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [rsvpFilter, setRsvpFilter] = useState<"all" | Guest["rsvp"]>("all");
+
+  const visibleGuests = useMemo(() => guests
+    .filter(guest => guest.full_name.toLocaleLowerCase("pt-BR").includes(searchTerm.trim().toLocaleLowerCase("pt-BR")))
+    .filter(guest => rsvpFilter === "all" || guest.rsvp === rsvpFilter)
+    .sort((a, b) => a.full_name.localeCompare(b.full_name, "pt-BR", { sensitivity: "base" })),
+  [guests, searchTerm, rsvpFilter]);
+
+  function exportGuestsCsv() {
+    const headers = ["Nome", "Telefone", "E-mail", "RSVP"];
+    const rows = visibleGuests.map(guest => [guest.full_name, guest.phone ?? "", guest.email ?? "", rsvpLabel(guest.rsvp)]);
+    const csv = [headers, ...rows].map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(";")).join("\\r\\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "celebrah-lista-de-convidados.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 
   const loadGuests = useCallback(async () => {
     setLoading(true);
@@ -191,10 +214,19 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
           <button type="submit" className="client-guest-save" disabled={saving}>{saving ? "Salvando…" : editingId ? "Salvar alterações" : "Adicionar à lista"}</button>
         </div>
       </form>}
-      <div className="client-guest-list">
+      <div className="client-guest-tools" aria-label="Buscar, filtrar e exportar convidados">
+        <label>Buscar por nome<input type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Digite o nome do convidado" /></label>
+        <label>Filtrar por confirmação<select value={rsvpFilter} onChange={event => setRsvpFilter(event.target.value as "all" | Guest["rsvp"])}>
+          <option value="all">Todas as situações</option><option value="confirmed">Confirmados</option>
+          <option value="pending">Pendentes</option><option value="declined">Não vão</option><option value="maybe">Talvez</option>
+        </select></label>
+        <button type="button" onClick={exportGuestsCsv} disabled={loading || visibleGuests.length === 0}>Exportar lista CSV ({visibleGuests.length})</button>
+      </div>
+      <div className="client-guest-list" aria-live="polite">
         {loading ? <p className="client-guest-empty">Carregando convidados…</p> :
           guests.length === 0 ? <p className="client-guest-empty">Ainda não há convidados cadastrados. Use o formulário acima para começar.</p> :
-          guests.map(guest => <article className="client-guest-row" key={guest.guest_id}>
+          visibleGuests.length === 0 ? <p className="client-guest-empty">Nenhum convidado corresponde à busca e ao filtro selecionados.</p> :
+          visibleGuests.map(guest => <article className="client-guest-row" key={guest.guest_id}>
             <div className="client-guest-main"><strong>{guest.full_name}</strong><span>{guest.phone || "Telefone não informado"}{guest.email ? ` · ${guest.email}` : ""}</span></div>
             <span className={`client-guest-rsvp rsvp-${guest.rsvp}`}>{rsvpLabel(guest.rsvp)}</span>
             <div className="client-guest-actions"><button type="button" onClick={() => editGuest(guest)}>Editar</button><button type="button" onClick={() => void deleteGuest(guest)}>Excluir</button></div>
