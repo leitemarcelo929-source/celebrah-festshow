@@ -439,10 +439,10 @@ select ok(exists(
     and action='invitation_marked_sent'
 ), 'registro do envio gera trilha de auditoria');
 select throws_ok(
-  $select public.portal_mark_client_guest_invitation_sent(
+  $q$select public.portal_mark_client_guest_invitation_sent(
     'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
     'dddddddd-0000-4000-8000-000000000004',
-    (select guest_id from portal_guest_one))$,
+    (select guest_id from portal_guest_one))$q$,
   'P0001', 'event_not_available', 'envio não pode ser registrado fora do evento autorizado');
 select lives_ok(
   $$create temporary table portal_guest_updated on commit drop as
