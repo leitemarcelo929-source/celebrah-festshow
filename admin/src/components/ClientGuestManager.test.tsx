@@ -111,6 +111,43 @@ describe("gerenciamento de convidados pelo contratante", () => {
     })));
   });
 
+  it("ordena alfabeticamente e filtra convidados pela situação do RSVP", async () => {
+    const bruno = { ...guest, guest_id: "33333333-3333-4333-8333-333333333333", full_name: "Bruno", rsvp: "confirmed" };
+    invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
+      if (options.body.action === "list") return Promise.resolve({ data: { guests: [bruno, guest], entitlement }, error: null });
+      return Promise.resolve({ data: { guest }, error: null });
+    });
+    render(<ClientGuestManager client={client} eventId="22222222-2222-4222-8222-222222222222" onChanged={onChanged} />);
+    expect(await screen.findByText("Ana Convidada")).toBeInTheDocument();
+    const names = screen.getAllByText(/Ana Convidada|Bruno/).map(node => node.textContent);
+    expect(names).toEqual(["Ana Convidada", "Bruno"]);
+    fireEvent.change(screen.getByLabelText("Filtrar por confirmação"), { target: { value: "confirmed" } });
+    expect(screen.getByText("Bruno")).toBeInTheDocument();
+    expect(screen.queryByText("Ana Convidada")).not.toBeInTheDocument();
+  });
+
+  it("registra o envio manual do convite e atualiza o status exibido", async () => {
+    let sent = false;
+    invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
+      if (options.body.action === "list") {
+        return Promise.resolve({ data: { guests: [sent ? { ...guest, invitation_sent_at: "2026-12-12T12:00:00.000Z" } : guest], entitlement }, error: null });
+      }
+      if (options.body.action === "mark_invitation_sent") {
+        sent = true;
+        return Promise.resolve({ data: { invitation_sent_at: "2026-12-12T12:00:00.000Z" }, error: null });
+      }
+      return Promise.resolve({ data: { guest }, error: null });
+    });
+    render(<ClientGuestManager client={client} eventId="22222222-2222-4222-8222-222222222222" onChanged={onChanged} />);
+    expect(await screen.findByText("Convite ainda não marcado como enviado")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Registrar envio" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("client-portal-guests", expect.objectContaining({
+      body: { action: "mark_invitation_sent", eventId: "22222222-2222-4222-8222-222222222222", guestId: guest.guest_id },
+    })));
+    expect(await screen.findByText(/Envio registrado:/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Registrar reenvio" })).toBeInTheDocument();
+  });
+
   it("confirma exclusão e atualiza a lista", async () => {
     invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
       if (options.body.action === "list") return Promise.resolve({ data: { guests: [guest], entitlement }, error: null });
