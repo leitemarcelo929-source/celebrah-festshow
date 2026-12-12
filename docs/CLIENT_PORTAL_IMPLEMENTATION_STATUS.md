@@ -2,12 +2,12 @@
 
 **Branch:** `feat/client-portal-access-sequence`  
 **PR:** [#15 — Implementar portal individual do contratante e isolamento por evento](https://github.com/leitemarcelo929-source/celebrah-festshow/pull/15)  
-**Última validação CI:** [execução 48848660452](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48848660452)  
+**Última validação CI:** [execução 48969437296](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48969437296) — sucesso em 12/12/2026.  
 **Ambiente:** desenvolvimento isolado e Supabase local/CI.
 
 ## Estado atual
 
-As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI indicada acima. A etapa 7 cobre limite inicial, cálculo de adicionais, solicitação pelo contratante, fila interna de aprovação e ativação pela equipe autorizada.
+As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI indicada acima. A etapa 7 cobre limite inicial, cálculo de adicionais, solicitação pelo contratante, fila interna de aprovação e ativação pela equipe autorizada. A validação técnica inclui 25 testes de frontend, 5 verificações Auth CAPTCHA E2E, 53 verificações HTTP E2E e 194 testes pgTAP.
 
 **A aprovação no CI não equivale à liberação comercial.** Ainda falta revisão operacional ponta a ponta em ambiente de homologação controlado, com contas reais de teste e configuração de preço-base de pacote. Não publicar, mesclar ou enviar links reais antes dessa revisão.
 
@@ -21,7 +21,7 @@ As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI 
 | 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados em HTTP E2E |
 | 5 | Consulta das confirmações | Implementada e aprovada em pgTAP/HTTP E2E |
 | 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP/HTTP E2E |
-| 7 | Limite inicial de 150 convidados e adicionais de 20/50/100 ou quantidade personalizada acima de 100 | Implementada; nova validação CI pendente |
+| 7 | Limite inicial de 150 convidados e adicionais de 20/50/100 ou quantidade personalizada acima de 100 | Implementada e aprovada no CI 48969437296 |
 
 ## Regra comercial aprovada para a etapa 7
 
@@ -54,16 +54,21 @@ As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI 
 - Aprovação do adicional valida novamente o papel da equipe no banco.
 - Página institucional `index.html` permanece intocada.
 
-## Resultado da execução CI 48848660452
+## Resultado da execução CI 48969437296
 
-- Testes do frontend e build: aprovados.
+- Testes do frontend: **25/25 em 8 arquivos aprovados**.
+- Build do painel administrativo: aprovado.
 - Type-check Deno das Edge Functions e dos testes E2E: aprovado.
 - Migrações aplicadas somente no banco Supabase local do CI: aprovado.
-- Auth CAPTCHA E2E: **5/5**.
-- Frontend: **24 testes em 8 arquivos aprovados**.
-- Portal HTTP E2E da versão anterior: **49/49 verificações aprovadas**. A nova versão acrescenta teste de quantidade personalizada +500 e capacidade acima de 320; resultado aguardando CI.
-- pgTAP: **todos os testes em 7 arquivos aprovados**, incluindo `006_client_portal_access` e `007_guest_addon_entitlements`.
-- Job principal: sucesso.
+- Auth CAPTCHA E2E: **5/5 verificações aprovadas**.
+- Portal HTTP E2E: **53/53 verificações aprovadas**, incluindo isolamento entre empresas/eventos, CRUD, limite inicial, adicionais de 20/50/100, quantidade personalizada de +500, ativação e capacidade acima do antigo teto de 320.
+- pgTAP: **194 testes em 7 arquivos aprovados**, incluindo as suítes de acesso ao portal e adicionais.
+- Job principal: sucesso; ambiente Supabase local encerrado ao final.
+- Artefato do relatório: [celebrah-database-test-report](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48969437296/artifacts/16614976153).
+
+A etapa “Versionar lockfile do painel” foi ignorada (skipped), sem falha no job principal.
+
+A aprovação do CI significa validação automatizada no ambiente isolado; não significa homologação operacional, conexão com Supabase remoto ou publicação.
 
 ## Próximas verificações antes da liberação
 
