@@ -122,7 +122,8 @@ select lives_ok(
   'contratante pode solicitar quantidade personalizada acima de 100');
 select is((select calculated_price_cents from addon_500), 70000,
   'quantidade personalizada de 500 aplica desconto de 30%');
-select is((select discount_percent from addon_500), 30,
+select is((select discount_percent from private.event_guest_addons
+  where id=(select addon_id from addon_500)), 30,
   'quantidades acima de 100 mantêm desconto de 30%');
 
 select is((select count(*)::integer from public.portal_list_pending_client_guest_addons(
