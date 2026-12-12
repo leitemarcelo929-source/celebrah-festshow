@@ -87,7 +87,7 @@ A aprovação do CI significa validação automatizada no ambiente isolado; não
 - A ação abre uma conversa individual do WhatsApp Web/aplicativo com texto pré-preenchido, usando o telefone cadastrado, o nome do convidado, o título e a data do evento.
 - O contratante ainda precisa revisar e pressionar Enviar no próprio WhatsApp. Nenhuma mensagem é disparada automaticamente e nenhum serviço pago, agendador, cron ou provedor externo foi adicionado.
 - A ação não altera RSVP nem registra que o lembrete foi efetivamente enviado; abrir o WhatsApp não comprova envio ou entrega. O botão fica indisponível sem telefone.
-- Teste automatizado foi acrescentado para conferir telefone, evento e conteúdo do link. A execução de CI desta alteração ainda precisa ser concluída antes de considerar a inclusão testada.
+- Teste automatizado foi acrescentado para conferir telefone, evento e conteúdo do link. A CI 48978850746, tentativa 2, validou a inclusão junto às demais alterações: 29/29 testes frontend, build, type-check, Auth CAPTCHA 5/5, Portal HTTP 53/53 e pgTAP aprovados.
 
 
 ## Inclusões validadas — gestão de convidados e lembretes (12/12/2026)
