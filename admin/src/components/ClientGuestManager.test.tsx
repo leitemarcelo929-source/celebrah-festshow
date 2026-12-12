@@ -169,4 +169,39 @@ describe("gerenciamento de convidados pelo contratante", () => {
     expect(window.confirm).toHaveBeenCalled();
     expect(onChanged).toHaveBeenCalled();
   });
+
+  it("exporta somente os convidados filtrados em CSV UTF-8 e ordem alfabética", async () => {
+    const bruno = { ...guest, guest_id: "33333333-3333-4333-8333-333333333333", full_name: "Bruno", rsvp: "confirmed", invitation_sent_at: "2026-12-12T12:00:00.000Z" };
+    let exportedBlob: Blob | null = null;
+    const createObjectURL = vi.fn((blob: Blob) => { exportedBlob = blob; return "blob:celebrah-test"; });
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
+      if (options.body.action === "list") return Promise.resolve({ data: { guests: [bruno, guest], entitlement }, error: null });
+      return Promise.resolve({ data: { guest }, error: null });
+    });
+
+    try {
+      render(<ClientGuestManager client={client} eventId="22222222-2222-4222-8222-222222222222" onChanged={onChanged} />);
+      expect(await screen.findByText("Ana Convidada")).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText("Filtrar por confirmação"), { target: { value: "confirmed" } });
+      fireEvent.click(screen.getByRole("button", { name: /Exportar lista CSV/ }));
+
+      expect(createObjectURL).toHaveBeenCalledOnce();
+      expect(click).toHaveBeenCalledOnce();
+      expect(exportedBlob).not.toBeNull();
+      const csv = await exportedBlob!.text();
+      expect(csv.charCodeAt(0)).toBe(0xFEFF);
+      expect(csv).toContain('"Nome";"Telefone";"E-mail";"RSVP";"Envio do convite";"Enviado em"');
+      expect(csv).toContain('"Bruno"');
+      expect(csv).toContain('"Confirmado"');
+      expect(csv).not.toContain('"Ana Convidada"');
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:celebrah-test");
+    } finally {
+      click.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
 });
