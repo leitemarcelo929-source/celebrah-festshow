@@ -31,8 +31,8 @@ function rsvpLabel(status: Guest["rsvp"]) {
   return "Pendente";
 }
 
-export default function ClientGuestManager({ client, eventId, onChanged }: {
-  client: SupabaseClient; eventId: string; onChanged: () => void;
+export default function ClientGuestManager({ client, eventId, onChanged, eventTitle = "seu evento", eventStartsAt = null }: {
+  client: SupabaseClient; eventId: string; onChanged: () => void; eventTitle?: string; eventStartsAt?: string | null;
 }) {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
@@ -154,6 +154,21 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
     }
   }
 
+  function sendWhatsAppReminder(guest: Guest) {
+    const digits = (guest.phone ?? "").replace(/\\D/g, "");
+    const international = digits.startsWith("55") ? digits : `55${digits}`;
+    if (international.length < 12 || international.length > 13) {
+      setError("Este contato precisa de um telefone válido com DDD para abrir o WhatsApp.");
+      return;
+    }
+    const dateText = eventStartsAt
+      ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "full", timeStyle: "short" }).format(new Date(eventStartsAt))
+      : "data a confirmar";
+    const firstName = guest.full_name.trim().split(/\\s+/)[0] || guest.full_name;
+    const reminder = `Olá, ${firstName}! Tudo bem? Estamos passando para lembrar do convite para ${eventTitle}, marcado para ${dateText}. Quando puder, confirme sua presença pelo convite que recebeu. Será um prazer contar com você!`;
+    window.open(`https://wa.me/${international}?text=${encodeURIComponent(reminder)}`, "_blank", "noopener,noreferrer");
+  }
+
   async function markInvitationSent(guest: Guest) {
     setSendingGuestId(guest.guest_id);
     setError(""); setMessage("");
@@ -195,7 +210,7 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
 
   return (
     <section className="client-guests-section">
-      <div className="client-guests-heading"><div><div className="auth-eyebrow">ORGANIZAÇÃO DA FESTA</div><h2>Lista de convidados</h2><p>Cadastre e atualize os contatos. A confirmação de presença é registrada pelo próprio convidado.</p></div><span>{guests.length} {guests.length === 1 ? "convidado" : "convidados"}</span></div>
+      <div className="client-guests-heading"><div><div className="auth-eyebrow">ORGANIZAÇÃO DA FESTA</div><h2>Lista de convidados</h2><p>Cadastre e atualize os contatos. A confirmação de presença é registrada pelo próprio convidado. Para quem ainda não respondeu, prepare um lembrete individual pelo WhatsApp.</p></div><span>{guests.length} {guests.length === 1 ? "convidado" : "convidados"}</span></div>
       {entitlement && <div className="client-guest-entitlement" aria-live="polite">
         <strong>Limite contratado: {entitlement.total_limit} convidados</strong>
         <span>{entitlement.registered_guests} cadastrados · {entitlement.remaining_guests} vagas disponíveis</span>
@@ -256,6 +271,10 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
           visibleGuests.map(guest => <article className="client-guest-row" key={guest.guest_id}>
             <div className="client-guest-main"><strong>{guest.full_name}</strong><span>{guest.phone || "Telefone não informado"}{guest.email ? ` · ${guest.email}` : ""}</span></div>
             <span className={`client-guest-rsvp rsvp-${guest.rsvp}`}>{rsvpLabel(guest.rsvp)}</span>
+            {guest.rsvp === "pending" && <div className="client-guest-reminder">
+              <span>Lembrete de confirmação</span>
+              <button type="button" disabled={!guest.phone?.trim()} onClick={() => sendWhatsAppReminder(guest)}>Preparar lembrete no WhatsApp</button>
+            </div>}
             <div className="client-guest-send-status">
               {guest.invitation_sent_at
                 ? <span>Envio registrado: {new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(guest.invitation_sent_at))}</span>
