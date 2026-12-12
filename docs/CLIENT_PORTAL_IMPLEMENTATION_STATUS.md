@@ -98,3 +98,7 @@ A aprovação do CI significa validação automatizada no ambiente isolado; não
 - Preparação de lembrete individual para convidados com RSVP pendente: abre WhatsApp com texto pré-preenchido. O contratante revisa e envia manualmente; não há disparo automático nem confirmação de entrega.
 - CI [48978850746, tentativa 2](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48978850746): **29/29 testes frontend**, build aprovado, type-check Deno aprovado, **5/5 Auth CAPTCHA E2E**, **53/53 Portal HTTP E2E** e todas as suítes pgTAP aprovadas.
 - A primeira tentativa apresentou falha transitória no fluxo HTTP; a repetição completa terminou com sucesso no mesmo commit.
+
+## Roteiro de homologação
+
+O checklist de bloqueios de ambiente, configuração e testes operacionais está em `docs/CLIENT_PORTAL_HOMOLOGATION_CHECKLIST.md`. A homologação segue pendente até existir projeto Supabase dedicado e configuração segura; nenhum projeto remoto foi alterado.
