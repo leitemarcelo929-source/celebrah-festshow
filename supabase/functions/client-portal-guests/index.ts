@@ -75,6 +75,19 @@ Deno.serve(async (req: Request) => {
       return response(req, 200, { guest: data[0] });
     }
 
+    if (body.action === "mark_invitation_sent") {
+      if (!uuid(body.guestId)) return response(req, 400, { error: "invalid_guest_data" });
+      const { data, error } = await auth.admin.rpc("portal_mark_client_guest_invitation_sent", {
+        p_user_id: auth.user.id,
+        p_event_id: body.eventId,
+        p_guest_id: body.guestId,
+      });
+      if (error || typeof data !== "string") {
+        return response(req, 404, { error: "guest_not_available" });
+      }
+      return response(req, 200, { invitation_sent_at: data });
+    }
+
     if (body.action === "request_addon") {
       if (typeof body.blockSize !== "number" || !Number.isInteger(body.blockSize) ||
           body.blockSize < 20 || (![20, 50, 100].includes(body.blockSize) && body.blockSize <= 100)) {
