@@ -112,7 +112,7 @@ describe("gerenciamento de convidados pelo contratante", () => {
   });
 
   it("ordena alfabeticamente e filtra convidados pela situação do RSVP", async () => {
-    const bruno = { ...guest, guest_id: "33333333-3333-4333-8333-333333333333", full_name: "Bruno", rsvp: "confirmed" };
+    const bruno = { ...guest, guest_id: "33333333-3333-4333-8333-333333333333", full_name: "Bruno", rsvp: "confirmed", invitation_sent_at: "2026-12-12T12:00:00.000Z" };
     invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
       if (options.body.action === "list") return Promise.resolve({ data: { guests: [bruno, guest], entitlement }, error: null });
       return Promise.resolve({ data: { guest }, error: null });
@@ -124,6 +124,13 @@ describe("gerenciamento de convidados pelo contratante", () => {
     fireEvent.change(screen.getByLabelText("Filtrar por confirmação"), { target: { value: "confirmed" } });
     expect(screen.getByText("Bruno")).toBeInTheDocument();
     expect(screen.queryByText("Ana Convidada")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Filtrar por confirmação"), { target: { value: "all" } });
+    fireEvent.change(screen.getByLabelText("Filtrar por envio"), { target: { value: "sent" } });
+    expect(screen.getByText("Bruno")).toBeInTheDocument();
+    expect(screen.queryByText("Ana Convidada")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Filtrar por envio"), { target: { value: "not_sent" } });
+    expect(screen.getByText("Ana Convidada")).toBeInTheDocument();
+    expect(screen.queryByText("Bruno")).not.toBeInTheDocument();
   });
 
   it("registra o envio manual do convite e atualiza o status exibido", async () => {
