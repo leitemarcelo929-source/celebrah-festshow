@@ -1,6 +1,6 @@
 # Especificação — portal individual do cliente CELEBRAH
 
-**Estado:** etapas 1–6 aprovadas no CI; etapa 7 em implementação na branch, com migração e fluxo inicial adicionados; CI pendente.
+**Estado:** etapas 1–7 implementadas na branch e aprovadas no CI 48969437296 em 12/12/2026. Homologação operacional e preços-base comerciais ainda pendentes.
 **Objetivo:** permitir que a pessoa que contratou um convite administre somente a lista de convidados do evento contratado.
 
 ## Separação obrigatória
@@ -62,7 +62,7 @@ A especificação técnica detalhada está em `docs/INVITATION_SEND_ENTITLEMENT_
 11. Duas inserções concorrentes na última vaga não podem ultrapassar o limite.
 12. Testes de duas empresas, dois clientes e dois eventos isolados.
 
-## Estado da etapa 7\n\nO portal consulta a capacidade contratada, mostra os blocos adicionais quando não há vagas e permite registrar uma solicitação. A equipe owner/admin/operator possui uma fila autenticada para consultar e ativar solicitações; viewer e contratantes não podem consultar nem ativar adicionais. O servidor bloqueia novos registros acima do limite e calcula o adicional em centavos inteiros com snapshot do preço-base. A migração e os testes novos ainda precisam passar no CI local antes de considerar a regra pronta.\n\n## Fora do primeiro release do portal
+## Estado da etapa 7\n\nO portal consulta a capacidade contratada, mostra os blocos adicionais quando não há vagas e permite registrar uma solicitação. A equipe owner/admin/operator possui uma fila autenticada para consultar e ativar solicitações; viewer e contratantes não podem consultar nem ativar adicionais. O servidor bloqueia novos registros acima do limite e calcula o adicional em centavos inteiros com snapshot do preço-base. CI 48969437296 aprovou 53 verificações HTTP E2E e 194 testes pgTAP, incluindo quantidade personalizada de +500 e liberação cumulativa. Preços-base comerciais ainda não foram aprovados/cadastrados.\n\n## Fora do primeiro release do portal
 
 - Disparo automático de WhatsApp.
 - Cobranças e pagamentos online.
@@ -73,3 +73,14 @@ A especificação técnica detalhada está em `docs/INVITATION_SEND_ENTITLEMENT_
 ## Critério de liberação
 
 O portal só será liberado após criação, envio manual, aceite, confirmação de e-mail, revogação, isolamento RLS, cálculo comercial, ativação de adicionais, bloqueio de excesso e atualização da lista terem sido testados ponta a ponta em ambiente local. Não publicar nem anunciar antes disso.
+
+
+## Pendências de homologação
+
+- Provisionar ambiente Supabase dedicado de homologação, sem vincular o banco do convite Minecraft e sem usar produção.
+- Configurar URL pública, CAPTCHA, Auth e redirecionamentos; não desativar proteção antirobô.
+- Definir procedimento seguro para provisionar o primeiro usuário interno com membership `owner`; cadastro público não concede autorização administrativa.
+- Aprovar e cadastrar os preços-base dos pacotes antes de liberar solicitações de adicionais.
+- Executar testes manuais de cadastro, confirmação de e-mail, login, recuperação, convite, CRUD, revogação e ativação de adicionais nesse ambiente.
+
+A aprovação do CI local não substitui esses passos e não autoriza publicação.
