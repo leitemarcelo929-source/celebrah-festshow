@@ -143,3 +143,12 @@ commit;
 Pós-execução: sair e entrar novamente no painel, confirmar que somente a conta indicada recebe o espaço interno; testar uma segunda conta sem membership e confirmar que continua bloqueada; revisar o registro em `activity_logs`. Se houver qualquer erro, interromper e investigar — não remover RLS nem conceder permissões amplas como atalho.
 
 **Status:** roteiro documental preparado; não executado. Nenhum projeto Supabase remoto foi criado ou alterado. Não executar até que o projeto de homologação esteja pronto e os valores tenham sido revisados.
+
+
+## Verificação do ambiente Supabase — 12/12/2026
+
+A consulta de organizações/projetos conectados encontrou somente a organização `Convite Minecraft` e o projeto `convite-minecraft` (referência `rptdudesqggjlmlizxiv`), atualmente com status `INACTIVE`. Esse projeto não deve ser reutilizado para a CELEBRAH: ele pertence ao fluxo do convite Minecraft e misturar homologação administrativa com esse ambiente criaria risco de dados e configuração cruzados.
+
+Não foi encontrado projeto nem organização Supabase separados para homologação da CELEBRAH. Portanto, nenhuma migration, conta, tenant ou configuração remota foi criada/aplicada. O próximo pré-requisito é criar/selecionar uma organização Supabase exclusiva para CELEBRAH e confirmar o plano/custo antes de criar qualquer projeto hospedado. Enquanto isso, a validação continua no Supabase local descartável do GitHub Actions.
+
+Nota de plataforma: o changelog oficial registra que, desde 30/10/2026, novas tabelas do schema `public` não são expostas automaticamente à Data API; a configuração explícita de grants/exposição deve ser revisada no projeto de homologação, sem ampliar permissões por conveniência. Também houve mudança de CLI v3 para comportamento local por padrão e confirmação para alterações hospedadas. Referência: https://supabase.com/changelog?types=breaking-change
