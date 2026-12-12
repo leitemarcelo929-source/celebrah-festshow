@@ -20,7 +20,7 @@ type Guest = {
   phone: string | null;
   email: string | null;
   rsvp: "pending" | "confirmed" | "declined" | "maybe";
-  responded_at: string | null;
+  responded_at: string | null;\n  invitation_sent_at?: string | null;
 };
 
 function rsvpLabel(status: Guest["rsvp"]) {
@@ -35,7 +35,7 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
 }) {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
-  const [requestingAddon, setRequestingAddon] = useState<number | null>(null);
+  const [requestingAddon, setRequestingAddon] = useState<number | null>(null);\n  const [sendingGuestId, setSendingGuestId] = useState<string | null>(null);
   const [customAddonSize, setCustomAddonSize] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -150,6 +150,26 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
     }
   }
 
+  async function markInvitationSent(guest: Guest) {
+    setSendingGuestId(guest.guest_id);
+    setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await client.functions.invoke("client-portal-guests", {
+        body: { action: "mark_invitation_sent", eventId, guestId: guest.guest_id },
+      });
+      if (invokeError || typeof data?.invitation_sent_at !== "string") {
+        setError("Não foi possível registrar o envio deste convite.");
+        return;
+      }
+      setMessage("Envio registrado. Esta marcação confirma o registro manual, não a entrega pelo WhatsApp.");
+      await loadGuests();
+    } catch {
+      setError("Não foi possível registrar o envio deste convite.");
+    } finally {
+      setSendingGuestId(null);
+    }
+  }
+
   async function deleteGuest(guest: Guest) {
     if (!window.confirm(`Deseja excluir ${guest.full_name} da lista?`)) return;
     setError(""); setMessage("");
@@ -229,6 +249,14 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
           visibleGuests.map(guest => <article className="client-guest-row" key={guest.guest_id}>
             <div className="client-guest-main"><strong>{guest.full_name}</strong><span>{guest.phone || "Telefone não informado"}{guest.email ? ` · ${guest.email}` : ""}</span></div>
             <span className={`client-guest-rsvp rsvp-${guest.rsvp}`}>{rsvpLabel(guest.rsvp)}</span>
+            <div className="client-guest-send-status">
+              {guest.invitation_sent_at
+                ? <span>Envio registrado: {new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(guest.invitation_sent_at))}</span>
+                : <span>Convite ainda não marcado como enviado</span>}
+              <button type="button" disabled={sendingGuestId !== null} onClick={() => void markInvitationSent(guest)}>
+                {sendingGuestId === guest.guest_id ? "Registrando…" : guest.invitation_sent_at ? "Registrar reenvio" : "Registrar envio"}
+              </button>
+            </div>
             <div className="client-guest-actions"><button type="button" onClick={() => editGuest(guest)}>Editar</button><button type="button" onClick={() => void deleteGuest(guest)}>Excluir</button></div>
           </article>)}
       </div>
