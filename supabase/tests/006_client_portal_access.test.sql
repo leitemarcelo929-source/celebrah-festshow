@@ -421,10 +421,10 @@ select ok(not has_function_privilege('authenticated',
   'public.portal_mark_client_guest_invitation_sent(uuid,uuid,uuid)', 'EXECUTE'),
   'contratante não executa diretamente a função de registro de envio');
 select lives_ok(
-  $select public.portal_mark_client_guest_invitation_sent(
+  $q$select public.portal_mark_client_guest_invitation_sent(
     'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
     'dddddddd-0000-4000-8000-000000000003',
-    (select guest_id from portal_guest_one))$,
+    (select guest_id from portal_guest_one))$q$,
   'contratante autorizado registra envio manual do próprio evento');
 select is(
   (select invitation_sent_at is not null from public.portal_list_client_guests(
