@@ -2,12 +2,12 @@
 
 **Branch:** `feat/client-portal-access-sequence`  
 **PR:** [#15 — Implementar portal individual do contratante e isolamento por evento](https://github.com/leitemarcelo929-source/celebrah-festshow/pull/15)  
-**Última validação CI:** [execução 48969437296](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48969437296) — sucesso em 12/12/2026.  
+**Última validação CI:** [execução 48978850746, tentativa 2](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48978850746) — sucesso em 12/12/2026 às 13:26 UTC.  
 **Ambiente:** desenvolvimento isolado e Supabase local/CI.
 
 ## Estado atual
 
-As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI indicada acima. A etapa 7 cobre limite inicial, cálculo de adicionais, solicitação pelo contratante, fila interna de aprovação e ativação pela equipe autorizada. A validação técnica inclui 25 testes de frontend, 5 verificações Auth CAPTCHA E2E, 53 verificações HTTP E2E e 194 testes pgTAP.
+As etapas 1 a 7 estão implementadas na branch. A validação mais recente aprovou 29 testes de frontend em 8 arquivos, 5 verificações Auth CAPTCHA E2E, 53 verificações HTTP E2E e todas as suítes pgTAP. A etapa 7 cobre limite inicial, cálculo de adicionais, solicitação pelo contratante, fila interna de aprovação e ativação pela equipe autorizada. Também foram incluídos busca/filtros de convidados, exportação CSV alfabética, registro manual de envio e preparação de lembrete individual pelo WhatsApp.
 
 **A aprovação no CI não equivale à liberação comercial.** Ainda falta revisão operacional ponta a ponta em ambiente de homologação controlado, com contas reais de teste e configuração de preço-base de pacote. Não publicar, mesclar ou enviar links reais antes dessa revisão.
 
@@ -21,7 +21,7 @@ As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI 
 | 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados em HTTP E2E |
 | 5 | Consulta das confirmações | Implementada e aprovada em pgTAP/HTTP E2E |
 | 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP/HTTP E2E |
-| 7 | Limite inicial de 150 convidados e adicionais de 20/50/100 ou quantidade personalizada acima de 100 | Implementada e aprovada no CI 48969437296 |
+| 7 | Limite inicial de 150 convidados e adicionais de 20/50/100 ou quantidade personalizada acima de 100 | Implementada e aprovada no CI 48978850746 |
 
 ## Regra comercial aprovada para a etapa 7
 
@@ -54,9 +54,9 @@ As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI 
 - Aprovação do adicional valida novamente o papel da equipe no banco.
 - Página institucional `index.html` permanece intocada.
 
-## Resultado da execução CI 48969437296
+## Resultado da execução CI 48978850746 — tentativa 2
 
-- Testes do frontend: **25/25 em 8 arquivos aprovados**.
+- Testes do frontend: **29/29 em 8 arquivos aprovados**.
 - Build do painel administrativo: aprovado.
 - Type-check Deno das Edge Functions e dos testes E2E: aprovado.
 - Migrações aplicadas somente no banco Supabase local do CI: aprovado.
@@ -64,7 +64,8 @@ As etapas 1 a 7 estão implementadas na branch e passaram pela execução de CI 
 - Portal HTTP E2E: **53/53 verificações aprovadas**, incluindo isolamento entre empresas/eventos, CRUD, limite inicial, adicionais de 20/50/100, quantidade personalizada de +500, ativação e capacidade acima do antigo teto de 320.
 - pgTAP: **194 testes em 7 arquivos aprovados**, incluindo as suítes de acesso ao portal e adicionais.
 - Job principal: sucesso; ambiente Supabase local encerrado ao final.
-- Artefato do relatório: [celebrah-database-test-report](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48969437296/artifacts/16614976153).
+- A repetição da execução push confirmou sucesso integral; a tentativa 1 havia falhado no teste HTTP inicial, e a tentativa 2 passou sem alterações adicionais no código.
+- Artefato do relatório: consultar a execução [48978850746](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48978850746).
 
 A etapa “Versionar lockfile do painel” foi ignorada (skipped), sem falha no job principal.
 
@@ -87,3 +88,13 @@ A aprovação do CI significa validação automatizada no ambiente isolado; não
 - O contratante ainda precisa revisar e pressionar Enviar no próprio WhatsApp. Nenhuma mensagem é disparada automaticamente e nenhum serviço pago, agendador, cron ou provedor externo foi adicionado.
 - A ação não altera RSVP nem registra que o lembrete foi efetivamente enviado; abrir o WhatsApp não comprova envio ou entrega. O botão fica indisponível sem telefone.
 - Teste automatizado foi acrescentado para conferir telefone, evento e conteúdo do link. A execução de CI desta alteração ainda precisa ser concluída antes de considerar a inclusão testada.
+
+
+## Inclusões validadas — gestão de convidados e lembretes (12/12/2026)
+
+- Busca por nome e filtros por RSVP e situação de envio.
+- Exportação CSV em ordem alfabética, respeitando os filtros aplicados, com dados de contato, RSVP, situação de envio e data/hora do registro.
+- Controle manual individual: registrar envio ou reenvio, com data/hora e trilha de auditoria no banco. O registro depende da ação do contratante e não comprova entrega pelo WhatsApp.
+- Preparação de lembrete individual para convidados com RSVP pendente: abre WhatsApp com texto pré-preenchido. O contratante revisa e envia manualmente; não há disparo automático nem confirmação de entrega.
+- CI [48978850746, tentativa 2](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48978850746): **29/29 testes frontend**, build aprovado, type-check Deno aprovado, **5/5 Auth CAPTCHA E2E**, **53/53 Portal HTTP E2E** e todas as suítes pgTAP aprovadas.
+- A primeira tentativa apresentou falha transitória no fluxo HTTP; a repetição completa terminou com sucesso no mesmo commit.
