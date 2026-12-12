@@ -101,7 +101,7 @@ export default function ClientEventHome({ client, onSignOut, notice = "" }: {
           </div>
           <div className="client-event-next"><strong>Lista e confirmações</strong><p>Gerencie seus contatos abaixo. O status de presença é atualizado pelo próprio convidado e fica disponível para consulta nesta área.</p></div>
         </article>}
-        {selected && <ClientGuestManager client={client} eventId={selected.event_id} onChanged={() => setRefreshKey(value => value + 1)} /> }
+        {selected && <ClientGuestManager client={client} eventId={selected.event_id} eventTitle={selected.title} eventStartsAt={selected.starts_at} onChanged={() => setRefreshKey(value => value + 1)} /> }
       </section>
       <footer className="client-portal-footer">CELEBRAH FESTSHOW · ACESSO INDIVIDUAL E PROTEGIDO</footer>
     </main>
