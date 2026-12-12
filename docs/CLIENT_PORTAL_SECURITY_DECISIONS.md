@@ -58,3 +58,88 @@ CI 48969437296 aprovado: 25/25 testes de frontend, Auth CAPTCHA E2E 5/5, Portal 
 ## Bloqueio para primeiro acesso administrativo
 
 O painel interno autentica usuários por Supabase Auth, mas a autenticação sozinha não concede papel `owner` nem membership. O componente `PendingWorkspace` mantém a conta autenticada sem autorização fora do painel. Não habilitar autoelevação, cadastro público como owner, grant amplo ou credenciais privilegiadas no navegador. Antes de criar a primeira conta administrativa, preparar um procedimento de bootstrap controlado em um projeto Supabase dedicado de homologação: conta confirmada, tenant CELEBRAH criado, membership `owner` associado ao UUID autenticado por operação administrativa server-side/auditável, CAPTCHA e URLs de retorno configurados. Até existir esse ambiente, o cadastro/login não pode ser considerado utilizável e nenhum usuário deve tentar criar conta real.
+
+
+## Procedimento de bootstrap administrativo — roteiro preparado, ainda não executado
+
+Este procedimento concede o papel interno `owner` somente à conta confirmada indicada manualmente. Ele **não** concede acesso de contratante a eventos; esse acesso continua dependendo do convite individual descrito acima.
+
+Pré-condições obrigatórias:
+- Criar um projeto Supabase separado, dedicado à homologação, sem dados reais e sem vínculo com o convite Minecraft.
+- Aplicar as migrations da branch nesse projeto após revisão.
+- Criar a conta pelo fluxo Auth do painel e confirmar o e-mail.
+- Abrir o SQL Editor autenticado como administrador do projeto (nunca executar pelo navegador do painel).
+- Substituir os três valores de configuração abaixo por dados revisados. O slug deve ser exclusivo.
+- Fazer backup/exportação do projeto de homologação antes da execução.
+
+SQL de execução única, com verificações e sem credenciais embutidas:
+
+```sql
+begin;
+
+do $bootstrap$
+declare
+  p_email text := lower(btrim('SUBSTITUIR_PELO_EMAIL_CONFIRMADO'));
+  p_tenant_name text := 'CELEBRAH FESTSHOW';
+  p_tenant_slug text := 'celebrah-festshow-hml';
+  v_user_id uuid;
+  v_tenant_id uuid;
+  v_role public.member_role;
+begin
+  if p_email = ''
+     or p_email = 'substituir_pelo_email_confirmado'
+     or position('@' in p_email) < 2 then
+    raise exception 'Informe um e-mail válido e confirmado.';
+  end if;
+
+  select id into v_user_id
+  from auth.users
+  where lower(email) = p_email
+    and email_confirmed_at is not null;
+
+  if v_user_id is null then
+    raise exception 'Conta não encontrada ou e-mail ainda não confirmado.';
+  end if;
+
+  if p_tenant_name = '' or p_tenant_slug = ''
+     or p_tenant_slug = 'substituir-slug-unico' then
+    raise exception 'Nome e slug do espaço de trabalho são obrigatórios.';
+  end if;
+
+  insert into public.tenants (name, slug)
+  values (p_tenant_name, p_tenant_slug)
+  on conflict (slug) do update
+    set name = excluded.name
+  returning id into v_tenant_id;
+
+  select role into v_role
+  from public.memberships
+  where tenant_id = v_tenant_id and user_id = v_user_id;
+
+  if v_role is not null and v_role <> 'owner' then
+    raise exception 'A conta já possui vínculo com outro papel; revisão manual necessária.';
+  end if;
+
+  if v_role is null then
+    insert into public.memberships (tenant_id, user_id, role)
+    values (v_tenant_id, v_user_id, 'owner');
+  end if;
+
+  insert into public.activity_logs
+    (tenant_id, actor_user_id, entity_type, entity_id, action, details)
+  values
+    (v_tenant_id, v_user_id, 'membership', null,
+     'bootstrap_owner_granted',
+     jsonb_build_object('method', 'controlled_sql_bootstrap'));
+
+  raise notice 'Bootstrap concluído. Tenant ID: %, User ID: %',
+    v_tenant_id, v_user_id;
+end;
+$bootstrap$;
+
+commit;
+```
+
+Pós-execução: sair e entrar novamente no painel, confirmar que somente a conta indicada recebe o espaço interno; testar uma segunda conta sem membership e confirmar que continua bloqueada; revisar o registro em `activity_logs`. Se houver qualquer erro, interromper e investigar — não remover RLS nem conceder permissões amplas como atalho.
+
+**Status:** roteiro documental preparado; não executado. Nenhum projeto Supabase remoto foi criado ou alterado. Não executar até que o projeto de homologação esteja pronto e os valores tenham sido revisados.
