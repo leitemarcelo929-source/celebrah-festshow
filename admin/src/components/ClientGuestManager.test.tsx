@@ -155,6 +155,20 @@ describe("gerenciamento de convidados pelo contratante", () => {
     expect(screen.getByRole("button", { name: "Registrar reenvio" })).toBeInTheDocument();
   });
 
+  it("prepara lembrete individual no WhatsApp somente para RSVP pendente", async () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    render(<ClientGuestManager client={client} eventId="22222222-2222-4222-8222-222222222222"
+      eventTitle="Festa da Ana" eventStartsAt="2027-03-10T18:00:00.000Z" onChanged={onChanged} />);
+    expect(await screen.findByText("Ana Convidada")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Preparar lembrete no WhatsApp" }));
+    expect(open).toHaveBeenCalledOnce();
+    const [url] = open.mock.calls[0];
+    expect(url).toContain("https://wa.me/5521999990000?text=");
+    expect(decodeURIComponent(String(url))).toContain("Festa da Ana");
+    expect(decodeURIComponent(String(url))).toContain("confirme sua presença pelo convite que recebeu");
+    open.mockRestore();
+  });
+
   it("confirma exclusão e atualiza a lista", async () => {
     invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
       if (options.body.action === "list") return Promise.resolve({ data: { guests: [guest], entitlement }, error: null });
