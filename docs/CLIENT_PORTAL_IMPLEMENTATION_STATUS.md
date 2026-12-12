@@ -79,3 +79,11 @@ A aprovação do CI significa validação automatizada no ambiente isolado; não
 5. Só depois da aprovação operacional decidir sobre configuração no Supabase remoto e publicação.
 
 **Proteção atual:** nenhuma migração foi aplicada em projeto remoto; PR #15 permanece em rascunho; nada foi mesclado ou publicado; `index.html` não foi alterado.
+
+## Inclusão seguinte — lembretes manuais pelo portal do contratante (12/12/2026)
+
+- O painel passou a oferecer, para cada convidado com RSVP pendente, a ação **Preparar lembrete no WhatsApp**.
+- A ação abre uma conversa individual do WhatsApp Web/aplicativo com texto pré-preenchido, usando o telefone cadastrado, o nome do convidado, o título e a data do evento.
+- O contratante ainda precisa revisar e pressionar Enviar no próprio WhatsApp. Nenhuma mensagem é disparada automaticamente e nenhum serviço pago, agendador, cron ou provedor externo foi adicionado.
+- A ação não altera RSVP nem registra que o lembrete foi efetivamente enviado; abrir o WhatsApp não comprova envio ou entrega. O botão fica indisponível sem telefone.
+- Teste automatizado foi acrescentado para conferir telefone, evento e conteúdo do link. A execução de CI desta alteração ainda precisa ser concluída antes de considerar a inclusão testada.
