@@ -1,6 +1,6 @@
 # Decisões de implementação — portal individual do cliente
 
-**Estado:** decisões técnicas em implementação local; etapas 1–6 implementadas e aprovadas no CI local; etapa 7 comercial pendente. Nenhum link foi liberado.
+**Estado:** portal do contratante e adicionais implementados na branch de desenvolvimento; CI 48969437296 aprovado em 12/12/2026. Homologação operacional, bootstrap seguro do primeiro administrador e preços comerciais aprovados continuam pendentes. Nenhum link foi liberado.
 **Branch:** `feat/client-portal-access-sequence`
 
 ## Decisões fechadas
@@ -48,8 +48,13 @@ Todas as funções devem validar JWT no servidor, rejeitar origem inesperada, li
 4. **Convidados:** CRUD server-side de nome, telefone e e-mail; RSVP e notas internas não podem ser alterados.
 5. **Confirmações:** lista e totais de RSVP em modo somente leitura.
 6. **Isolamento:** testes pgTAP com duas empresas e HTTP E2E com contas/eventos separados.
-7. **Pacotes:** permanece bloqueado até confirmar os limites exatos e a definição operacional de convite enviado. Não inferir limite de order_items.quantity.
+7. **Pacotes/adicionais:** limite inicial de 150 convidados e adicionais de 20, 50, 100 ou quantidade personalizada acima de 100 implementados; descontos de 0%, 15% e 30% conforme regra aprovada. CI 48969437296 aprovou a implementação automatizada. Os preços-base comerciais ainda precisam ser aprovados/cadastrados; sem isso, o sistema bloqueia solicitações com preço zero.
 
-CI #420 aprovado: 77/77 assertions do portal, 167/167 testes pgTAP totais, Auth CAPTCHA 5/5, HTTP E2E 35/35, testes de interface, Deno e build passaram. A aprovação técnica cobre as etapas 1–6; a etapa 7 permanece bloqueada pelas regras comerciais.
+CI 48969437296 aprovado: 25/25 testes de frontend, Auth CAPTCHA E2E 5/5, Portal HTTP E2E 53/53 e pgTAP 194/194 em 7 arquivos; build e type-check também passaram. A validação ocorreu exclusivamente em Supabase local isolado no GitHub Actions. Isso não configura ambiente hospedado nem homologação operacional.
 
 **Não fazer:** grant direto ao contratante nas tabelas operacionais, política RLS ampla para `authenticated`, tenant por evento, token persistido em texto puro, envio automático pago, conexão remota, merge ou publicação sem autorização.
+
+
+## Bloqueio para primeiro acesso administrativo
+
+O painel interno autentica usuários por Supabase Auth, mas a autenticação sozinha não concede papel `owner` nem membership. O componente `PendingWorkspace` mantém a conta autenticada sem autorização fora do painel. Não habilitar autoelevação, cadastro público como owner, grant amplo ou credenciais privilegiadas no navegador. Antes de criar a primeira conta administrativa, preparar um procedimento de bootstrap controlado em um projeto Supabase dedicado de homologação: conta confirmada, tenant CELEBRAH criado, membership `owner` associado ao UUID autenticado por operação administrativa server-side/auditável, CAPTCHA e URLs de retorno configurados. Até existir esse ambiente, o cadastro/login não pode ser considerado utilizável e nenhum usuário deve tentar criar conta real.
