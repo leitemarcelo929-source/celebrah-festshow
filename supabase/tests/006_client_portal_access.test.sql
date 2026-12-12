@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — contrato de segurança do portal individual do cliente.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(77);
+select plan(83);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -414,6 +414,36 @@ select lives_ok(
   'contratante autorizado cria convidado no próprio evento');
 select is((select rsvp from portal_guest_one), 'pending',
   'novo convidado começa pendente e o contratante não escolhe o RSVP');
+select ok(has_function_privilege('service_role',
+  'public.portal_mark_client_guest_invitation_sent(uuid,uuid,uuid)', 'EXECUTE'),
+  'backend pode registrar envio manual do convite');
+select ok(not has_function_privilege('authenticated',
+  'public.portal_mark_client_guest_invitation_sent(uuid,uuid,uuid)', 'EXECUTE'),
+  'contratante não executa diretamente a função de registro de envio');
+select lives_ok(
+  $select public.portal_mark_client_guest_invitation_sent(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    'dddddddd-0000-4000-8000-000000000003',
+    (select guest_id from portal_guest_one))$,
+  'contratante autorizado registra envio manual do próprio evento');
+select is(
+  (select invitation_sent_at is not null from public.portal_list_client_guests(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    'dddddddd-0000-4000-8000-000000000003')
+   where guest_id=(select guest_id from portal_guest_one)),
+  true, 'lista retorna a data do envio registrado');
+select ok(exists(
+  select 1 from public.activity_logs
+  where tenant_id='dddddddd-0000-4000-8000-000000000001'
+    and entity_type='guest' and entity_id=(select guest_id from portal_guest_one)
+    and action='invitation_marked_sent'
+), 'registro do envio gera trilha de auditoria');
+select throws_ok(
+  $select public.portal_mark_client_guest_invitation_sent(
+    'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
+    'dddddddd-0000-4000-8000-000000000004',
+    (select guest_id from portal_guest_one))$,
+  'P0001', 'event_not_available', 'envio não pode ser registrado fora do evento autorizado');
 select lives_ok(
   $$create temporary table portal_guest_updated on commit drop as
     select * from public.portal_update_client_guest(
