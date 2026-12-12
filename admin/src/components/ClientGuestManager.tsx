@@ -20,7 +20,8 @@ type Guest = {
   phone: string | null;
   email: string | null;
   rsvp: "pending" | "confirmed" | "declined" | "maybe";
-  responded_at: string | null;\n  invitation_sent_at?: string | null;
+  responded_at: string | null;
+  invitation_sent_at?: string | null;
 };
 
 function rsvpLabel(status: Guest["rsvp"]) {
@@ -35,7 +36,8 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
 }) {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
-  const [requestingAddon, setRequestingAddon] = useState<number | null>(null);\n  const [sendingGuestId, setSendingGuestId] = useState<string | null>(null);
+  const [requestingAddon, setRequestingAddon] = useState<number | null>(null);
+  const [sendingGuestId, setSendingGuestId] = useState<string | null>(null);
   const [customAddonSize, setCustomAddonSize] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -57,8 +59,8 @@ export default function ClientGuestManager({ client, eventId, onChanged }: {
   function exportGuestsCsv() {
     const headers = ["Nome", "Telefone", "E-mail", "RSVP"];
     const rows = visibleGuests.map(guest => [guest.full_name, guest.phone ?? "", guest.email ?? "", rsvpLabel(guest.rsvp)]);
-    const csv = [headers, ...rows].map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(";")).join("\\r\\n");
-    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const csv = [headers, ...rows].map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(";")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
