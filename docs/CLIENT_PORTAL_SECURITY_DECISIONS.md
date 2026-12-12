@@ -1,6 +1,6 @@
 # Decisões de implementação — portal individual do cliente
 
-**Estado:** portal do contratante e adicionais implementados na branch de desenvolvimento; CI 48969437296 aprovado em 12/12/2026. Homologação operacional, bootstrap seguro do primeiro administrador e preços comerciais aprovados continuam pendentes. Nenhum link foi liberado.
+**Estado em 12/12/2026:** portal do contratante e adicionais implementados na branch de desenvolvimento; CI 48978850746 (tentativa 2) aprovado. A execução de PR 48984617055 para o commit mais recente está pendente, sem resultado final. Homologação operacional, bootstrap seguro do primeiro administrador e preços comerciais aprovados continuam pendentes. Nenhum link foi liberado.
 **Branch:** `feat/client-portal-access-sequence`
 
 ## Decisões fechadas
@@ -48,9 +48,9 @@ Todas as funções devem validar JWT no servidor, rejeitar origem inesperada, li
 4. **Convidados:** CRUD server-side de nome, telefone e e-mail; RSVP e notas internas não podem ser alterados.
 5. **Confirmações:** lista e totais de RSVP em modo somente leitura.
 6. **Isolamento:** testes pgTAP com duas empresas e HTTP E2E com contas/eventos separados.
-7. **Pacotes/adicionais:** limite inicial de 150 convidados e adicionais de 20, 50, 100 ou quantidade personalizada acima de 100 implementados; descontos de 0%, 15% e 30% conforme regra aprovada. CI 48969437296 aprovou a implementação automatizada. Os preços-base comerciais ainda precisam ser aprovados/cadastrados; sem isso, o sistema bloqueia solicitações com preço zero.
+7. **Pacotes/adicionais:** limite inicial de 150 convidados e adicionais de 20, 50, 100 ou quantidade personalizada acima de 100 implementados; descontos de 0%, 15% e 30% conforme regra aprovada. CI 48978850746 (tentativa 2) aprovou a implementação automatizada. Os preços-base comerciais ainda precisam ser aprovados/cadastrados; sem isso, o sistema bloqueia solicitações com preço zero.
 
-CI 48969437296 aprovado: 25/25 testes de frontend, Auth CAPTCHA E2E 5/5, Portal HTTP E2E 53/53 e pgTAP 194/194 em 7 arquivos; build e type-check também passaram. A validação ocorreu exclusivamente em Supabase local isolado no GitHub Actions. Isso não configura ambiente hospedado nem homologação operacional.
+CI 48978850746 (tentativa 2) aprovado: 29/29 testes de frontend em 8 arquivos, Auth CAPTCHA E2E 5/5, Portal HTTP E2E 53/53 e pgTAP 194/194 em 7 arquivos; build e type-check também passaram. A validação ocorreu exclusivamente em Supabase local isolado no GitHub Actions. A execução de PR 48984617055, associada ao commit mais recente, permanece pendente e ainda não substitui essa aprovação anterior. Isso não configura ambiente hospedado nem homologação operacional.
 
 **Não fazer:** grant direto ao contratante nas tabelas operacionais, política RLS ampla para `authenticated`, tenant por evento, token persistido em texto puro, envio automático pago, conexão remota, merge ou publicação sem autorização.
 
@@ -147,7 +147,7 @@ Pós-execução: sair e entrar novamente no painel, confirmar que somente a cont
 
 ## Verificação do ambiente Supabase — 12/12/2026
 
-A consulta de organizações/projetos conectados encontrou somente a organização `Convite Minecraft` e o projeto `convite-minecraft` (referência `rptdudesqggjlmlizxiv`), atualmente com status `INACTIVE`. Esse projeto não deve ser reutilizado para a CELEBRAH: ele pertence ao fluxo do convite Minecraft e misturar homologação administrativa com esse ambiente criaria risco de dados e configuração cruzados.
+A consulta somente leitura de organizações/projetos conectados em 12/12/2026 encontrou somente a organização `Convite Minecraft` e o projeto `convite-minecraft` (referência `rptdudesqggjlmlizxiv`), com status `ACTIVE_HEALTHY`, região `us-east-1` e PostgreSQL 17.11. Esse projeto não deve ser reutilizado para a CELEBRAH: ele pertence ao fluxo do convite Minecraft e misturar homologação administrativa com esse ambiente criaria risco de dados e configuração cruzados.
 
 Não foi encontrado projeto nem organização Supabase separados para homologação da CELEBRAH. Portanto, nenhuma migration, conta, tenant ou configuração remota foi criada/aplicada. O próximo pré-requisito é criar/selecionar uma organização Supabase exclusiva para CELEBRAH e confirmar o plano/custo antes de criar qualquer projeto hospedado. Enquanto isso, a validação continua no Supabase local descartável do GitHub Actions.
 
