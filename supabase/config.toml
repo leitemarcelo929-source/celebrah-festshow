@@ -25,3 +25,25 @@ enabled = false
 enabled = true
 provider = "turnstile"
 secret = "1x0000000000000000000000000000000AA"
+
+# Funções de acesso individual do contratante: JWT obrigatório no gateway.
+[functions.create-client-portal-invite]
+verify_jwt = true
+
+[functions.accept-client-portal-invite]
+verify_jwt = true
+
+[functions.revoke-client-portal-access]
+verify_jwt = true
+
+[functions.client-portal-event]
+verify_jwt = true
+
+[functions.client-portal-guests]
+verify_jwt = true
+
+[functions.activate-client-guest-addon]
+verify_jwt = true
+
+[functions.manage-client-guest-addons]
+verify_jwt = true

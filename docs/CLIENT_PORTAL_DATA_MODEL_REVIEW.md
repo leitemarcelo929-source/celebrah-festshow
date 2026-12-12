@@ -1,7 +1,7 @@
 # Revisão técnica — portal individual do cliente
 
-**Estado:** análise do esquema existente; não cria tabelas, políticas ou migrações.  
-**Branch de trabalho:** `feat/admin-frontend-shell`  
+**Estado:** análise convertida em implementação local nas migrações do portal; validação CI final pendente.  
+**Branch de trabalho:** `feat/client-portal-access-sequence`  
 **Objetivo:** registrar os pontos que precisam ser resolvidos antes de implementar o acesso do contratante ao evento.
 
 ## 1. Estrutura já existente
@@ -17,17 +17,9 @@ A migração `20261128150000_initial_core.sql` já contém:
 
 Portanto, não é necessário criar outro cadastro de cliente, evento ou convidado para começar o portal. O vínculo adicional deve autorizar uma identidade Auth a acessar somente um evento específico.
 
-## 2. Lacunas de autorização identificadas
+## 2. Lacunas de autorização e implementação
 
-As políticas atuais de leitura de `events` e `guests` autorizam membros da empresa pelo `tenant_id`. Não existe ainda uma autorização individual por evento para contratantes.
-
-As políticas de escrita de `guests` são destinadas à equipe (`owner`, `admin`, `operator`). Não existe política ou função para o portal.
-
-O modelo atual também não possui:
-- tabela de convites individuais para o portal;
-- tabela de associação entre usuário Auth e evento autorizado;
-- validade, uso único ou revogação do convite;
-- verificação de limite de convidados pelo pacote contratado.
+As políticas originais continuam destinadas à equipe. Para contratantes, a branch acrescenta tabelas privadas de convite e associação individual por evento, além de funções backend-only para criar, aceitar, revogar, listar eventos e administrar convidados. O contratante não recebe membership nem acesso direto às tabelas operacionais.
 
 ## 3. Bloqueio importante: dados internos nas mesmas linhas
 
@@ -70,6 +62,6 @@ Antes da implementação, definir uma fonte de verdade versionada para a quantid
 9. Equipe mantém o acesso administrativo esperado.
 10. Tudo é testado em Supabase local/CI, com duas empresas, dois clientes e eventos distintos.
 
-## 7. Próxima etapa segura
+## 7. Situação e próxima etapa segura
 
-Desenhar a migração e as funções a partir deste diagnóstico, depois revisar o SQL, as políticas RLS e os testes antes de criar qualquer migração. Nenhuma conexão remota, publicação, cobrança ou link de cliente faz parte desta etapa.
+As migrações e Edge Functions agora existem somente na branch de desenvolvimento e são validadas em Supabase local/CI. A leitura e o CRUD do portal usam allowlists de campos e verificam a associação ativa em cada operação. A etapa comercial de limites permanece bloqueada até a definição exata de quantidades por pacote e da regra operacional de convite enviado. Nenhuma conexão remota, publicação, cobrança ou link real de cliente faz parte desta etapa.

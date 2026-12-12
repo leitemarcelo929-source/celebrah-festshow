@@ -2,9 +2,9 @@ name: Database contract tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/client-portal-access-sequence]
   pull_request:
-    branches: [main, fix/order-item-snapshot-immutability]
+    branches: [main, fix/order-item-snapshot-immutability, feat/admin-frontend-shell]
   workflow_dispatch:
 
 permissions:
@@ -58,6 +58,17 @@ jobs:
       - name: Type-check local Auth CAPTCHA E2E
         run: deno check scripts/auth-local-e2e.ts
 
+      - name: Type-check client portal Edge Functions
+        run: |
+          deno check supabase/functions/_shared/portal.ts
+          deno check supabase/functions/create-client-portal-invite/index.ts
+          deno check supabase/functions/accept-client-portal-invite/index.ts
+          deno check supabase/functions/revoke-client-portal-access/index.ts
+          deno check supabase/functions/client-portal-event/index.ts
+          deno check supabase/functions/client-portal-guests/index.ts
+          deno check supabase/functions/activate-client-guest-addon/index.ts
+          deno check supabase/functions/manage-client-guest-addons/index.ts
+
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
@@ -83,6 +94,35 @@ jobs:
           export API_URL ANON_KEY SERVICE_ROLE_KEY
           deno run --allow-net --allow-env scripts/auth-local-e2e.ts 2>&1 | tee auth-local-e2e.log
 
+      - name: Run client portal invite HTTP E2E
+        shell: bash
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          export API_URL ANON_KEY SERVICE_ROLE_KEY
+          cat > .portal-functions.env <<EOF
+          SUPABASE_URL=$API_URL
+          SUPABASE_ANON_KEY=$ANON_KEY
+          SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
+          CLIENT_PORTAL_BASE_URL=https://example.invalid
+          CLIENT_PORTAL_ALLOWED_ORIGINS=http://127.0.0.1:54321
+          EOF
+          supabase functions serve --env-file .portal-functions.env > portal-functions.log 2>&1 &
+          FUNCTION_PID=$!
+          trap 'kill "$FUNCTION_PID" >/dev/null 2>&1 || true; rm -f .portal-functions.env' EXIT
+          for attempt in $(seq 1 60); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:54321/functions/v1/create-client-portal-invite || true)
+            if [ "$CODE" != "000" ]; then break; fi
+            sleep 1
+          done
+          if [ "$CODE" = "000" ]; then
+            echo "Edge Functions local runtime did not start."
+            tail -n 80 portal-functions.log
+            exit 1
+          fi
+          deno check scripts/client-portal-invites-http-e2e.ts
+          deno run --allow-net --allow-env scripts/client-portal-invites-http-e2e.ts
+
       - name: Run pgTAP suites
         shell: bash
         run: |
@@ -97,6 +137,7 @@ jobs:
           path: |
             database-test-results.log
             auth-local-e2e.log
+            portal-functions.log
             supabase-start.log
           if-no-files-found: ignore
           retention-days: 14

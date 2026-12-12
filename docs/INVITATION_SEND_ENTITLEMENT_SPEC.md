@@ -1,94 +1,101 @@
-# Invitation-send entitlement and accounting — design proposal
+# Regra comercial de convidados adicionais — CELEBRAH FESTSHOW
 
-**Status:** design only; not activated in the database or customer-facing product.  
-**Cost constraint:** implementation must remain within the existing free/local development setup.  
-**Commercial constraint:** no package limit or add-on entitlement may be invented from a package name or an order-line quantity.
+**Status:** regra aprovada em 11/12/2026; implementação inicial adicionada na branch de desenvolvimento; validação CI pendente.
+**Ambiente:** somente desenvolvimento local/CI. Não aplicar em banco remoto, não mesclar e não publicar.
 
-## Why this needs a separate contract snapshot
+## Regra comercial aprovada
 
-The current schema stores commercial order-line quantity and price:
+- O pacote inicial inclui **150 convidados cadastrados**.
+- Ao atingir 150 convidados, o contratante precisa adquirir um bloco adicional antes de cadastrar o convidado 151.
+- As opções rápidas são de **20, 50 ou 100 convidados**. Para necessidades acima de 100, o contratante pode informar uma quantidade personalizada, sem teto máximo comercial fixo.
+- Cada bloco comprado aumenta o limite total pelo número exato de convidados adquirido. Os blocos podem ser contratados novamente conforme a necessidade.
+- Sem adicional contratado e ativado, o servidor bloqueia novos cadastros acima do limite vigente.
+- O limite deve ser conferido no servidor, nunca apenas no navegador. A operação precisa ser atômica para impedir que cadastros simultâneos ultrapassem o limite.
 
-- `order_items.quantity` is the number of commercial units on the order line.
-- `order_items.item_name_snapshot` and price fields preserve what was contracted commercially.
-- The catalog currently has no structured invitation-send allowance.
-- An event can have one order, but an order line quantity is not a reliable measure of how many invitation links a customer may send.
+## Preço dos adicionais
 
-Therefore, `order_items.quantity` must never be used as the invitation-send cap.
+O preço-base é o preço contratado do pacote, congelado no pedido. A fórmula usa esse preço-base como referência proporcional a 100 convidados:
 
-## Business meaning to preserve
+| Bloco adicional | Desconto | Fórmula | Fator do proporcional |
+|---:|---:|---|---:|
+| 20 convidados | 0% | (preço-base ÷ 100) × 20 | 100% |
+| 50 convidados | 15% | (preço-base ÷ 100) × 50 × 85% | 85% |
+| 100 convidados ou quantidade personalizada acima de 100 | 30% | (preço-base ÷ 100) × quantidade × 70% | 70% |
 
-The existing commercial language describes package quantities as **invitations sent**, not people in a household and not the number of guests physically attending.
+Exemplo ilustrativo com preço-base de R$ 200,00:
+- 20 convidados: R$ 40,00.
+- 50 convidados: R$ 85,00.
+- 100 convidados: R$ 140,00.
+- 500 convidados adicionais: R$ 700,00.
 
-The system must distinguish at least these concepts:
+Esses valores são apenas exemplos matemáticos. Os preços-base reais dos pacotes ainda não foram aprovados/cadastrados; não inventar valores nem ativar cobrança.
 
-1. **Guest record:** one person/contact managed in the event list.
-2. **Invitation send:** a successful first delivery/issuance of the invitation link to a recipient.
-3. **Resend/reminder:** a later message to the same recipient; it should not silently consume another contracted invitation.
-4. **Party size:** the guest's number of attendees; it must not multiply invitation consumption.
-5. **Contracted allowance:** the exact entitlement agreed for that event, frozen at contract activation.
+## Capacidade após cada contratação
 
-## Proposed data model (not yet migrated)
+- Pacote inicial: 150.
+- Inicial + adicional de 20: 170.
+- Inicial + adicional de 50: 200.
+- Inicial + adicional de 100: 250.
+- Contratações adicionais posteriores somam suas quantidades ao limite anterior.
 
-### A. Event contract entitlement snapshot
+O portal deve apresentar o limite vigente e a quantidade já cadastrada. Ao atingir o limite, deve permitir contratar +20, +50, +100 ou informar qualquer quantidade acima de 100, mantendo 30% de desconto nesta última faixa. Não deve permitir cadastro excedente até que a contratação adicional esteja registrada e ativada pela equipe.
 
-Create one immutable, versioned entitlement record per event contract revision, containing:
+## O que conta como convidado
 
-- `tenant_id`, `event_id`, `order_id` and the relevant order-item reference(s).
-- `contract_revision` and `activated_at`.
-- `invitation_send_limit` as a positive integer for a finite allowance.
-- An explicit `invitation_sends_unlimited` boolean, rather than interpreting NULL as unlimited.
-- A short `limit_source` value (package, custom agreement, approved add-on, or manual adjustment).
-- A minimal human-readable snapshot of the agreed entitlement and approval metadata.
+- Cada registro ativo na lista do evento conta como um convidado.
+- `party_size` (acompanhantes) não multiplica a contagem.
+- RSVP, lembretes e reenvios não alteram a contagem.
+- Exclusão de um registro libera uma vaga no limite vigente, mas não apaga o histórico de auditoria ou de contratação.
+- A regra conta registros cadastrados, não mensagens efetivamente enviadas ou entregues.
 
-A contract revision is appended when the commercial agreement changes. Historical revisions must not be overwritten. Only one revision may be active for an event at a time.
+## Snapshot contratual e ativação
 
-### B. Immutable invitation-send ledger
+- O pedido deve preservar snapshot imutável do pacote, preço-base em centavos, quantidade inicial incluída (150), parâmetros do adicional escolhido, quantidade adicional, desconto, valor calculado e limite resultante.
+- O preço-base usado no cálculo é o do pedido original; alterações posteriores no catálogo não recalculam contratos antigos.
+- Cada adicional precisa de registro próprio, vinculado ao tenant, evento e pedido, com quantidade, preço, fórmula, status e histórico.
+- A capacidade adicional só é liberada depois de a equipe registrar a contratação como confirmada/ativa conforme o fluxo comercial aprovado.
+- O portal do contratante não pode alterar contrato, preço, desconto ou limite.
+- Não presumir pagamento online nem executar cobrança automática: o fluxo de pagamento/baixa ainda precisa ser integrado e testado.
+- Mudança posterior deve gerar revisão comercial auditável; nunca sobrescrever silenciosamente pedido pago.
 
-Record the first successful send/issuance per event recipient, including:
+## Implementação adicionada na branch\n\nA migração de desenvolvimento adiciona snapshots privados de capacidade por evento e registros de adicionais solicitados/confirmados. O portal consulta o limite e os valores calculados; o contratante pode solicitar um adicional, mas a capacidade só aumenta após a equipe ativá-lo por endpoint autenticado. A criação de convidado verifica o limite no servidor e bloqueia excesso com serialização por evento. A validação automatizada ainda está pendente.\n\n## Requisitos técnicos antes de ativar
 
-- `tenant_id`, `event_id`, stable guest reference, recipient identifier fingerprint, first successful timestamp, channel and idempotency key.
-- A uniqueness rule that prevents retries or repeated reminders from consuming the allowance again.
-- No message body, raw invitation token, or unnecessary personal data in the ledger.
-- A retained tombstone/fingerprint strategy so deleting and recreating a guest cannot reset the count.
+1. Implementar cálculo server-side em centavos inteiros, sem ponto flutuante.
+2. Implementar fonte de verdade do limite por evento, com 150 iniciais mais adicionais confirmados.
+3. Fazer a verificação e inserção do convidado de forma transacional/concorrente-segura.
+4. Registrar snapshot e auditoria de cada adicional.
+5. Impedir que o contratante altere o próprio limite ou marque um adicional como pago/ativo.
+6. Não usar `order_items.quantity` como quantidade de convidados; esse campo continua representando unidades comerciais.
+7. Não liberar cadastro excedente antes da ativação do adicional.
+8. Manter isolamento por tenant, cliente e evento.
+9. Não mostrar total final em reais nem ativar vendas até que os preços-base sejam aprovados.
 
-The counter must be calculated and enforced server-side in one atomic transaction. A client-side count is only informational and cannot authorize a send.
+## Testes obrigatórios
 
-## Rules the implementation must enforce
+- Pacote inicial permite exatamente 150 registros ativos.
+- Tentativa de cadastrar o 151º sem adicional é bloqueada.
+- Adicional de 20 libera exatamente até 170.
+- Adicional de 50 libera exatamente até 200.
+- Adicional de 100 libera exatamente até 250.
+- Quantidade personalizada de 500, após as contratações anteriores, soma +500 ao limite vigente.
+- Mais de um adicional soma corretamente os limites e preserva cada snapshot.
+- Quantidade personalizada acima de 100 (ex.: +500) mantém 30% de desconto e não encontra teto fixo de capacidade.
+- Sem ativação/confirmacão do adicional, o limite não aumenta.
+- Contratante não consegue ativar adicional nem alterar preço/limite.
+- Valores de exemplo: base R$ 200,00 resulta em R$ 40,00 / R$ 85,00 / R$ 140,00.
+- Arredondamento em centavos para preços-base com frações que exijam arredondamento.
+- Contagem não multiplica por `party_size`.
+- RSVP, lembrete e reenvio não alteram a contagem.
+- Exclusão libera vaga sem apagar auditoria.
+- Contratos antigos preservam o preço-base original após alteração do catálogo.
+- Revisão não sobrescreve snapshot anterior.
+- Duas inserções concorrentes na última vaga não ultrapassam o limite.
+- Isolamento entre tenants e eventos.
 
-- Count successful first invitation sends, not guest rows, household members, RSVP responses, reminders or failed attempts.
-- Resending/reminding the same recipient does not consume another unit.
-- Concurrent sends cannot exceed a finite allowance.
-- A failed provider attempt does not consume a unit; the final definition of “successful send” must match the actual delivery integration available at launch.
-- Guest deletion, phone edits and retries must not provide a way to reset or evade the allowance.
-- Unlimited means explicitly unlimited; zero or missing configuration must fail closed.
-- The customer portal must never be able to edit the contract limit or ledger.
-- Staff adjustments require an audited contract revision; do not directly edit the current counter.
-- Event and tenant scope must be checked on every operation.
+## Fora do escopo / bloqueios
 
-## Decisions still required before migration
-
-1. Confirm the precise package allowances from the current commercial offer, including whether Arte Digital is unlimited and the finite packages are 100–300 sends.
-2. Decide whether the allowance is attached to one event only (recommended) and how event date changes or event transfers are handled.
-3. Define whether an approved add-on can increase the send allowance; do not assume it does.
-4. Define how multiple package lines, custom projects, discounts, complimentary pilots and contract upgrades affect the allowance.
-5. Confirm the delivery provider's reliable success signal. Until that exists, do not claim that a WhatsApp link was delivered merely because the user clicked a send button.
-6. Define the treatment of replacing a recipient (same person/new phone) versus adding a genuinely new recipient.
-7. Define cancellation/refund and whether a paid contract can be revised or reinstated.
-
-## Safe implementation sequence
-
-1. Approve the commercial rules above without activating customer-facing promises.
-2. Add structured package allowance fields and immutable order/event contract snapshots.
-3. Add the send ledger, idempotency, atomic quota enforcement and audit trail.
-4. Add pgTAP coverage for finite/unlimited limits, resends, failures, concurrent attempts, deletion/recreation, contract revisions and tenant/event isolation.
-5. Add server-side Edge Functions.
-6. Integrate the internal send UI and then the client portal.
-7. Run full end-to-end tests before generating customer links or advertising the feature.
-
-## Explicit non-goals
-
-- Do not infer invitation allowance from `order_items.quantity`.
-- Do not count `guests.party_size` as invitations.
-- Do not treat a reminder as a new invitation.
-- Do not expose raw send tokens or internal contract data to customers.
-- Do not migrate this proposal to a remote database or publish/merge it without authorization.
+- Não há limite máximo global; o limite é o total inicial mais os adicionais contratados.
+- Não permitir cadastro acima do limite contratado.
+- Não inventar preços-base.
+- Não ativar cobrança online ou automática sem fluxo aprovado.
+- Não aplicar migrações em banco remoto, mesclar a PR ou publicar o portal.

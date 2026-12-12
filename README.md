@@ -34,6 +34,9 @@ Projeto independente de convites digitais e experiências para festas e eventos.
 - `supabase/migrations/20261128170000_add_fk_indexes.sql`: índices adicionais para caminhos de chaves estrangeiras, aplicados e testados somente no Supabase local descartável; não implantados em projeto remoto.
 - `supabase/migrations/20261128150000_initial_core.sql`: núcleo relacional inicial e políticas RLS, aplicados somente em Supabase local descartável no CI.
 
+- `docs/CLIENT_PORTAL_HOMOLOGATION_CHECKLIST.md`: roteiro de 20 verificações operacionais e bloqueios para homologação do portal do contratante.
+- `docs/ENVIRONMENT_SETUP.md`: preparação de ambiente Supabase e hospedagem separada, com prioridade a opções gratuitas e sem misturar o projeto Minecraft.
+
 ## Estado real
 
 A página institucional foi construída e publicada no GitHub Pages; o deploy mais recente após a integração do PR #8 foi concluído com sucesso em 06/12/2026. A conferência visual pública em diferentes navegadores e dispositivos continua sendo uma etapa de QA.
