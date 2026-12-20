@@ -15,7 +15,7 @@
 6. Operações de consumo e ajustes são feitas por funções server-side autorizadas. O cliente não recebe INSERT/UPDATE/DELETE direto nas tabelas de ledger.
 7. A elegibilidade do pedido e o significado operacional de “enviado” ainda exigem decisão de produto antes da migration.
 
-## 2. Tabela proposta: `event_client_access`
+## 1A. Tabela proposta: `event_client_access`
 
 Vincula uma identidade autenticada ao pedido e ao evento que ela pode administrar.
 
@@ -40,7 +40,7 @@ Vincula uma identidade autenticada ao pedido e ao evento que ela pode administra
 
 **Autorização:** políticas de leitura devem exigir `auth.uid() = user_id` e status ativo. Toda consulta/mutação ainda valida o vínculo dentro do banco/função. Não criar policy que permita acesso a todos os registros do tenant.
 
-## 3. Tabela proposta: `invite_quota_ledger`
+## 2. Tabela proposta: `invite_quota_ledger`
 
 Ledger append-only de concessões e compensações. Saldo de um evento/pedido = soma das quantidades válidas de suas entradas.
 
@@ -65,6 +65,20 @@ Ledger append-only de concessões e compensações. Saldo de um evento/pedido = 
 - O +20 é uma concessão única por pedido/regra. Blocos +30/+50/+100 precisam de referência de compra/autorizações e não podem ser criados pelo contratante apenas alterando payload.
 
 **Regra de concessão inicial proposta:** 100 base +20 bônus apenas quando pedido e evento forem elegíveis segundo regra comercial aprovada. Não automatizar apenas com base no status `paid` até a regra de pagamento ser definida.
+
+## 3. Conta estável de quota: `invite_quota_accounts`
+
+Uma linha por combinação `tenant_id + order_id + event_id`, criada no provisionamento interno. Ela é o ponto estável de serialização para as operações que consomem ou ajustam créditos.
+
+Campos propostos:
+- `id` uuid PK;
+- `tenant_id`, `order_id`, `event_id` uuid NOT NULL;
+- `status` (por exemplo `pending`, `active`, `suspended`, `closed`), sem conceder saldo por si só;
+- `created_at`, `updated_at`.
+
+Constraints: FK composta para pedido e evento; validar que `orders.event_id = event_id); unicidade `(tenant_id, order_id, event_id)`. Índices por pedido/evento e tenant.
+
+A linha não é fonte contábil do saldo. A função transacional bloqueia-a com `SELECT ... FOR UPDATE` antes de consultar o ledger e gravar consumo/compensação. Toda função que mexer em quota deve respeitar a mesma ordem de locks. O contratante não recebe INSERT/UPDATE/DELETE direto nesta tabela.
 
 ## 4. Tabela proposta: `invite_delivery_events`
 
@@ -123,7 +137,7 @@ As funções que usarem `SECURITY DEFINER` devem ter `search_path` fixo, owner n
 - `remaining = granted - consumed`.
 - Rascunhos não entram em `consumed`.
 - Uma família com `party_size=4` consome 1 convite e representa 4 pessoas.
-- A função de confirmação deve bloquear a linha de entitlement/pedido (ou uma linha de saldo materializado) dentro da transação antes de calcular saldo e registrar consumo. Se usar somente agregação de ledger, definir um mecanismo de lock estável por pedido/evento para evitar duas sessões consumirem a última unidade.
+- A função de confirmação deve bloquear a linha estável de `invite_quota_accounts` dentro da transação antes de calcular saldo e registrar consumo. Se usar somente agregação de ledger, definir um mecanismo de lock estável por pedido/evento para evitar duas sessões consumirem a última unidade.
 - Chave de idempotência e unicidade do primeiro consumo impedem duplo clique/retentativa de criar segundo consumo.
 - Falha ao gravar auditoria deve reverter consumo e atualização de projeção.
 
