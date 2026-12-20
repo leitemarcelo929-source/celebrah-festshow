@@ -63,7 +63,7 @@ const seed=[
 {id:4,name:"Pedro Demonstração",phone:"(00) 00000-0004",count:1,rsvp:"pending",delivery:"draft"}
 ];
 let guests;
-try{guests=JSON.parse(localStorage.getItem(KEY))||seed}catch{guests=seed}
+try{const stored=JSON.parse(localStorage.getItem(KEY));guests=Array.isArray(stored)?stored.map(g=>({...g,delivery:g.delivery||"sent"})):seed}catch{guests=seed}
 let nextId=Math.max(0,...guests.map(g=>g.id))+1;
 const $=id=>document.getElementById(id);
 const labels={pending:"Aguardando",yes:"Confirmado",no:"Não poderá ir"};
