@@ -81,3 +81,21 @@ O painel continua uma prévia enquanto não houver:
 - revisão de segurança, backup e teste ponta a ponta.
 
 Nenhuma alteração de banco remoto, criação de projeto hospedado, despesa, publicação ou merge é autorizada por este documento.
+
+
+## 6. Implementação técnica preparada — 20/12/2026
+
+A tabela de tarefas deixou de ser apenas proposta e foi adicionada à branch em migration aditiva:
+
+- Migration: `supabase/migrations/20261220170000_production_tasks.sql`.
+- Testes: `supabase/tests/006_production_tasks.test.sql`.
+- Tabela: `production_tasks`, vinculada ao evento e ao tenant por FK composta.
+- Responsável e autor: ambos precisam ser membros do mesmo tenant.
+- Papéis: membros podem consultar; owner/admin/operator podem escrever; viewer permanece somente leitura.
+- Integridade: evento, tenant e autoria não podem ser reescritos em uma atualização comum.
+- Auditoria: criação, atualização e exclusão geram `activity_logs` sem copiar a descrição livre da tarefa.
+- Estados suportados: `pending`, `in_progress`, `blocked`, `completed`, `cancelled`; conclusão exige `completed_at`.
+
+**Validação atual:** arquivos gravados na branch e revisão estática do conteúdo. Os testes pgTAP ainda não foram executados nesta etapa; portanto, a migration não está homologada. Não foi aplicada em banco remoto, nem houve deploy, publicação ou merge.
+
+**Próxima ação:** executar o workflow de banco em ambiente Supabase local descartável; corrigir qualquer falha antes de conectar a área Produção do painel. A área continua sendo protótipo local e não deve receber dados reais.
