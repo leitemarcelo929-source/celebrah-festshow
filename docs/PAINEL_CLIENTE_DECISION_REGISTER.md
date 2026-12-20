@@ -1,0 +1,111 @@
+# Painel do Cliente — registro de decisões pendentes e padrões recomendados
+
+**Status:** documento de decisão; recomendações técnicas não equivalem a aprovação comercial.  
+**Branch:** `feature/painel-cliente-mvp`  
+**Objetivo:** separar o que já está definido do que precisa de decisão antes das migrations e do Auth real.
+
+## 1. Decisões já definidas e que devem ser preservadas
+
+| Tema | Regra vigente |
+|---|---|
+| Cota base | 100 convites por pacote |
+| Bônus | Meta CELEBRAH +20, uma única vez por pedido elegível |
+| Blocos adicionais | +30, +50 ou +100, cumulativos e sem limite máximo |
+| Unidade de consumo | Um destinatário/grupo = um convite |
+| Pessoas | `party_size` conta pessoas, não convites |
+| Rascunho | Não consome cota |
+| Reenvio | Não consome uma segunda unidade |
+| Isolamento | Contratante acessa somente pedido/evento autorizado |
+| Provisionamento | Conta criada/provisionada pela CELEBRAH; cadastro público desabilitado |
+| Histórico | Envio, revogação e correções não podem ser apagados silenciosamente |
+| Ambiente | Implementar e testar primeiro em banco local descartável; nada remoto sem autorização |
+
+## 2. Pontos ainda não aprovados
+
+### D-01 — Quando o pedido passa a gerar direito à cota?
+
+**Recomendação técnica/comercial para avaliação:** conceder a cota quando o pedido atingir um estado comercial explícito de elegibilidade, definido pela CELEBRAH, e não inferir isso apenas de `orders.status = 'paid'` ou de um pagamento parcial.
+
+**Por que bloqueia:** a regra de sinal, pagamento parcelado, cancelamento e inadimplência precisa estar alinhada com os contratos e a operação real.
+
+**Alternativas a decidir:** pagamento integral; sinal mínimo confirmado; autorização manual da equipe; regra por pacote/contrato.
+
+**Padrão técnico seguro enquanto não decidido:** não conceder automaticamente. O entitlement permanece pendente até uma ação administrativa auditada.
+
+### D-02 — O que significa “convite enviado” para consumir uma unidade?
+
+**Recomendação para MVP:** o painel abre o compartilhamento do WhatsApp e, depois, pede confirmação explícita “Compartilhei o convite”. A confirmação registra o compartilhamento declarado pelo usuário, não a entrega técnica da mensagem.
+
+**Limite de comunicação:** a interface deve dizer “compartilhamento confirmado” ou “marcado como enviado”; nunca “WhatsApp entregou” sem integração que comprove isso.
+
+**Por que bloqueia:** determina o momento do consumo e a experiência do cliente.
+
+### D-03 — Revogar um convite já compartilhado devolve a unidade?
+
+**Recomendação:** não automaticamente. Revogação preserva o consumo original; eventual crédito de volta é uma compensação manual, por operador autorizado, com motivo e referência ao evento original.
+
+**Por que bloqueia:** evita que apagar/revogar convites seja usado para contornar a cota e mantém auditoria.
+
+### D-04 — Quem pode devolver ou corrigir crédito?
+
+**Recomendação:** somente operador CELEBRAH com permissão específica; exigir motivo, referência ao consumo original, ator, data e chave de idempotência. Administrador técnico não deve receber permissão comercial implícita.
+
+**Por que bloqueia:** define papel e trilha de auditoria para ajustes.
+
+### D-05 — Um convite revogado pode ser reativado?
+
+**Recomendação:** não permitir reativação direta no MVP. Criar um novo compartilhamento/registro ou uma operação administrativa explícita que valide saldo e gere novo evento auditável. Não reescrever o histórico antigo.
+
+**Por que bloqueia:** evita ambiguidade sobre consumo, reenvio e saldo.
+
+### D-06 — Como o cliente recebe o primeiro acesso?
+
+**Recomendação:** equipe cria o usuário por fluxo seguro de Auth e envia convite de definição de senha/recuperação pelo canal configurado. Não enviar senha provisória em texto simples nem armazenar senha no banco da aplicação.
+
+**Por que bloqueia:** depende da decisão do canal de contato e da configuração de e-mail/SMTP. Nenhum endereço ou canal será presumido.
+
+## 3. Requisitos técnicos que podem ser implementados sem decidir os pontos comerciais
+
+1. Criar uma entidade estável de conta de cota por pedido/evento, com chave única e bloqueável. Ela será o ponto de serialização para impedir dois consumos simultâneos do último crédito.
+2. Usar ledger append-only para concessões e compensações; não permitir atualização/exclusão direta por papéis do cliente.
+3. Registrar consumo inicial único por convidado/grupo, protegido por restrição de unicidade além da chave de idempotência.
+4. Separar tentativa de reenvio de consumo inicial.
+5. Impedir que o frontend defina tenant, evento, pedido, usuário executor, saldo ou estado de entrega.
+6. Arquivar convidados com histórico; não excluir fisicamente registros que já tenham eventos de compartilhamento.
+7. Normalizar telefone no servidor; regra de país e formato deve ser definida antes da validação final.
+8. Aplicar limite máximo razoável para `party_size` e tamanho de campos, documentado e validado no servidor antes do lançamento.
+9. RLS em toda tabela exposta; nenhuma permissão direta do cliente para gravar ledger, concessões, eventos de consumo ou vínculos de acesso.
+10. Funções privilegiadas somente em schema privado, com privilégios mínimos, identidade validada e revisão de segurança.
+
+## 4. Modelo de saldo recomendado
+
+Para evitar sinais ambíguos no ledger:
+
+- Concessões: quantidades positivas, por exemplo +100, +20, +30.
+- Consumo: evento de consumo de uma unidade, separado das concessões.
+- Compensação: lançamento positivo de crédito, sempre referenciando um consumo anterior e exigindo autorização.
+- Saldo disponível = soma das concessões válidas + compensações válidas − quantidade de consumos válidos não compensados.
+
+Cada evento deve ter origem, ator, timestamp, pedido/evento e chave idempotente. A compensação não apaga nem altera o consumo original.
+
+## 5. Estrutura mínima para concorrência
+
+Uma tabela/linha de entitlement por pedido/evento deve existir antes do primeiro consumo. A função de compartilhamento bloqueia essa linha com bloqueio transacional, valida novamente acesso e saldo, verifica consumo único do convidado e grava evento + projeção na mesma transação.
+
+Não confiar em `SELECT SUM(...)` sem bloqueio estável: duas requisições concorrentes poderiam ler o mesmo saldo e ultrapassar a cota.
+
+## 6. Portões antes de migrations
+
+- [ ] Confirmar D-01 a D-06 com a regra comercial real.
+- [ ] Conferir o esquema atual e as migrations existentes no branch de trabalho.
+- [ ] Fechar nomes, FKs, constraints, índices e estratégia de projeção de estado.
+- [ ] Criar migration somente após revisão do modelo e do contrato.
+- [ ] Rodar migrations em banco local descartável.
+- [ ] Implementar testes de RLS, isolamento entre eventos, consumo único, idempotência e concorrência.
+- [ ] Implementar Auth E2E e fluxo de primeiro acesso.
+- [ ] Revisar dados pessoais de convidados e crianças, logs, retenção e acesso.
+- [ ] Só considerar projeto remoto, SMTP, domínio, publicação ou custo após autorização explícita.
+
+## 7. Próxima execução técnica
+
+A próxima atividade segura é consolidar o modelo físico com a entidade estável de quota e as constraints de consumo único, e preparar o esqueleto de migrations **sem aplicar em banco remoto**. D-01 a D-06 continuam identificadas como decisões comerciais pendentes; nenhuma recomendação deste documento deve ser tratada como regra aprovada até confirmação.
