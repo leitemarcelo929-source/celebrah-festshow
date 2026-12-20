@@ -1,0 +1,50 @@
+# Painel do Cliente — MVP CELEBRAH
+
+**Status:** em desenvolvimento isolado; não publicado e não conectado a dados reais.
+
+## Objetivo
+Entregar ao contratante de cada evento uma área privada e simples para administrar os convites enviados e acompanhar as respostas, sem acesso aos dados de outros eventos.
+
+## Escopo da primeira versão
+1. Visão geral: cota contratada, convites cadastrados/enviados, saldo disponível, pessoas nos grupos e RSVP.
+2. Cadastro de convite individual ou familiar, com nome do responsável, telefone e quantidade de pessoas no grupo.
+3. Edição e remoção de registros, com atualização imediata da cota.
+4. Situação de resposta: aguardando, confirmado ou não poderá comparecer.
+5. Compartilhamento por WhatsApp com mensagem editável e link de demonstração.
+6. Bloqueio de novos convites quando a cota for atingida.
+
+## Regra comercial obrigatória
+- O pacote-base inclui 100 convites enviados.
+- A Meta CELEBRAH +20 concede 20 convites bônus uma única vez, totalizando 120 convites disponíveis no pacote-base.
+- Blocos adicionais aprovados: +30, +50 ou +100, cumulativos e sem limite máximo.
+- Um convite enviado a uma família/grupo conta como **1 convite**, mesmo que contenha várias pessoas.
+- O painel deve mostrar separadamente **convites** e **pessoas**. Nunca descontar o número de pessoas do grupo da cota de convites.
+- A cota deve vir do pedido/contrato confirmado no backend; o navegador não pode definir ou aumentar a própria cota.
+
+## Segurança e privacidade
+- Cada sessão autenticada só pode consultar e alterar convidados do evento autorizado.
+- Isolamento por tenant/evento aplicado no banco (RLS) e validado no servidor.
+- Não expor tabelas operacionais ao acesso anônimo.
+- Não usar service_role no navegador.
+- Links públicos de convite/RSVP serão tokens opacos, com hash armazenado, revogação e validação server-side.
+- Dados infantis exigem revisão específica de privacidade e melhor interesse antes de publicação.
+- Não usar dados pessoais reais em testes. Fixtures devem ser claramente fictícias.
+
+## Critérios de aceite
+- Criar, editar e excluir convite respeita a cota.
+- Uma família com 4 pessoas consome 1 convite e mostra 4 pessoas.
+- Atingir a cota impede novo cadastro até ampliar o pedido autorizado.
+- Alterar RSVP atualiza contadores sem alterar a cota.
+- Cliente A não lê nem altera dados do cliente B.
+- Usuário sem sessão não acessa o painel.
+- Testes cobrem autorização, isolamento, limites e fluxos completos.
+
+## Limites do protótipo visual
+A pasta `prototipos/painel-cliente/` contém uma demonstração navegável com dados fictícios e armazenamento apenas no navegador. Ela serve para validar a experiência visual e as regras de contagem; **não é um portal operacional**, não oferece autenticação real, não sincroniza entre dispositivos e não deve ser enviada a clientes.
+
+## Próximas etapas
+1. Validar a experiência do painel e os rótulos com testes internos.
+2. Implementar Auth, sessão e rotas protegidas.
+3. Conectar os registros a um backend dedicado e aplicar RLS/isolamento.
+4. Implementar endpoints server-side para provisionamento, convite e RSVP.
+5. Executar testes ponta a ponta, revisão de segurança e homologação antes de liberar.
