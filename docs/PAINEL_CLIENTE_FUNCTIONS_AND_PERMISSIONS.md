@@ -1,0 +1,275 @@
+# Painel do Cliente — especificação de funções e permissões
+
+**Status:** especificação técnica proposta — não implementada  
+**Escopo:** operações do contratante no painel vinculado a um pedido/evento  
+**Dependências:** `PAINEL_CLIENTE_DATA_CONTRACT.md`, `PAINEL_CLIENTE_PHYSICAL_DATA_MODEL.md` e `PAINEL_CLIENTE_MODEL_TEST_TRACEABILITY.md`
+
+Este documento define a fronteira de autorização e o comportamento esperado das funções do banco. Não contém migração executável e não autoriza alterações em banco remoto.
+
+## 1. Princípios obrigatórios
+
+1. O navegador nunca define tenant, pedido, evento, usuário executor, saldo, consumo ou estado final de envio como informação confiável.
+2. Toda operação identifica o usuário por `auth.uid()`; IDs recebidos são apenas referências e precisam ser revalidados no servidor.
+3. O contratante só opera sobre o par pedido/evento para o qual existe vínculo ativo em `event_client_access`.
+4. Não conceder ao cliente associação ampla em `memberships` apenas para liberar o painel.
+5. Tabelas de concessões e eventos de consumo são append-only para os papéis da aplicação. Correções são lançamentos compensatórios auditados.
+6. Preferir funções `SECURITY INVOKER` com RLS. Se uma função precisar legitimamente de privilégios elevados, mantê-la em schema não exposto, usar proprietário dedicado sem login, `search_path` fixo, checagem explícita de identidade/autorização e grants mínimos. Nunca deixar EXECUTE para PUBLIC.
+7. Não expor `service_role`, chaves secretas ou credenciais privilegiadas no navegador.
+8. Toda operação mutável deve ser transacional e idempotente quando houver risco de repetição.
+
+## 2. Papéis e matriz de permissões
+
+| Capacidade | Contratante do evento | Operador CELEBRAH | Administrador técnico |
+|---|---:|---:|---:|
+| Consultar resumo e saldo do próprio evento | Sim | Sim, conforme atribuição | Diagnóstico controlado |
+| Criar/editar convidado em rascunho | Sim | Sim | Não operacional |
+| Arquivar convidado em rascunho | Sim | Sim | Não operacional |
+| Confirmar compartilhamento inicial | Sim, após ação explícita | Sim, com registro do executor | Não |
+| Solicitar reenvio | Sim | Sim | Não |
+| Revogar compartilhamento | Não | Sim, com motivo | Não |
+| Conceder/ajustar créditos | Não | Não | Somente processo administrativo restrito |
+| Provisionar/revogar acesso do cliente | Não | Operador autorizado | Suporte técnico restrito |
+| Consultar histórico de auditoria | Somente histórico do próprio evento, visão limitada | Sim, conforme atribuição | Acesso técnico justificado |
+
+**Regra de menor privilégio:** o cliente não recebe INSERT/UPDATE/DELETE direto nas tabelas de ledger, eventos de entrega, vínculos de acesso ou logs. A interface chama funções controladas; o banco revalida cada ação.
+
+## 3. Estratégia de schema e grants
+
+- Funções de leitura estritamente necessárias podem ficar no schema exposto, desde que sejam `SECURITY INVOKER`, RLS esteja correta e o retorno seja mínimo.
+- Funções privilegiadas devem ficar em schema privado não exposto à Data API (por exemplo, `private`), sem EXECUTE para `PUBLIC`, `anon` ou papéis genéricos.
+- Se a chamada do cliente precisar atravessar uma fronteira privilegiada, usar uma pequena função pública invoker como fachada, que valide contexto e invoque somente a rotina privada autorizada; ou manter a operação inteiramente invoker se as permissões/RLS permitirem.
+- Não usar `SECURITY DEFINER` como atalho para contornar RLS. Qualquer exceção precisa de justificativa documentada e revisão de segurança.
+- Revogar privilégios padrão desnecessários. Conceder EXECUTE apenas a `authenticated` nas funções de cliente necessárias; funções administrativas a um papel interno específico, nunca ao cliente.
+- Para tabelas em schema exposto: RLS habilitada; políticas por evento/pedido, não apenas `TO authenticated`. Views devem usar `security_invoker = true` quando suportado, ou ficar inacessíveis aos papéis públicos.
+
+Os nomes de papéis e schemas acima são alvos de projeto; precisam ser conciliados com os papéis reais do repositório antes de gerar SQL.
+
+## 4. Contexto de autorização comum
+
+Toda função do contratante deve aplicar, nesta ordem:
+
+1. Exigir sessão autenticada; sem `auth.uid()`, retornar erro de não autorizado.
+2. Resolver o vínculo ativo do usuário em `event_client_access` para o evento/pedido alvo.
+3. Confirmar consistência entre `tenant_id`, `order_id` e `event_id`; não confiar em IDs independentes enviados pelo navegador.
+4. Confirmar que pedido e evento pertencem ao mesmo tenant e que o vínculo não está suspenso/revogado.
+5. Para mutações, validar estado atual, regras comerciais e limites sob bloqueio transacional.
+6. Registrar ator, timestamp, origem da ação e correlação/idempotência sem armazenar dados pessoais desnecessários.
+
+A função não deve revelar se um ID de outro cliente existe. IDs não autorizados devem produzir resposta indistinguível de recurso inexistente, evitando enumeração.
+
+## 5. Catálogo de funções
+
+### F-01 — `client_event_context()`
+
+**Finalidade:** devolver o contexto mínimo dos eventos acessíveis ao usuário autenticado.
+
+- Entrada: nenhuma; identidade vem de `auth.uid()`.
+- Saída: lista de eventos/pedidos vinculados, nome de exibição do evento, situação de acesso e resumo de quota (concedida, consumida, restante), sem dados de outros eventos.
+- Permissões: `authenticated`; `anon` negado.
+- Segurança: invoker + RLS; não aceitar `tenant_id` ou `user_id` como parâmetros.
+- Erros: `AUTH_REQUIRED`; retorno vazio quando não houver eventos autorizados.
+- Auditoria: leitura agregada opcional; não registrar cada refresh para evitar ruído.
+
+### F-02 — `client_get_event_dashboard(p_event_id)`
+
+**Finalidade:** obter convidados e indicadores do evento autorizado.
+
+- Entrada: `p_event_id`.
+- Saída: convidados visíveis, quantidade de convites em rascunho, compartilhados, saldo, quantidade de pessoas e respostas RSVP separadas.
+- Permissões: contratante com vínculo ativo para o evento.
+- Segurança: invoker + RLS; filtrar sempre pelo vínculo evento/pedido do usuário.
+- Erros: `AUTH_REQUIRED`, `EVENT_NOT_FOUND` (também para evento alheio), `ACCESS_SUSPENDED`.
+- Regra: nunca misturar convites com pessoas. Um grupo familiar é um convite; `party_size` representa pessoas.
+
+### F-03 — `client_upsert_guest(p_event_id, p_guest_id, p_name, p_phone, p_party_size)`
+
+**Finalidade:** criar ou editar convidado enquanto o convite estiver em rascunho.
+
+- Entrada: evento; ID opcional para edição; nome; telefone; tamanho do grupo.
+- Saída: ID e representação atualizada do convidado.
+- Permissões: contratante autorizado e operador CELEBRAH autorizado.
+- Validações: nome não vazio; telefone normalizado/validado conforme regra nacional a definir; `party_size` inteiro positivo e limitado por regra de produto; convidado pertence ao mesmo evento.
+- Segurança: invoker + RLS; campos de tenant/evento/estado de envio não podem ser alterados livremente pelo cliente.
+- Edição após compartilhamento: permitir apenas campos não críticos, com histórico; nunca desfazer consumo nem mudar o evento.
+- Erros: `AUTH_REQUIRED`, `EVENT_NOT_FOUND`, `INVALID_NAME`, `INVALID_PHONE`, `INVALID_PARTY_SIZE`, `GUEST_NOT_EDITABLE`.
+- Auditoria: registrar criação/edição com ator e campos alterados, evitando duplicar telefone/nome em logs.
+
+### F-04 — `client_archive_guest(p_event_id, p_guest_id)`
+
+**Finalidade:** arquivar um convidado ainda não compartilhado.
+
+- Entrada: evento e convidado.
+- Permissões: contratante autorizado; operador autorizado.
+- Regra: somente rascunhos podem ser arquivados pelo cliente. Um compartilhamento já confirmado não pode ser apagado fisicamente nem ter consumo removido.
+- Segurança: invoker + RLS; soft delete/archived_at.
+- Erros: `GUEST_NOT_FOUND`, `GUEST_ALREADY_SHARED`, `ACCESS_DENIED`.
+- Auditoria: evento de arquivamento.
+
+### F-05 — `client_confirm_share(p_event_id, p_guest_id, p_idempotency_key)`
+
+**Finalidade:** registrar a confirmação explícita de que o contratante compartilhou o convite.
+
+- Entrada: evento, convidado, chave de idempotência gerada por operação.
+- Permissões: contratante autorizado; operador CELEBRAH autorizado.
+- Pré-condições: convidado pertence ao evento, está ativo e ainda não possui consumo inicial; há pelo menos um crédito disponível.
+- Transação obrigatória:
+  1. validar autorização e vínculo;
+  2. bloquear a linha estável de conta de quota do pedido/evento (não apenas linhas do ledger);
+  3. verificar chave idempotente;
+  4. verificar se já existe consumo inicial para aquele convidado;
+  5. calcular saldo a partir das concessões válidas menos consumos líquidos/refundos autorizados;
+  6. se saldo positivo, inserir evento único de consumo e atualizar projeção de estado;
+  7. confirmar tudo atomicamente.
+- Restrição de unicidade: no máximo um consumo inicial ativo por convidado. Idempotência por chave sozinha não basta.
+- Reenvio: nunca cria novo consumo inicial.
+- Sem saldo: `QUOTA_EXHAUSTED`; nenhuma alteração parcial.
+- Sem prova de entrega: nome da ação na interface deve ser “Confirmar compartilhamento”, não “WhatsApp entregue”. Abrir WhatsApp não comprova entrega.
+- Erros: `AUTH_REQUIRED`, `GUEST_NOT_FOUND`, `QUOTA_EXHAUSTED`, `ALREADY_SHARED`, `IDEMPOTENCY_CONFLICT`.
+- Auditoria: ator, timestamp, guest, event, order, chave de idempotência e resultado.
+
+### F-06 — `client_request_resend(p_event_id, p_guest_id, p_idempotency_key)`
+
+**Finalidade:** registrar uma solicitação de reenvio de convite já compartilhado.
+
+- Entrada: evento, convidado e chave idempotente.
+- Permissões: contratante autorizado; operador autorizado.
+- Pré-condição: existe compartilhamento inicial válido.
+- Regra: cria tentativa/histórico de reenvio, sem consumir outro crédito.
+- Não afirmar entrega confirmada por WhatsApp.
+- Erros: `GUEST_NOT_SHARED`, `GUEST_NOT_FOUND`, `IDEMPOTENCY_CONFLICT`.
+- Auditoria: ator, tentativa, timestamp e canal declarado.
+
+### F-07 — `staff_revoke_share(p_event_id, p_guest_id, p_reason)`
+
+**Finalidade:** revogar o compartilhamento operacional de um convite.
+
+- Permissões: papel interno CELEBRAH explicitamente autorizado; contratante não pode chamar.
+- Validação: motivo obrigatório; convidado/evento autorizados; compartilhamento anterior existente.
+- Regra padrão: revogar não devolve crédito automaticamente. Qualquer restituição exige lançamento separado e autorizado.
+- Transação: inserir evento de revogação e atualizar projeção de estado; preservar histórico.
+- Erros: `STAFF_ONLY`, `REASON_REQUIRED`, `NOTHING_TO_REVOKE`.
+- Auditoria obrigatória com operador e motivo.
+
+### F-08 — `staff_adjust_invite_quota(p_order_id, p_event_id, p_delta, p_reason, p_source_key)`
+
+**Finalidade:** registrar ajuste administrativo de quota, incluindo restituição excepcional.
+
+- Permissões: papel administrativo restrito, diferente do operador comum.
+- Validação: pedido/evento consistentes; `p_delta` não zero; motivo obrigatório; chave de origem única; aprovação conforme política interna.
+- Regra: nunca atualizar saldo diretamente. Inserir lançamento compensatório no ledger, vinculado ao lançamento original quando for restituição.
+- Prevenir restituição duplicada e saldo negativo por concorrência.
+- Erros: `ADMIN_ONLY`, `REASON_REQUIRED`, `DUPLICATE_ADJUSTMENT`, `INVALID_ORDER_EVENT`.
+- Auditoria obrigatória; operação deve ser rara e revisável.
+
+### F-09 — `staff_provision_event_access(p_order_id, p_event_id, p_user_id)`
+
+**Finalidade:** conceder acesso do contratante ao evento após validação comercial e identidade.
+
+- Permissões: operador interno autorizado ou fluxo de provisionamento seguro.
+- Validações: pedido/evento do mesmo tenant; elegibilidade comercial confirmada; identidade do usuário verificada; não criar membership tenant-wide.
+- Regra: provisionar vínculo mínimo em `event_client_access`; não criar conta pública automaticamente sem fluxo de verificação.
+- Erros: `STAFF_ONLY`, `ORDER_NOT_ELIGIBLE`, `IDENTITY_NOT_VERIFIED`, `ORDER_EVENT_MISMATCH`.
+- Auditoria: quem provisionou, para quem, quando e qual pedido/evento.
+
+### F-10 — `staff_revoke_event_access(p_order_id, p_event_id, p_user_id, p_reason)`
+
+**Finalidade:** suspender ou revogar acesso do cliente.
+
+- Permissões: operador interno autorizado.
+- Validação: motivo obrigatório; vínculo existente.
+- Regra: revogar acesso não apaga convidados, histórico, quota ou consumo.
+- Auditoria: motivo, executor e timestamp.
+
+## 6. Conta estável de quota e concorrência
+
+Não usar a tabela de ledger como único mecanismo de bloqueio: em um evento ainda sem lançamentos, duas transações podem não ter uma linha comum para bloquear.
+
+Criar uma linha estável por pedido/evento, por exemplo `invite_quota_accounts`, com chave única (`tenant_id, order_id, event_id`). Essa linha:
+
+- é criada no provisionamento do evento;
+- funciona como mutex transacional para operações de consumo e ajustes;
+- não é fonte do saldo; o ledger continua sendo a fonte contábil;
+- não pode ser escrita diretamente pelo cliente;
+- é bloqueada com `SELECT ... FOR UPDATE` dentro de toda função que altere saldo/consumo.
+
+Ordem de bloqueio recomendada: conta de quota → convidado → ledger/eventos. Todas as funções devem seguir a mesma ordem para reduzir deadlocks.
+
+## 7. Definição de saldo e ledger
+
+Adotar sinal único e explícito:
+
+- concessões base, bônus e blocos adicionais: quantidade positiva;
+- restituição administrativa: lançamento positivo separado, referenciando o consumo original;
+- consumo: evento de entrega/compartilhamento inicial, quantidade unitária;
+- revogação e reenvio: eventos de histórico sem alteração de saldo.
+
+Fórmula conceitual:
+
+`saldo = soma(concessões válidas) + soma(restituições válidas) - quantidade(consumos iniciais não restituídos)`
+
+A unicidade de consumo por convidado e a unicidade de restituição por consumo devem ser garantidas por constraints/índices, além da validação na função.
+
+Concessões esperadas: pacote-base 100; bônus único CELEBRAH +20; blocos adicionais cumulativos de 30, 50 ou 100. A origem de cada concessão precisa ser identificável e idempotente. O banco deve impedir duplicação do bônus e de cada bloco contratado.
+
+**Pendente comercial bloqueante:** confirmar se a quota fica disponível após pagamento integral, sinal/entrada ou outro marco contratual. Não inferir elegibilidade apenas de `orders.status = 'paid'` até a regra comercial ser formalmente definida.
+
+## 8. Catálogo de erros estáveis
+
+As funções devem devolver erros previsíveis, sem SQL interno, nomes de tabelas, IDs de outros clientes ou detalhes que facilitem enumeração.
+
+| Código | Significado |
+|---|---|
+| `AUTH_REQUIRED` | Sessão ausente |
+| `ACCESS_DENIED` | Usuário não autorizado |
+| `EVENT_NOT_FOUND` | Evento inexistente ou não acessível |
+| `ACCESS_SUSPENDED` | Vínculo suspenso |
+| `QUOTA_EXHAUSTED` | Sem convites disponíveis |
+| `ALREADY_SHARED` | Consumo inicial já registrado |
+| `GUEST_NOT_EDITABLE` | Estado não permite edição solicitada |
+| `IDEMPOTENCY_CONFLICT` | Reutilização de chave com operação incompatível |
+| `VALIDATION_ERROR` | Dados de entrada inválidos |
+| `STAFF_ONLY` | Operação exclusiva de equipe |
+| `ADMIN_ONLY` | Operação administrativa restrita |
+| `ORDER_NOT_ELIGIBLE` | Regra comercial ainda não satisfeita |
+
+## 9. Testes mínimos antes de implementar
+
+- Cliente A não lê, altera, compartilha ou enumera evento do cliente B.
+- Usuário sem sessão não executa nenhuma função de cliente.
+- Cliente não consegue inserir/alterar ledger, quota account, delivery events ou vínculo de acesso diretamente.
+- Dois clientes concorrentes tentando consumir o último crédito: exatamente um vence.
+- Repetir a mesma chave idempotente não duplica consumo.
+- Usar chave diferente para o mesmo convidado também não duplica consumo inicial.
+- Reenvio não consome crédito.
+- Revogação não devolve crédito automaticamente.
+- Restituição duplicada do mesmo consumo é bloqueada.
+- Bônus +20 e blocos contratados não podem ser concedidos duas vezes.
+- Alterar `party_size` muda contagem de pessoas, nunca contagem de convites.
+- Pedido/evento de tenants diferentes ou incompatíveis é rejeitado.
+- Suspensão/revogação do vínculo bloqueia operações seguintes.
+- Logs não expõem telefone/nome completo desnecessariamente.
+
+## 10. Decisões que bloqueiam a migração
+
+A implementação SQL deve aguardar a definição formal destes pontos:
+
+1. **Marco comercial para liberar quota:** pagamento integral, sinal/entrada ou outro evento contratual.
+2. **Ação que consome:** recomendação técnica é confirmação explícita de compartilhamento pelo cliente/operador após abrir o WhatsApp; não é confirmação de entrega.
+3. **Restituição:** recomendação é não devolver automaticamente em revogação; somente ajuste administrativo auditado.
+4. **Conta de acesso:** recomendação é provisionamento pela CELEBRAH após validar identidade, sem cadastro público aberto.
+5. **Telefone e grupo:** definir formato de telefone aceito e limite máximo de pessoas por convite.
+
+As recomendações acima são padrões seguros propostos, não decisões comerciais já aprovadas.
+
+## 11. Sequência de implementação após aprovação
+
+1. Confirmar as cinco decisões bloqueantes.
+2. Revisar schemas, papéis, grants e migrations atuais para adaptar nomes reais.
+3. Criar migração em ambiente local descartável, nunca diretamente no banco remoto.
+4. Implementar constraints, RLS e funções em etapas pequenas.
+5. Executar testes DB e concorrência; depois Auth/E2E com usuários e eventos sintéticos.
+6. Rodar advisors e revisar exposição da Data API, RLS e funções privilegiadas.
+7. Atualizar contrato, rastreabilidade e QA com os resultados reais.
+8. Somente depois avaliar ambiente remoto e publicação, mediante autorização explícita.
+
+**Situação atual:** documento de especificação. Nenhuma função, migration, tabela ou permissão foi criada por este documento.
