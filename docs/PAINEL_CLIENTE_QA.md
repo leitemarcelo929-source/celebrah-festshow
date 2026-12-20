@@ -1,0 +1,30 @@
+# Roteiro de QA — protótipo do Painel do Cliente
+
+**Ambiente:** protótipo local/navegador, dados exclusivamente fictícios.  
+**Limite:** este roteiro valida regras de interface; não valida autenticação, backend, RLS, envio real nem persistência entre dispositivos.
+
+## Casos de teste
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| UI-01 | Abrir o protótipo em desktop | Cards, tabela e formulário aparecem sem sobreposição |
+| UI-02 | Abrir em largura mobile | Cards reorganizam e formulário/tabela permanecem utilizáveis |
+| CNT-01 | Carregar os dados demonstrativos | Somente registros com delivery=sent entram na cota |
+| CNT-02 | Criar um novo grupo de 4 pessoas | Registro nasce como rascunho; cota não aumenta; pessoas aumentam em 4 |
+| CNT-03 | Marcar esse grupo como enviado | Cota aumenta em 1; pessoas não mudam |
+| CNT-04 | Voltar o grupo a rascunho | Cota diminui em 1 |
+| CNT-05 | Tentar marcar enviado com 120 já enviados | Ação é bloqueada |
+| CNT-06 | Editar o número de pessoas de um grupo | Cota não muda; total de pessoas é recalculado |
+| RSVP-01 | Alterar RSVP para confirmado | Total de presenças confirmadas reflete pessoas do grupo, não número de convites |
+| RSVP-02 | Alterar RSVP de convite em rascunho | Não entra nos indicadores de respostas dos convites enviados |
+| CRUD-01 | Editar nome/telefone | Tabela reflete os dados editados |
+| CRUD-02 | Excluir convite | Registro desaparece; contadores são recalculados |
+| WA-01 | Abrir compartilhamento | WhatsApp abre com a mensagem preenchida; o protótipo não comprova entrega |
+| SEC-01 | Tentar usar o protótipo como cliente real | Não permitido; não há login nem backend |
+
+## Observações para a homologação
+- A confirmação manual de enviado é apenas um recurso de demonstração; o produto final deve registrar o estado por operação confiável e auditável.
+- O link [LINK DO CONVITE] é placeholder. Não existe URL real de convite nesta versão.
+- A cota de 120 é fixture de demonstração. No produto final, a quantidade deve ser lida do pedido confirmado no backend e jamais definida pelo navegador.
+- A versão atual usa localStorage, portanto os dados ficam somente naquele navegador/dispositivo.
+- Não inserir nomes, telefones ou qualquer dado pessoal real.
