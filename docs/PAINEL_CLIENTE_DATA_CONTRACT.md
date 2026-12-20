@@ -1,0 +1,170 @@
+# Contrato de dados e estados — Painel do Cliente
+
+**Status:** especificação para revisão técnica; ainda não é migration nem implementação.  
+**Branch:** `feature/painel-cliente-mvp`  
+**Data:** 20/12/2026
+
+## 1. Princípios que não podem ser violados
+
+1. A cota é direito comercial derivado de pedido/contrato confirmado; nunca é informada ou alterada pelo navegador.
+2. A unidade de consumo é um convite/grupo enviado. `party_size` conta pessoas e nunca reduz a cota.
+3. Rascunhos não consomem cota.
+4. O consumo e a trilha de auditoria devem ser gravados atomicamente no servidor.
+5. Um contratante só acessa o evento/pedido explicitamente autorizado, mesmo que outros eventos estejam no mesmo tenant.
+6. Não apagar ou reescrever silenciosamente histórico de envio/consumo.
+7. Qualquer alteração de entitlement (bônus ou bloco adicional) precisa de origem e ator autorizados.
+
+## 2. Conceitos e responsabilidades
+
+### Pedido e entitlement (direito de uso)
+O pedido confirmado é a fonte comercial. O entitlement do evento deve guardar uma fotografia da cota autorizada, sem depender do catálogo de preços que pode mudar no futuro.
+
+Composição aprovada:
+- Base do pacote: 100 convites.
+- Bônus Meta CELEBRAH +20: concessão única por pedido elegível, registrada como crédito separado.
+- Blocos adicionais: +30, +50 ou +100, cumulativos e sem limite máximo.
+- Saldo disponível = créditos concedidos e válidos menos consumos válidos.
+- Cada concessão deve registrar tipo, quantidade, pedido/evento, motivo, referência comercial, ator, data e eventual estorno. Não aceitar valor arbitrário do frontend.
+
+### Convite/grupo e pessoas
+Um registro representa um destinatário individual ou uma família/grupo:
+- Responsável/nome de exibição e telefone.
+- `party_size`: número de pessoas representadas.
+- RSVP do grupo.
+- Estado de entrega do convite e histórico de eventos de entrega.
+- Identidade do evento e do pedido/entitlement aplicável.
+
+Não transformar cada acompanhante em um convite separado. Um grupo com quatro pessoas consome uma unidade quando enviado.
+
+### Acesso do contratante
+O vínculo do contratante deve apontar para um pedido/evento específico e para uma identidade autenticada. Não conceder membership geral no tenant para dar acesso ao painel. A equipe CELEBRAH continua usando memberships e papéis internos.
+
+A primeira versão deve usar conta autenticada provisionada pela equipe CELEBRAH, com recuperação de senha pelo fluxo oficial de Auth. O cadastro público livre fica desabilitado. A forma de convite/entrega inicial de credenciais será fechada antes da implementação de Auth e SMTP.
+
+## 3. Estados de entrega
+
+Estados recomendados:
+- `draft`: cadastro ainda não enviado; não consome.
+- `sent`: envio efetivamente confirmado pelo fluxo de compartilhamento controlado; consome uma unidade.
+- `cancelled`: cancelado antes do envio; não consome.
+- `revoked`: envio anterior invalidado por ação autorizada; não apaga o fato histórico de que houve envio.
+
+Transições permitidas:
+- `draft -> sent`: somente operação server-side autorizada, se houver saldo.
+- `draft -> cancelled`: cliente autorizado ou equipe.
+- `sent -> revoked`: somente equipe autorizada, com motivo obrigatório; a política comercial de devolver ou não a unidade deve ser explícita e auditada.
+- `sent -> sent`: reenvio não cria novo consumo; registrar tentativa adicional separadamente.
+- `revoked -> sent`: somente equipe, se reativação for permitida, com validação de saldo e novo evento de auditoria.
+- Não permitir edição direta do estado pelo cliente nem transição arbitrária enviada em payload.
+
+**Importante:** abrir o WhatsApp ou clicar em um link não prova que a mensagem foi entregue. Para o MVP, o produto deve definir com clareza o que significa “enviado”: a confirmação explícita de compartilhamento pelo usuário no fluxo do painel. Se houver integração oficial futura, substituir/estender a confirmação manual por retorno verificável do provedor. Não afirmar entrega técnica quando só houve abertura do WhatsApp.
+
+## 4. Regra transacional de consumo
+
+A operação `confirmar_envio` deve executar no servidor, em uma única transação:
+1. Validar JWT e identidade por Auth.
+2. Validar vínculo ativo do contratante com aquele evento/pedido, ou papel interno apropriado.
+3. Carregar entitlement do evento e bloquear a linha/registro de saldo para serializar envios concorrentes.
+4. Confirmar que o destinatário pertence ao evento autorizado e está em estado `draft`.
+5. Calcular saldo usando concessões válidas menos consumos válidos; ignorar valores enviados pelo navegador.
+6. Se saldo for zero, recusar sem alterar o convite.
+7. Registrar o evento de envio/consumo com ator, timestamp, origem e chave de idempotência.
+8. Alterar estado atual para `sent` e confirmar tudo junto.
+
+A operação deve ser idempotente: repetição com a mesma chave não pode consumir duas unidades. Duas requisições concorrentes no último crédito só podem resultar em um envio confirmado. A outra deve receber erro controlado de cota insuficiente.
+
+## 5. Ajustes, exclusões e estornos
+
+- Editar nome/telefone/`party_size` não altera consumo.
+- Excluir rascunho pode ser permitido ao contratante e não altera saldo.
+- Excluir um registro enviado não pode apagar o histórico. Deve virar revogação/arquivamento auditável.
+- Não devolver automaticamente cota por apagar ou revogar envio.
+- Devolução de cota, correção de envio duplicado ou cortesia exige operação da equipe com motivo, referência ao consumo original e trilha de auditoria.
+- Reenvio do mesmo convite não consome novamente.
+- Alterar RSVP não altera cota.
+
+## 6. Indicadores do painel
+
+Exibir separadamente:
+- Cota autorizada total.
+- Convites em rascunho.
+- Convites enviados (consumo atual).
+- Saldo disponível.
+- Pessoas cadastradas nos grupos.
+- Pessoas confirmadas, calculadas a partir de `party_size` dos grupos enviados com RSVP confirmado.
+- Respostas pendentes e recusas, contando convites/grupos e, se desejado, pessoas em indicador separado.
+
+Não somar rascunhos no total de enviados nem confundir convites com pessoas.
+
+## 7. Estruturas lógicas a implementar (nomes provisórios)
+
+Não criar ainda; os nomes e normalização serão definidos no desenho SQL:
+- **event_client_access**: identidade autenticada, pedido, evento, estado do acesso e datas.
+- **invite_quota_grants**: concessões imutáveis de cota (base, bônus, blocos adicionais, ajustes aprovados).
+- **invite_delivery_events**: histórico append-only de envio, reenvio, revogação e correção, com ator, motivo, idempotência.
+- **guest delivery projection**: estado atual do destinatário/grupo, associado ao evento e ao entitlement.
+
+As tabelas atuais `orders`, `order_items`, `events` e `guests` devem ser reaproveitadas onde fizer sentido; não duplicar cliente, pedido ou evento. Uma tabela nova só será criada se houver necessidade demonstrada e testes cobrindo sua integridade.
+
+## 8. Matriz mínima de autorização
+
+| Ator | Escopo | Ações |
+|---|---|---|
+| Sem sessão | Nenhum | Nenhum acesso ao painel/dados operacionais |
+| Contratante autenticado | Somente evento/pedido vinculado | Ver painel, gerenciar rascunhos, confirmar envio no fluxo autorizado, editar dados permitidos e responder/acompanhar RSVP |
+| Operador CELEBRAH | Tenant autorizado | Suporte operacional, conforme papel |
+| Owner/admin CELEBRAH | Tenant autorizado | Conceder blocos, corrigir/revogar envios e administrar acessos, sempre auditado |
+| Outro contratante | Outro evento | Nenhum acesso cruzado, inclusive por troca de UUID na URL ou payload |
+
+O escopo do contratante não deve herdar permissões de `memberships`.
+
+## 9. Testes de aceite a escrever antes da migration
+
+### Cota e transações
+- Pacote-base elegível gera 100 + bônus único de 20, sem duplicar o bônus em reprocessamento.
+- Blocos +30/+50/+100 somam corretamente e somente após autorização comercial.
+- Pedido não confirmado não libera cota.
+- Criar/editar rascunho não consome.
+- Confirmar envio consome exatamente 1.
+- Família com quatro pessoas consome 1 e soma quatro pessoas.
+- RSVP não altera saldo.
+- Reenvio idempotente não consome de novo.
+- Sem saldo, envio é recusado sem mutação.
+- Duas chamadas simultâneas para o último crédito: exatamente uma vence.
+- Revogação não apaga o evento original e não devolve crédito automaticamente.
+- Devolução exige papel interno, motivo e referência ao consumo original.
+
+### Isolamento e acesso
+- Contratante A não lê, cria, altera, remove ou envia convite no evento B.
+- Trocar UUID de evento/pedido no caminho ou payload não amplia acesso.
+- Contratante não consegue ler outros pedidos do mesmo tenant.
+- Usuário sem sessão é recusado.
+- Contratante suspenso/permissão revogada perde acesso em nova operação.
+- Papel/tenant/evento enviado pelo navegador não é confiável.
+- Operador/owner só executa ações internas conforme papel e tenant.
+
+### Auditoria e integridade
+- Toda concessão/ajuste/consumo/revogação registra ator, data, motivo e origem.
+- Cliente não pode inserir, atualizar ou apagar registros de ledger diretamente.
+- Falha na auditoria reverte o consumo.
+- IDs e tokens não substituem autorização server-side.
+- Logs não armazenam senha, JWT, token em claro ou telefone completo sem necessidade.
+
+## 10. Gates antes de produção
+
+- Migration revisada e aplicada somente em ambiente local descartável.
+- Testes pgTAP novos aprovados, incluindo concorrência e tentativas negativas.
+- Auth E2E e recuperação de acesso aprovadas.
+- Testes de isolamento por evento aprovados.
+- Revisão de privacidade para dados de crianças e responsáveis.
+- Nenhum segredo privilegiado no frontend.
+- Revisão de advisors e policies.
+- Aprovação explícita antes de criar/usar projeto remoto, incorrer em custo ou publicar.
+
+## 11. Decisões ainda abertas antes da implementação
+
+1. **Definição operacional de “enviado”:** no MVP será confirmação explícita de compartilhamento pelo cliente no painel, sem afirmar que o WhatsApp entregou a mensagem. Essa premissa precisa ser aceita no texto exibido ao contratante.
+2. **Revogação e crédito:** proposta segura é não devolver cota automaticamente; somente equipe pode autorizar estorno auditado.
+3. **Acesso inicial:** proposta é conta provisionada pela CELEBRAH, sem cadastro público. Fluxo de convite e recuperação depende de configuração segura de Auth/e-mail.
+
+Estas decisões devem ser confirmadas no processo de homologação, antes de ativar as operações reais. A especificação não altera o banco nem habilita o painel.
