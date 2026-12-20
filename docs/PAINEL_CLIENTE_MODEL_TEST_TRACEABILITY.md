@@ -7,7 +7,7 @@
 
 | Testes | Elementos do modelo | Cobertura / observação |
 |---|---|---|
-| DB-01, DB-02 | pedido + `invite_quota_ledger` | Depende da decisão formal sobre quando o pedido é elegível |
+| DB-01, DB-02 | pedido + `invite_quota_accounts` + `invite_quota_ledger` | Depende da decisão formal sobre quando o pedido é elegível |
 | DB-03 | `invite_quota_ledger.source_key` + unicidade | Coberto por chave única por pedido/regra |
 | DB-04 | `invite_quota_ledger` | Exige função interna, referência do bloco e ator |
 | DB-05, DB-16 | ledger + grants/RLS | Cliente sem escrita direta; validar também RPCs e privilégios herdados |
@@ -19,7 +19,7 @@
 | DB-15 | transação da função | Consumo, projeção e histórico precisam confirmar ou reverter juntos |
 | DB-17, DB-18, DB-19 | `event_client_access` + policies | Validar escopo por pedido/evento e status ativo em toda operação |
 | DB-20 | FKs compostas e validação pedido-evento | Impedir combinação de tenant, pedido, evento e convidado incompatíveis |
-| CON-01, CON-04 | lock estável por pedido/evento | Duas sessões reais; validar saldo sem overspend |
+| CON-01, CON-04 | `invite_quota_accounts` (lock estável por pedido/evento) | Duas sessões reais; validar saldo sem overspend |
 | CON-02, CON-03 | idempotência + unicidade do consumo inicial | Respostas consistentes em chamadas paralelas |
 | CON-05 | unicidade de `source_key` | Bônus único não duplica sob concorrência |
 | E2E-01 a E2E-06 | Auth + `event_client_access` + policies | Requer projeto local com Auth e fluxo de provisionamento |
