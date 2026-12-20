@@ -7,17 +7,19 @@ Entregar ao contratante de cada evento uma área privada e simples para administ
 
 ## Escopo da primeira versão
 1. Visão geral: cota contratada, convites cadastrados/enviados, saldo disponível, pessoas nos grupos e RSVP.
-2. Cadastro de convite individual ou familiar, com nome do responsável, telefone e quantidade de pessoas no grupo.
-3. Edição e remoção de registros, com atualização imediata da cota.
-4. Situação de resposta: aguardando, confirmado ou não poderá comparecer.
-5. Compartilhamento por WhatsApp com mensagem editável e link de demonstração.
-6. Bloqueio de novos convites quando a cota for atingida.
+2. Cadastro de convite individual ou familiar como rascunho, com nome do responsável, telefone e quantidade de pessoas no grupo.
+3. Marcação do convite como enviado somente após o compartilhamento/envio efetivo; rascunhos não consomem cota.
+4. Edição e remoção de registros, com atualização imediata da cota.
+5. Situação de resposta: aguardando, confirmado ou não poderá comparecer.
+6. Compartilhamento por WhatsApp com mensagem editável e link de demonstração.
+7. Bloqueio de novos envios quando a cota for atingida.
 
 ## Regra comercial obrigatória
 - O pacote-base inclui 100 convites enviados.
 - A Meta CELEBRAH +20 concede 20 convites bônus uma única vez, totalizando 120 convites disponíveis no pacote-base.
 - Blocos adicionais aprovados: +30, +50 ou +100, cumulativos e sem limite máximo.
 - Um convite enviado a uma família/grupo conta como **1 convite**, mesmo que contenha várias pessoas.
+- Convites em rascunho não consomem cota; a contagem ocorre no estado enviado.
 - O painel deve mostrar separadamente **convites** e **pessoas**. Nunca descontar o número de pessoas do grupo da cota de convites.
 - A cota deve vir do pedido/contrato confirmado no backend; o navegador não pode definir ou aumentar a própria cota.
 
@@ -31,7 +33,8 @@ Entregar ao contratante de cada evento uma área privada e simples para administ
 - Não usar dados pessoais reais em testes. Fixtures devem ser claramente fictícias.
 
 ## Critérios de aceite
-- Criar, editar e excluir convite respeita a cota.
+- Criar rascunho não consome cota; marcar como enviado consome exatamente 1.
+- Editar e excluir convite respeita a cota.
 - Uma família com 4 pessoas consome 1 convite e mostra 4 pessoas.
 - Atingir a cota impede novo cadastro até ampliar o pedido autorizado.
 - Alterar RSVP atualiza contadores sem alterar a cota.
