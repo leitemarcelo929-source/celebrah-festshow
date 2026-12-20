@@ -1,0 +1,70 @@
+# Rastreabilidade — modelo físico x testes do Painel do Cliente
+
+**Status:** revisão documental; nenhum teste executável foi adicionado nesta etapa.  
+**Documentos-base:** `PAINEL_CLIENTE_TEST_STRATEGY.md`, `PAINEL_CLIENTE_SCHEMA_GAP_ANALYSIS.md`, `PAINEL_CLIENTE_PHYSICAL_DATA_MODEL.md`.
+
+## 1. Matriz de cobertura
+
+| Testes | Elementos do modelo | Cobertura / observação |
+|---|---|---|
+| DB-01, DB-02 | pedido + `invite_quota_ledger` | Depende da decisão formal sobre quando o pedido é elegível |
+| DB-03 | `invite_quota_ledger.source_key` + unicidade | Coberto por chave única por pedido/regra |
+| DB-04 | `invite_quota_ledger` | Exige função interna, referência do bloco e ator |
+| DB-05, DB-16 | ledger + grants/RLS | Cliente sem escrita direta; validar também RPCs e privilégios herdados |
+| DB-06, DB-07, DB-08 | `guests` + `invite_delivery_events` | Rascunho não consome; primeiro compartilhamento consome 1 por grupo |
+| DB-09 | `guests.rsvp` | RSVP não altera saldo |
+| DB-10 | chave de idempotência + histórico | Retentativa não pode duplicar consumo |
+| DB-11 | função transacional + ledger | Falha sem saldo deve deixar estado e auditoria intactos |
+| DB-12, DB-13, DB-14 | histórico + função interna | Revogação sem estorno automático; estorno exige autorização e motivo |
+| DB-15 | transação da função | Consumo, projeção e histórico precisam confirmar ou reverter juntos |
+| DB-17, DB-18, DB-19 | `event_client_access` + policies | Validar escopo por pedido/evento e status ativo em toda operação |
+| DB-20 | FKs compostas e validação pedido-evento | Impedir combinação de tenant, pedido, evento e convidado incompatíveis |
+| CON-01, CON-04 | lock estável por pedido/evento | Duas sessões reais; validar saldo sem overspend |
+| CON-02, CON-03 | idempotência + unicidade do consumo inicial | Respostas consistentes em chamadas paralelas |
+| CON-05 | unicidade de `source_key` | Bônus único não duplica sob concorrência |
+| E2E-01 a E2E-06 | Auth + `event_client_access` + policies | Requer projeto local com Auth e fluxo de provisionamento |
+| E2E-07 a E2E-12 | funções de convidado/compartilhamento + projeção | Requer API real; protótipo local não satisfaz esses testes |
+
+## 2. Ajustes necessários no plano de testes
+
+1. **DB-02:** não fixar “pedido confirmado” como sinônimo de `paid` até a regra comercial de sinal/parcelamento ser aprovada.
+2. **DB-07 / E2E-08:** usar o nome exato da ação aprovado pelo produto. Se for confirmação do usuário após abrir WhatsApp, registrar “compartilhamento confirmado pelo usuário”, não “mensagem entregue”.
+3. **DB-14:** estorno deve ser uma entrada compensatória no ledger e uma referência ao consumo original; não apagar ou editar a linha original.
+4. **DB-15:** simular falha por mecanismo de teste controlado na transação. Não inserir um gatilho de falha permanente no schema de produção.
+5. **DB-17:** cobrir dois eventos do mesmo tenant com contratantes diferentes; teste multi-tenant atual não prova isolamento dentro do mesmo tenant.
+6. **CON-01:** a operação concorrente deve executar em conexões independentes. pgTAP sequencial não é evidência suficiente.
+7. **E2E-06:** não revelar se o e-mail existe durante recuperação de senha.
+8. **E2E-09:** cancelar a janela do WhatsApp não pode gerar falso registro de entrega; a semântica do botão de confirmação precisa estar explícita.
+
+## 3. Pontos de desenho que ainda exigem fechamento
+
+- **Lock de concorrência:** o modelo deve incluir uma linha estável de entitlement/saldo por pedido-evento, ou definir lock transacional por chave. Fazer apenas `SUM(ledger)` sem lock estável permite corrida entre sessões.
+- **Consumo único por convidado:** além da idempotência da requisição, precisa haver regra/constraint que impeça um segundo `share_confirmed` de consumir novamente para o mesmo convidado. Reenvios ficam em eventos distintos sem novo consumo.
+- **Estorno:** definir se o estorno compensa um consumo específico ou apenas ajusta saldo. Recomendação: referência obrigatória ao consumo original, com unicidade para impedir estorno duplicado.
+- **Acesso:** definir se um usuário pode administrar mais de um evento/pedido e se mais de um usuário pode administrar o mesmo evento; o modelo permite ambos, mas o provisionamento deve autorizar explicitamente.
+- **Projeção:** se `guests.delivery_status` for mantido, somente funções privilegiadas devem atualizá-lo; o ledger/histórico permanece a trilha auditável.
+- **Exclusão:** convidado com histórico de compartilhamento não deve ser apagado fisicamente; usar arquivamento/soft delete e preservar referências.
+
+## 4. Ordem recomendada para implementação depois da aprovação
+
+1. Fechar as decisões de produto listadas no modelo físico.
+2. Definir constraints e índices, incluindo chave de entitlement/lock estável.
+3. Implementar vínculo de acesso e policies específicas por evento.
+4. Implementar ledger e concessões idempotentes.
+5. Implementar função transacional de confirmação de compartilhamento e projeção.
+6. Implementar reenvio, revogação e estorno auditáveis.
+7. Criar pgTAP para autorização, integridade, grants e idempotência.
+8. Criar testes concorrentes com múltiplas conexões.
+9. Criar E2E com Auth e manipulação de IDs/payloads.
+10. Executar tudo em Supabase local descartável; revisar evidências antes de qualquer proposta de merge.
+
+## 5. Gate de segurança
+
+Não iniciar migration até que as decisões de produto estejam fechadas e o modelo incorpore explicitamente:
+- lock estável por pedido/evento;
+- unicidade de primeiro consumo por convidado;
+- estorno referenciando consumo original;
+- arquivamento de convidado com histórico;
+- política de acesso por evento, sem membership de tenant para contratante.
+
+**Sem mudança de banco remoto, projeto pago, publicação ou merge.**
