@@ -1,0 +1,155 @@
+# Proposta de modelo físico — Painel do Cliente (v0.1)
+
+**Status:** proposta para revisão; não é migration executável.  
+**Branch:** `feature/painel-cliente-mvp`  
+**Base:** schema core e migrations complementares revisados.  
+**Regra de segurança:** não conceder ao contratante membership no tenant. O acesso do cliente deve ser separado do acesso da equipe CELEBRAH.
+
+## 1. Decisões de modelagem
+
+1. Reutilizar `tenants`, `clients`, `events`, `orders` e `guests`; não duplicar essas entidades.
+2. O vínculo do contratante é por pedido/evento, com `auth.users.id`, e não por tenant.
+3. A fonte de verdade do saldo é um ledger de concessões e ajustes; não um número editável no navegador.
+4. A fonte de verdade do consumo é um histórico append-only de operações; o estado atual do convidado pode ser uma projeção controlada.
+5. Cada grupo/destinatário enviado consome uma unidade; `guests.party_size` conta pessoas, não convites.
+6. Operações de consumo e ajustes são feitas por funções server-side autorizadas. O cliente não recebe INSERT/UPDATE/DELETE direto nas tabelas de ledger.
+7. A elegibilidade do pedido e o significado operacional de “enviado” ainda exigem decisão de produto antes da migration.
+
+## 2. Tabela proposta: `event_client_access`
+
+Vincula uma identidade autenticada ao pedido e ao evento que ela pode administrar.
+
+| Campo | Tipo proposto | Regra |
+|---|---|---|
+| `id` | uuid PK | gerado no banco |
+| `tenant_id` | uuid NOT NULL | tenant dono dos dados |
+| `order_id` | uuid NOT NULL | pedido que autoriza o painel |
+| `event_id` | uuid NOT NULL | evento exato do painel |
+| `user_id` | uuid NOT NULL | referência a `auth.users(id)` |
+| `status` | text/enum | `active`, `suspended`, `revoked` |
+| `provisioned_by` | uuid nullable | usuário interno responsável |
+| `created_at`, `updated_at` | timestamptz | auditoria temporal |
+
+**Constraints e índices:**
+- FK composta `(tenant_id, order_id)` para `orders(tenant_id, id)`.
+- FK composta `(tenant_id, event_id)` para `events(tenant_id, id)`.
+- FK `user_id` para `auth.users(id)`.
+- Constraint/trigger que valide que `orders.event_id = event_id` e que o pedido/evento pertencem ao mesmo tenant.
+- Unicidade para evitar duplicar o mesmo vínculo ativo do usuário ao mesmo pedido/evento; decidir se reativação atualiza a linha ou cria histórico separado.
+- Índices por `user_id, status` e por `tenant_id, event_id`.
+
+**Autorização:** políticas de leitura devem exigir `auth.uid() = user_id` e status ativo. Toda consulta/mutação ainda valida o vínculo dentro do banco/função. Não criar policy que permita acesso a todos os registros do tenant.
+
+## 3. Tabela proposta: `invite_quota_ledger`
+
+Ledger append-only de concessões e compensações. Saldo de um evento/pedido = soma das quantidades válidas de suas entradas.
+
+| Campo | Tipo proposto | Regra |
+|---|---|---|
+| `id` | uuid PK | gerado no banco |
+| `tenant_id`, `order_id`, `event_id` | uuid NOT NULL | escopo composto |
+| `entry_type` | text/enum | `base`, `bonus`, `block`, `adjustment`, `refund` |
+| `quantity` | integer NOT NULL | quantidade positiva; compensação é entrada positiva referenciada |
+| `source_key` | text NOT NULL | origem determinística, p.ex. `base-v1`, `meta-plus20-v1`, `block-<id>` |
+| `reference_id` | uuid nullable | pedido de compra/bloco ou lançamento original |
+| `reason` | text nullable | obrigatório para ajuste/refund |
+| `created_by` | uuid nullable | ator interno |
+| `created_at` | timestamptz | imutável |
+
+**Constraints e índices:**
+- FK composta para pedido e evento; validar que o pedido referencia o mesmo evento.
+- `quantity > 0`.
+- Unicidade `(order_id, source_key)` para impedir bônus/base duplicados por mesma regra.
+- Índice `(tenant_id, event_id, created_at)`.
+- Proibir UPDATE/DELETE para papéis de cliente e equipe via grants/RLS; correções são novos lançamentos compensatórios.
+- O +20 é uma concessão única por pedido/regra. Blocos +30/+50/+100 precisam de referência de compra/autorizações e não podem ser criados pelo contratante apenas alterando payload.
+
+**Regra de concessão inicial proposta:** 100 base +20 bônus apenas quando pedido e evento forem elegíveis segundo regra comercial aprovada. Não automatizar apenas com base no status `paid` até a regra de pagamento ser definida.
+
+## 4. Tabela proposta: `invite_delivery_events`
+
+Histórico append-only de operações de compartilhamento/consumo associadas a um convidado.
+
+| Campo | Tipo proposto | Regra |
+|---|---|---|
+| `id` | uuid PK | gerado no banco |
+| `tenant_id`, `event_id`, `guest_id` | uuid NOT NULL | escopo do convidado |
+| `operation` | text/enum | `share_confirmed`, `resend_requested`, `revoked`, `refund` |
+| `idempotency_key` | text NOT NULL | chave fornecida pela operação cliente, validada no servidor |
+| `actor_user_id` | uuid nullable | usuário autenticado ou ator de serviço |
+| `related_event_id` | uuid nullable | operação anterior relacionada |
+| `reason` | text nullable | obrigatório para revogação/estorno |
+| `metadata` | jsonb | somente dados não sensíveis necessários |
+| `created_at` | timestamptz | imutável |
+
+**Constraints e índices:**
+- FK composta `(tenant_id, event_id, guest_id)` para `guests(tenant_id, event_id, id)`.
+- Unicidade por escopo da chave de idempotência, por exemplo `(tenant_id, event_id, idempotency_key)`.
+- Índice `(tenant_id, event_id, guest_id, created_at)`.
+- Operações devem validar transições permitidas e acesso ativo ao evento.
+- `share_confirmed` consome uma unidade apenas na primeira confirmação válida daquele convidado/grupo.
+- `resend_requested` registra nova tentativa, mas não consome nova unidade.
+- `revoked` não devolve cota automaticamente.
+- `refund` deve ser uma operação interna explícita, autorizada e referenciar a operação de consumo original.
+
+**Cuidado semântico:** o nome `share_confirmed` significa que a pessoa confirmou no painel que compartilhou/acionou o fluxo. Não significa que o WhatsApp entregou ou que o destinatário leu a mensagem.
+
+## 5. Estado atual do convidado
+
+A tabela `guests` já guarda nome, telefone, RSVP e `party_size`. Duas opções:
+
+- **Opção A — projeção em `guests`:** adicionar `delivery_status` e `first_shared_at`, atualizados somente pela função transacional. Mais simples para o painel.
+- **Opção B — derivação do histórico:** calcular estado a partir de `invite_delivery_events`. Evita duplicar estado, mas torna consultas mais complexas.
+
+**Recomendação provisória:** Opção A, desde que o histórico append-only seja a fonte auditável e a função transacional atualize histórico e projeção na mesma transação. Nenhum cliente pode alterar esses campos diretamente.
+
+## 6. Funções server-side propostas
+
+| Função lógica | Responsabilidade | Permissão |
+|---|---|---|
+| `client_event_context()` | retorna somente o evento/pedido autorizado do usuário | authenticated, leitura limitada |
+| `client_upsert_guest(...)` | cria/edita nome, telefone, party_size no evento autorizado | authenticated via validação de vínculo |
+| `client_confirm_share(...)` | valida vínculo, idempotência, cota; grava evento e projeção atomicamente | authenticated via função restrita |
+| `client_request_resend(...)` | grava nova tentativa sem novo consumo | authenticated via validação de vínculo |
+| `staff_revoke_share(...)` | revoga com motivo, sem reembolso automático | papel interno autorizado |
+| `staff_adjust_invite_quota(...)` | concede bloco/compensação com referência e motivo | owner/admin, conforme matriz final |
+
+As funções que usarem `SECURITY DEFINER` devem ter `search_path` fixo, owner não-login, grants explícitos e validação interna de identidade/escopo. Não conceder execução ampla por padrão.
+
+## 7. Cálculo e concorrência
+
+- `granted = SUM(invite_quota_ledger.quantity)`.
+- `consumed =` quantidade de convidados/grupos com primeira operação `share_confirmed` válida e ainda não compensada por estorno autorizado.
+- `remaining = granted - consumed`.
+- Rascunhos não entram em `consumed`.
+- Uma família com `party_size=4` consome 1 convite e representa 4 pessoas.
+- A função de confirmação deve bloquear a linha de entitlement/pedido (ou uma linha de saldo materializado) dentro da transação antes de calcular saldo e registrar consumo. Se usar somente agregação de ledger, definir um mecanismo de lock estável por pedido/evento para evitar duas sessões consumirem a última unidade.
+- Chave de idempotência e unicidade do primeiro consumo impedem duplo clique/retentativa de criar segundo consumo.
+- Falha ao gravar auditoria deve reverter consumo e atualização de projeção.
+
+## 8. Matriz inicial de acesso
+
+| Recurso | Contratante do evento | Equipe CELEBRAH |
+|---|---|---|
+| Dados do próprio evento | leitura | conforme papel interno |
+| Convidados do próprio evento | CRUD limitado | conforme papel interno |
+| Evento/pedido de outro cliente | negado | conforme tenant/papel |
+| Memberships internos | negado | fluxo administrativo |
+| Ledger de cota | leitura de saldo agregado | leitura interna autorizada |
+| Inserir/alterar ledger | negado | somente função interna |
+| Histórico de compartilhamento | leitura limitada do próprio evento | leitura interna autorizada |
+| Revogar/estornar | negado | função interna com autorização e motivo |
+
+A política atual de equipe continua tenant-scoped; o novo caminho de cliente não pode ser adicionado a essas policies sem testes negativos específicos.
+
+## 9. Decisões pendentes antes da migration
+
+1. **Elegibilidade do pedido:** a cota nasce quando o pedido fica `paid`, após sinal, quando entra em produção ou em outro marco contratual? O status atual do enum inclui vários estados, mas não expressa sinal/parcelamento.
+2. **Ação que consome cota:** o contratante confirma no painel depois de acionar WhatsApp, ou o operador CELEBRAH confirma o compartilhamento? A interface deve descrever exatamente o que o sistema registra.
+3. **Reativação de acesso:** reativar o mesmo vínculo ou encerrar e criar novo vínculo auditável.
+4. **Correção de consumo:** definir quem pode autorizar estorno e em quais motivos/circunstâncias.
+5. **Estado de envio em `guests`:** confirmar Opção A (projeção controlada) ou B (derivado do ledger).
+
+## 10. Gate antes de implementar
+
+Este desenho deve ser revisado contra os cenários `DB-01..DB-20`, `CON-01..CON-05` e `E2E-01..E2E-12`. Só depois deve virar migration e testes executáveis no Supabase local descartável. Nada neste documento autoriza projeto remoto, custo, publicação ou merge.
