@@ -83,19 +83,21 @@ O painel continua uma prévia enquanto não houver:
 Nenhuma alteração de banco remoto, criação de projeto hospedado, despesa, publicação ou merge é autorizada por este documento.
 
 
-## 6. Implementação técnica preparada — 20/12/2026
+## 6. Implementação técnica e validação — 20/12/2026
 
-A tabela de tarefas deixou de ser apenas proposta e foi adicionada à branch em migration aditiva:
+A tabela de tarefas foi adicionada por migration aditiva na branch `feature/painel-cliente-mvp`:
 
 - Migration: `supabase/migrations/20261220170000_production_tasks.sql`.
 - Testes: `supabase/tests/006_production_tasks.test.sql`.
 - Tabela: `production_tasks`, vinculada ao evento e ao tenant por FK composta.
 - Responsável e autor: ambos precisam ser membros do mesmo tenant.
 - Papéis: membros podem consultar; owner/admin/operator podem escrever; viewer permanece somente leitura.
-- Integridade: evento, tenant e autoria não podem ser reescritos em uma atualização comum.
+- Integridade: evento, tenant e autoria não podem ser reescritos em atualização comum.
 - Auditoria: criação, atualização e exclusão geram `activity_logs` sem copiar a descrição livre da tarefa.
-- Estados suportados: `pending`, `in_progress`, `blocked`, `completed`, `cancelled`; conclusão exige `completed_at`.
+- Estados: `pending`, `in_progress`, `blocked`, `completed`, `cancelled`; conclusão exige `completed_at`.
 
-**Validação atual:** arquivos gravados na branch e revisão estática do conteúdo. Os testes pgTAP ainda não foram executados nesta etapa; portanto, a migration não está homologada. Não foi aplicada em banco remoto, nem houve deploy, publicação ou merge.
+**Validação automatizada concluída:** GitHub Actions run [50672660588](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/50672660588), commit `435a2d744603019240369d07d0e34c5968d4c0d6`, terminou com conclusão `success`. O job local executou com sucesso a inicialização do Supabase isolado, aplicação de todas as migrations, suíte pgTAP, upload do relatório e encerramento do ambiente.
 
-**Próxima ação:** executar o workflow de banco em ambiente Supabase local descartável; corrigir qualquer falha antes de conectar a área Produção do painel. A área continua sendo protótipo local e não deve receber dados reais.
+**Limites da validação:** isso comprova a execução em ambiente local descartável, não a aplicação em banco remoto, nem integração da tela, autenticação de clientes ou publicação. A migration permanece somente na branch/PR aberta; nenhum merge ou deploy foi feito.
+
+**Próxima etapa técnica:** preparar a camada de integração segura do painel interno para clientes, eventos e pedidos usando as tabelas já existentes, sem criar tabelas duplicadas. Antes de conectar a interface, revisar e testar os fluxos de CRUD, auditoria e RLS para cada papel. O catálogo continua em rascunho e não pode ser apresentado como oferta ativa.
