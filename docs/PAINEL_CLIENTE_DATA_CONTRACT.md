@@ -39,7 +39,7 @@ Não transformar cada acompanhante em um convite separado. Um grupo com quatro p
 ### Acesso do contratante
 O vínculo do contratante deve apontar para um pedido/evento específico e para uma identidade autenticada. Não conceder membership geral no tenant para dar acesso ao painel. A equipe CELEBRAH continua usando memberships e papéis internos.
 
-A primeira versão deve usar conta autenticada provisionada pela equipe CELEBRAH, com recuperação de senha pelo fluxo oficial de Auth. O cadastro público livre fica desabilitado. A forma de convite/entrega inicial de credenciais será fechada antes da implementação de Auth e SMTP.
+A primeira versão deve usar conta autenticada provisionada pela equipe CELEBRAH, com recuperação de senha pelo fluxo oficial de Auth. O cadastro público livre fica desabilitado. A forma de convite/entrega inicial de acesso será fechada antes da implementação de Auth e SMTP.
 
 ## 3. Estados de entrega
 
@@ -96,11 +96,12 @@ Exibir separadamente:
 
 Não somar rascunhos no total de enviados nem confundir convites com pessoas.
 
-## 7. Estruturas lógicas a implementar (nomes provisórios)
+## 7. Estruturas lógicas a implementar (nomes consolidados para a próxima revisão SQL)
 
 Não criar ainda; os nomes e normalização serão definidos no desenho SQL:
 - **event_client_access**: identidade autenticada, pedido, evento, estado do acesso e datas.
-- **invite_quota_grants**: concessões imutáveis de cota (base, bônus, blocos adicionais, ajustes aprovados).
+- **invite_quota_ledger**: ledger append-only de concessões (base, bônus, blocos) e compensações autorizadas, com origem/ator/referência idempotente.
+- **invite_quota_accounts**: uma linha estável por pedido/evento para serializar consumo e ajustes concorrentes; não é fonte contábil do saldo.
 - **invite_delivery_events**: histórico append-only de envio, reenvio, revogação e correção, com ator, motivo, idempotência.
 - **guest delivery projection**: estado atual do destinatário/grupo, associado ao evento e ao entitlement.
 
