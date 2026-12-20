@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CELEBRAH | Painel do Cliente — Demonstração</title>
+<style>
+:root{--ink:#24213a;--muted:#77758a;--line:#eceaf2;--bg:#f7f6fa;--purple:#6552a3;--purple2:#eeeafd;--green:#237a59;--amber:#a66a13;--red:#a63e4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px max(22px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{font-weight:850;letter-spacing:.11em;color:var(--purple);font-size:19px}.tag{font-size:11px;letter-spacing:.08em;color:var(--amber);font-weight:800}
+main{max-width:1120px;margin:32px auto;padding:0 20px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:24px}.eyebrow{color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(25px,4vw,34px);line-height:1.15;margin:7px 0}p{margin:5px 0;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 20px #2c214008}.metric{font-size:29px;font-weight:800;letter-spacing:-.04em;margin-top:5px}.metric-label{font-size:12px;color:var(--muted);font-weight:650}.progress{height:9px;background:#eeedf3;border-radius:99px;overflow:hidden;margin:12px 0 6px}.progress span{display:block;height:100%;background:var(--purple);border-radius:99px;width:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:16px}.panel h2{font-size:18px;margin:0 0 4px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--purple);color:#fff;font-weight:750;cursor:pointer;font-size:13px}button.secondary{background:var(--purple2);color:var(--purple)}button:disabled{opacity:.4;cursor:not-allowed}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}tr:last-child td{border:0}.status{display:inline-block;border-radius:99px;padding:4px 8px;font-size:11px;font-weight:750}.pending{background:#fff4df;color:var(--amber)}.yes{background:#e7f5ee;color:var(--green)}.no{background:#fbeaec;color:var(--red)}
+.small{font-size:12px;color:var(--muted)}.stack{display:grid;gap:12px}.field{display:grid;gap:5px}.field label{font-size:12px;font-weight:750;color:#555268}.field input,.field select,.field textarea{width:100%;border:1px solid #dedbe8;border-radius:9px;padding:10px;font:inherit;background:#fff;color:var(--ink)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}.notice{border:1px dashed #d5cfee;background:#faf9ff;border-radius:12px;padding:12px;font-size:12px;color:#625b7a;margin-top:14px}.actions{display:flex;gap:8px;flex-wrap:wrap}.linkbtn{background:none;color:var(--purple);padding:4px 6px}.empty{text-align:center;padding:24px;color:var(--muted)}
+footer{text-align:center;padding:28px 16px;color:var(--muted);font-size:11px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.welcome{align-items:start;flex-direction:column}header{padding:16px 20px}main{margin:24px auto}}
+@media(max-width:480px){.cards{gap:9px}.card{padding:13px}.metric{font-size:24px}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}table{font-size:12px}th:nth-child(2),td:nth-child(2){display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand">CELEBRAH <span style="font-weight:500;font-size:12px;letter-spacing:0">FESTSHOW</span></div><div class="tag">DEMONSTRAÇÃO INTERNA · DADOS FICTÍCIOS</div></header>
+<main>
+<section class="welcome"><div><div class="eyebrow">Área do contratante</div><h1>Seu evento, organizado em um só lugar.</h1><p>Gerencie os convites e acompanhe as confirmações dos seus convidados.</p></div><div class="small">Evento demonstrativo: Festa de Exemplo</div></section>
+<section class="cards">
+<div class="card"><div class="metric-label">Convites disponíveis</div><div class="metric" id="remaining">—</div><div class="small">de <span id="quota">120</span> contratados</div></div>
+<div class="card"><div class="metric-label">Convites cadastrados</div><div class="metric" id="used">—</div><div class="progress"><span id="bar"></span></div><div class="small" id="usage">—</div></div>
+<div class="card"><div class="metric-label">Pessoas nos grupos</div><div class="metric" id="people">—</div><div class="small">Pessoas, não convites</div></div>
+<div class="card"><div class="metric-label">Presenças confirmadas</div><div class="metric" id="confirmed">—</div><div class="small" id="pendingText">—</div></div>
+</section>
+<section class="layout">
+<div class="panel">
+<div class="panel-head"><div><h2>Lista de convites</h2><p class="small">Cada linha consome 1 convite, inclusive grupos familiares.</p></div><button id="newBtn">+ Novo convite</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Responsável / grupo</th><th>Telefone fictício</th><th>Pessoas</th><th>Resposta</th><th>Ações</th></tr></thead><tbody id="guestRows"></tbody></table></div>
+<div id="empty" class="empty" hidden>Nenhum convite cadastrado ainda.</div>
+<div class="notice">A cota é contada por convite enviado/cadastrado. Exemplo: uma família com 4 pessoas consome 1 convite e aparece como 4 pessoas no total.</div>
+</div>
+<aside class="stack">
+<div class="panel"><h2 id="formTitle">Adicionar convite</h2><p class="small">Preencha os dados do convidado ou responsável pelo grupo.</p>
+<form id="guestForm" class="stack" style="margin-top:14px">
+<input type="hidden" id="editId">
+<div class="field"><label for="guestName">Nome do responsável / família</label><input id="guestName" required maxlength="80" placeholder="Ex.: Família Oliveira"></div>
+<div class="form-grid">
+<div class="field"><label for="phone">Telefone (opcional)</label><input id="phone" maxlength="24" placeholder="(00) 00000-0000"></div>
+<div class="field"><label for="count">Pessoas no grupo</label><input id="count" type="number" min="1" max="30" value="1" required></div>
+</div>
+<div class="field"><label for="rsvp">Confirmação</label><select id="rsvp"><option value="pending">Aguardando resposta</option><option value="yes">Confirmado</option><option value="no">Não poderá comparecer</option></select></div>
+<div class="actions"><button type="submit" id="saveBtn">Salvar convite</button><button type="button" class="secondary" id="cancelBtn">Cancelar</button></div>
+</form></div>
+<div class="panel"><h2>Compartilhar convite</h2><p class="small">Gere uma mensagem de demonstração para abrir no WhatsApp.</p><div class="field" style="margin:12px 0"><label for="message">Mensagem</label><textarea id="message" rows="3">Olá! Você está convidado(a) para nossa festa. Acesse o convite: [LINK DO CONVITE]</textarea></div><button class="secondary" id="shareBtn">Abrir WhatsApp</button></div>
+</aside>
+</section>
+</main>
+<footer>CELEBRAH FESTSHOW · Protótipo navegável para validação interna. Não utilizar com clientes nem inserir dados pessoais reais.</footer>
+<script>
+const QUOTA=120, KEY="celebrah_painel_cliente_demo_v1";
+const seed=[
+{id:1,name:"Família Silva",phone:"(00) 00000-0001",count:4,rsvp:"yes"},
+{id:2,name:"Ana Exemplo",phone:"(00) 00000-0002",count:1,rsvp:"pending"},
+{id:3,name:"Família Santos",phone:"(00) 00000-0003",count:3,rsvp:"no"},
+{id:4,name:"Pedro Demonstração",phone:"(00) 00000-0004",count:1,rsvp:"pending"}
+];
+let guests;
+try{guests=JSON.parse(localStorage.getItem(KEY))||seed}catch{guests=seed}
+let nextId=Math.max(0,...guests.map(g=>g.id))+1;
+const $=id=>document.getElementById(id);
+const labels={pending:"Aguardando",yes:"Confirmado",no:"Não poderá ir"};
+function save(){localStorage.setItem(KEY,JSON.stringify(guests));render()}
+function render(){
+const used=guests.length,people=guests.reduce((s,g)=>s+Number(g.count),0),yes=guests.filter(g=>g.rsvp==="yes").length,pending=guests.filter(g=>g.rsvp==="pending").length;
+$("remaining").textContent=Math.max(0,QUOTA-used);$("quota").textContent=QUOTA;$("used").textContent=used;$("people").textContent=people;$("confirmed").textContent=yes;$("pendingText").textContent=pending+" aguardando resposta";$("bar").style.width=Math.min(100,used/QUOTA*100)+"%";$("usage").textContent=used+" de "+QUOTA+" convites utilizados";
+$("newBtn").disabled=used>=QUOTA&&!$("editId").value;
+$("guestRows").innerHTML=guests.map(g=>'<tr><td><strong>'+esc(g.name)+'</strong></td><td>'+esc(g.phone||"—")+'</td><td>'+g.count+'</td><td><span class="status '+g.rsvp+'">'+labels[g.rsvp]+'</span></td><td><div class="actions"><button class="linkbtn" onclick="editGuest('+g.id+')">Editar</button><button class="linkbtn" onclick="deleteGuest('+g.id+')">Excluir</button></div></td></tr>').join("");
+$("empty").hidden=guests.length>0;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function resetForm(){$("guestForm").reset();$("count").value=1;$("editId").value="";$("formTitle").textContent="Adicionar convite";$("saveBtn").textContent="Salvar convite";render()}
+$("newBtn").onclick=()=>{resetForm();$("guestName").focus()};
+$("cancelBtn").onclick=resetForm;
+$("guestForm").onsubmit=e=>{e.preventDefault();const id=Number($("editId").value),name=$("guestName").value.trim(),count=Number($("count").value);if(!name||!Number.isInteger(count)||count<1||count>30)return alert("Confira o nome e a quantidade de pessoas.");
+if(id){const g=guests.find(x=>x.id===id);if(g)Object.assign(g,{name,phone:$("phone").value.trim(),count,rsvp:$("rsvp").value})}
+else{if(guests.length>=QUOTA)return alert("A cota de convites foi atingida. A ampliação depende de atualização do contrato pela CELEBRAH.");guests.push({id:nextId++,name,phone:$("phone").value.trim(),count,rsvp:$("rsvp").value})}
+save();resetForm()};
+window.editGuest=id=>{const g=guests.find(x=>x.id===id);if(!g)return;$("editId").value=id;$("guestName").value=g.name;$("phone").value=g.phone;$("count").value=g.count;$("rsvp").value=g.rsvp;$("formTitle").textContent="Editar convite";$("saveBtn").textContent="Salvar alterações";$("guestName").focus()};
+window.deleteGuest=id=>{if(confirm("Excluir este convite da demonstração?")){guests=guests.filter(g=>g.id!==id);save();if(Number($("editId").value)===id)resetForm()}};
+$("shareBtn").onclick=()=>{const msg=$("message").value;window.open("https://wa.me/?text="+encodeURIComponent(msg)," _blank","noopener,noreferrer")};
+render();
+</script>
+</body></html>
