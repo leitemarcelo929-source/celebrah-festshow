@@ -76,7 +76,7 @@ const yes=guests.filter(g=>g.delivery==="sent"&&g.rsvp==="yes").reduce((s,g)=>s+
 const pending=guests.filter(g=>g.delivery==="sent"&&g.rsvp==="pending").length;
 $("remaining").textContent=Math.max(0,QUOTA-used);$("quota").textContent=QUOTA;$("used").textContent=used;$("people").textContent=people;$("confirmed").textContent=yes;$("pendingText").textContent=pending+" convites aguardando resposta";$("bar").style.width=Math.min(100,used/QUOTA*100)+"%";$("usage").textContent=used+" de "+QUOTA+" convites enviados";
 $("newBtn").disabled=false;
-$("guestRows").innerHTML=guests.map(g=>'<tr><td><strong>'+esc(g.name)+'</strong></td><td>'+esc(g.phone||"—")+'</td><td>'+g.count+'</td><td><span class="status '+g.delivery+'">'+deliveryLabels[g.delivery]+'</span></td><td><span class="status '+g.rsvp+'">'+labels[g.rsvp]+'</span></td><td><div class="actions"><button class="linkbtn" onclick="editGuest('+g.id+')">Editar</button>'+(g.delivery==="draft"?'<button class="linkbtn" onclick="markSent('+g.id+')">Marcar enviado</button>':'<button class="linkbtn" onclick="markDraft('+g.id+')">Voltar a rascunho</button>')+'<button class="linkbtn" onclick="deleteGuest('+g.id+')">Excluir</button></div></td></tr>').join("");
+$("guestRows").innerHTML=guests.map(g=>'<tr><td><strong>'+esc(g.name)+'</strong></td><td>'+esc(g.phone||"—")+'</td><td>'+g.count+'</td><td><span class="status '+g.delivery+'">'+deliveryLabels[g.delivery]+'</span></td><td><span class="status '+g.rsvp+'">'+labels[g.rsvp]+'</span></td><td><div class="actions"><button class="linkbtn" onclick="editGuest('+g.id+')">Editar</button>'+(g.delivery==="draft"?'<button class="linkbtn" onclick="markSent('+g.id+')">Marcar enviado</button>':'<span class="small">Envio registrado</span>')+(g.delivery==="draft"?'<button class="linkbtn" onclick="deleteGuest('+g.id+')">Excluir</button>':'')</div></td></tr>').join("");
 $("empty").hidden=guests.length>0;
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -88,9 +88,9 @@ if(id){const g=guests.find(x=>x.id===id);if(g)Object.assign(g,{name,phone:$("pho
 else{guests.push({id:nextId++,name,phone:$("phone").value.trim(),count,rsvp:$("rsvp").value,delivery:"draft"})}
 save();resetForm()};
 window.markSent=id=>{const g=guests.find(x=>x.id===id);if(!g||g.delivery==="sent")return;if(guests.filter(x=>x.delivery==="sent").length>=QUOTA)return alert("A cota de convites enviados foi atingida. A ampliação depende de atualização do contrato pela CELEBRAH.");if(confirm("Confirma que este convite foi efetivamente enviado ao convidado?")){g.delivery="sent";save()}};
-window.markDraft=id=>{const g=guests.find(x=>x.id===id);if(g&&confirm("Voltar este convite para rascunho? A cota será liberada.")){g.delivery="draft";save()}};
+
 window.editGuest=id=>{const g=guests.find(x=>x.id===id);if(!g)return;$("editId").value=id;$("guestName").value=g.name;$("phone").value=g.phone;$("count").value=g.count;$("rsvp").value=g.rsvp;$("formTitle").textContent="Editar convite";$("saveBtn").textContent="Salvar alterações";$("guestName").focus()};
-window.deleteGuest=id=>{if(confirm("Excluir este convite da demonstração?")){guests=guests.filter(g=>g.id!==id);save();if(Number($("editId").value)===id)resetForm()}};
+window.deleteGuest=id=>{const g=guests.find(x=>x.id===id);if(!g)return;if(g.delivery!=="draft"){alert("Convites já enviados não podem ser excluídos pelo contratante. A equipe CELEBRAH deverá tratar qualquer correção com registro e autorização.");return}if(confirm("Excluir este rascunho? Como ainda não foi enviado, ele não consome cota.")){guests=guests.filter(x=>x.id!==id);save();if(Number($("editId").value)===id)resetForm()}};
 $("shareBtn").onclick=()=>{const msg=$("message").value;window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")};
 render();
 </script>
