@@ -1,6 +1,8 @@
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
+  page.on('pageerror', error => console.log('BROWSER_PAGE_ERROR:', error.stack || error.message));
+  page.on('console', message => { if (message.type() === 'error') console.log('BROWSER_CONSOLE_ERROR:', message.text()); });
   await page.goto('/prototipos/painel-cliente/');
   page.on('dialog', dialog => dialog.accept());
 });
