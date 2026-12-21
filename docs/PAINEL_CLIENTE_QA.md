@@ -12,18 +12,18 @@
 | CNT-01 | Carregar os dados demonstrativos | Somente registros com delivery=sent entram na cota |
 | CNT-02 | Criar um novo grupo de 4 pessoas | Registro nasce como rascunho; cota não aumenta; pessoas aumentam em 4 |
 | CNT-03 | Marcar esse grupo como enviado | Cota aumenta em 1; pessoas não mudam |
-| CNT-04 | Voltar o grupo a rascunho | Cota diminui em 1 |
+| CNT-04 | Tentar reverter um convite enviado para rascunho | A ação não é oferecida ao contratante; o consumo permanece registrado |
 | CNT-05 | Tentar marcar enviado com 120 já enviados | Ação é bloqueada |
 | CNT-06 | Editar o número de pessoas de um grupo | Cota não muda; total de pessoas é recalculado |
 | RSVP-01 | Alterar RSVP para confirmado | Total de presenças confirmadas reflete pessoas do grupo, não número de convites |
 | RSVP-02 | Alterar RSVP de convite em rascunho | Não entra nos indicadores de respostas dos convites enviados |
 | CRUD-01 | Editar nome/telefone | Tabela reflete os dados editados |
-| CRUD-02 | Excluir convite | Registro desaparece; contadores são recalculados |
+| CRUD-02 | Excluir rascunho | Registro desaparece sem alterar a cota |\n| SEC-02 | Tentar excluir convite enviado | A ação não é oferecida ao contratante; o histórico/consumo permanece protegido |
 | WA-01 | Abrir compartilhamento | WhatsApp abre com a mensagem preenchida; o protótipo não comprova entrega |
 | SEC-01 | Tentar usar o protótipo como cliente real | Não permitido; não há login nem backend |
 
 ## Observações para a homologação
-- A confirmação manual de enviado é apenas um recurso de demonstração; o produto final deve registrar o estado por operação confiável e auditável.
+- A confirmação manual de enviado é apenas um recurso de demonstração; o produto final deve registrar o estado por operação confiável e auditável.\n- Convites enviados não podem ser revertidos para rascunho nem excluídos pelo contratante; correções e eventuais estornos exigem operação da equipe, motivo e auditoria.
 - O link [LINK DO CONVITE] é placeholder. Não existe URL real de convite nesta versão.
 - A cota de 120 é fixture de demonstração. No produto final, a quantidade deve ser lida do pedido confirmado no backend e jamais definida pelo navegador.
 - A versão atual usa localStorage, portanto os dados ficam somente naquele navegador/dispositivo.
