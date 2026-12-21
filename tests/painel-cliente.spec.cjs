@@ -36,3 +36,20 @@ test('RSVP confirmado conta pessoas do grupo, sem alterar a cota', async ({ page
   await expect(page.locator('#confirmed')).toHaveText('5');
   await expect(page.locator('#used')).toHaveText('3');
 });
+
+test('convite enviado não pode voltar a rascunho nem ser excluído pelo contratante', async ({ page }) => {
+  const row = page.locator('tr').filter({ hasText: 'Família Silva' });
+  await expect(row).toContainText('Enviado');
+  await expect(row.getByRole('button', { name: 'Voltar a rascunho' })).toHaveCount(0);
+  await expect(row.getByRole('button', { name: 'Excluir' })).toHaveCount(0);
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('117');
+});
+
+test('rascunho pode ser excluído sem alterar o consumo da cota', async ({ page }) => {
+  const row = page.locator('tr').filter({ hasText: 'Pedro Demonstração' });
+  await row.getByRole('button', { name: 'Excluir' }).click();
+  await expect(row).toHaveCount(0);
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('117');
+});
