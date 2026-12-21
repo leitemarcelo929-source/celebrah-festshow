@@ -114,27 +114,31 @@ select throws_ok(
   null,
   'owner não altera memberships diretamente pelo cliente'
 );
-select lives_ok(
+select throws_ok(
   'update public.memberships set role = ''admin'' where tenant_id = ''11111111-1111-4111-8111-111111111111'' and user_id = ''aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1''',
-  'tentativa de atualizar membership não gera erro de SQL'
+  '42501',
+  null,
+  'owner não pode atualizar membership diretamente pelo cliente'
 );
 select is(
   (select role::text from public.memberships
    where tenant_id = '11111111-1111-4111-8111-111111111111'
      and user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'),
   'owner',
-  'RLS impede alteração do papel do próprio membership'
+  'papel do membership permanece inalterado'
 );
-select lives_ok(
+select throws_ok(
   'delete from public.memberships where tenant_id = ''11111111-1111-4111-8111-111111111111'' and user_id = ''aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1''',
-  'tentativa de excluir membership não gera erro de SQL'
+  '42501',
+  null,
+  'owner não pode excluir membership diretamente pelo cliente'
 );
 select is(
   (select count(*)::int from public.memberships
    where tenant_id = '11111111-1111-4111-8111-111111111111'
      and user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'),
   1,
-  'RLS impede exclusão do próprio membership'
+  'membership permanece existente'
 );
 reset role;
 
