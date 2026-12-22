@@ -142,3 +142,21 @@ Antes de gerar migration executável:
 ## 7. Limites e segurança da mudança
 
 Este arquivo é documentação de auditoria. Não cria capability nem grant, não altera roles, policies, functions, views, tabelas, Storage, Auth, migrations ou dados. Nenhuma alteração foi feita no Supabase remoto. Não houve merge, deploy ou publicação.
+
+
+## 13. Fechamento documental de CONS-04 — evidência de prontidão da tranche inicial (22/12/2026)
+
+Foi inspecionada a migration versionada `supabase/migrations/20261220170000_production_tasks.sql`. A tabela `production_tasks` registra tarefas genéricas, status e `completed_at`, mas não possui tipo de marco, revisão do artefato, evidência de QA do painel ou aprovação vinculada à versão testada. Além disso, sua policy de escrita usa membership `owner/admin/operator`, não uma capability granular CAP-05. O trigger `log_production_task_change` audita alterações, mas não prova prontidão de convite/painel nem representa autoridade de QA.
+
+**Conclusão:** CONS-04 permanece **aberta para implementação**, mas seu contrato documental foi detalhado em `docs/PAINEL_CLIENTE_INITIAL_RELEASE_READINESS_CONTRACT.md`. A tabela atual de tarefas não pode, isoladamente, liberar CAP-06.
+
+O contrato exige evidências persistidas e independentes:
+1. convite aprovado, com revisão de artefato, registrado por produção sob CAP-05;
+2. painel aprovado por QA/verificador autorizado, com revisão testada e conjunto de testes identificado;
+3. sinal confirmado para o pedido inicial sob CAP-07;
+4. elegibilidade do snapshot, unicidade e quota calculadas no servidor sob lock;
+5. concessão exatamente 20 e auditoria na mesma transação CAP-06.
+
+A autoridade/capability de QA ainda não existe no catálogo e precisa de aprovação de governança. Também é necessário corrigir, no futuro desenho de RLS/grants, a diferença entre a policy genérica atual de `production_tasks` e a exigência de CAP-05. Nenhum campo lógico do novo contrato deve ser tratado como coluna existente.
+
+**Portão:** não gerar migration nem ativar CAP-06 até validar o contrato contra schema, aprovar autoridade QA/governança e executar testes negativos e concorrentes em banco local descartável.
