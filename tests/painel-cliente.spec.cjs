@@ -54,7 +54,7 @@ test('rascunho familiar não consome cota e compartilhamento fica bloqueado sem 
   const row = page.locator('tr').filter({ hasText: 'Família Teste QA' });
   await expect(row).toContainText('Rascunho');
   await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
-  await expect(page.locator('.panel').filter({ hasText: 'Compartilhamento' })).toContainText('link individual válido');
+  await expect(page.getByText('Cada convidado precisará de um link individual válido')).toBeVisible();
   await expect(page.locator('#used')).toHaveText('3');
   await expect(page.locator('#remaining')).toHaveText('17');
 });test('contratante não altera RSVP; resposta pertence ao convidado', async ({ page }) => {
@@ -90,7 +90,7 @@ test('cota esgotada impede novo envio, mas mantém o rascunho', async ({ page })
   await page.getByRole('button', { name: 'Salvar convite' }).click();
 
   const row = page.locator('tr').filter({ hasText: 'Família Sem Cota' });
-  await row.getByRole('button', { name: 'Compartilhar' }).click();
+  await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
   await expect(row).toContainText('Rascunho');
   await expect(page.locator('#used')).toHaveText('120');
   await expect(page.locator('#remaining')).toHaveText('0');
@@ -157,7 +157,7 @@ test('RSVP de rascunho permanece aguardando resposta até ação do convidado', 
   await page.getByRole('button', { name: 'Salvar convite' }).click();
 
   const row = page.locator('tr').filter({ hasText: 'Família Aguardando Saldo' });
-  await row.getByRole('button', { name: 'Compartilhar' }).click();
+  await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
   await expect(row).toContainText('Rascunho');
   await expect(page.locator('#used')).toHaveText('20');
   await expect(page.locator('#remaining')).toHaveText('0');
