@@ -257,3 +257,12 @@ A proposta não escolhe nomes finais de tabelas nem autoriza migrations.
 - Esta especificação não cria tabelas, migrations, RPCs, policies, grants, buckets, usuários Auth ou dados.
 - Nenhuma alteração no Supabase remoto, deploy, publicação ou merge foi realizada.
 - O protótipo do painel permanece demonstrativo; não deve ser apresentado como Central operacional nem enviado a clientes.
+
+
+## 13. Modelo técnico integrado
+
+A revisão do modelo físico e do grafo de relações foi consolidada em `docs/CENTRAL_CLIENT_PROJECTS_INTEGRATED_DATA_MODEL.md`. Essa especificação estabelece evento como workspace, pedido como unidade de escopo comercial, tenant como fronteira organizacional e define regras de escopo para briefing, mídia, tarefas, artefatos, revisões, comentários, aprovações e entregas.
+
+A revisão também esclarece que não será criada uma tabela genérica `projects` nesta fase: `events` já é a identidade estável do workspace. Pedidos múltiplos do mesmo evento permanecem separados para obrigações comerciais. A integridade pedido–evento–cliente e a imutabilidade da associação após confirmação são pré-requisitos.
+
+O novo documento é proposta técnica, não SQL aprovado. Os gates e as decisões pendentes permanecem em vigor.
