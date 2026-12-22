@@ -188,3 +188,48 @@ D-02 a D-06 continuam pendentes conforme o Decision Register. Este catálogo nã
 ## 11. Limites desta proposta
 
 Nenhuma capability, grant, role, policy, função, migration, Auth ou dado foi criado ou alterado. Nenhuma mudança foi feita no Supabase remoto. Não houve merge, deploy ou publicação.
+
+
+## 12. Emenda de reconciliação do catálogo — 22/12/2026
+
+Esta seção responde à auditoria `PAINEL_CLIENTE_AUTHORIZATION_CONSISTENCY_AUDIT.md` e prevalece sobre qualquer omissão ou ambiguidade anterior neste documento. Os códigos abaixo são propostas documentais; continuam sem grants e sem implementação.
+
+### 12.1 Capabilities adicionais propostas
+
+| Código | Capability | Ação | Escopo mínimo | Estado |
+|---|---|---|---|---|
+| CAP-18 | `client.manage` | Criar/editar cadastro de cliente em campos permitidos | tenant + cliente | Proposta; separada de `client.read` |
+| CAP-19 | `guest.manage` | Criar/editar/arquivar convidados pela equipe | evento + convidado | Proposta; não se aplica ao contratante, que usa vínculo próprio |
+| CAP-20 | `share.confirm` | Confirmar compartilhamento/consumo | evento + convidado | Bloqueada por D-02 |
+| CAP-21 | `share.resend` | Solicitar/executar reenvio conforme fluxo aprovado | evento + convidado | Bloqueada por D-02 |
+| CAP-22 | `capability.grant.manage` | Solicitar, aprovar, conceder, suspender e revogar grants dentro da autoridade delegada | tenant + capability + escopo | Bloqueada até aprovação formal da governança |
+
+A CAP-22 não autoriza o ator a ampliar a própria autoridade, aprovar a própria solicitação sensível, conceder capabilities que não pode delegar ou criar escopo mais amplo que o seu. O modelo de delegação e substituição precisa ser aprovado antes da implementação. Revogação emergencial e revisão periódica também devem registrar ator, motivo e trilha append-only.
+
+### 12.2 Classificação obrigatória da CAP-09
+
+`quota.release_paid_order` (CAP-09) é **system-only**: representa o efeito transacional derivado da confirmação válida de saldo pela CAP-08. Não pode ser concedida a pessoas, atribuída a cargos ou chamada como ação administrativa independente. A rotina calcula no servidor a parcela elegível do snapshot do pedido confirmado e grava o ledger na mesma transação idempotente. Se a implementação precisar de identidade técnica, ela não substitui nem oculta a identidade do confirmador humano.
+
+### 12.3 Limites por ator
+
+- Contratante: não recebe CAP-18 a CAP-22; seu acesso cadastral e aos convidados decorre exclusivamente do vínculo ativo do evento e de funções de cliente separadas.
+- Equipe: mutações cadastrais e de convidados exigem CAP-18/CAP-19 no escopo correto.
+- Compartilhamento e reenvio: CAP-20/CAP-21 não removem o bloqueio comercial D-02.
+- Governança: CAP-22 não deve ser concedida automaticamente a `owner`, `admin`, `operator` ou administrador técnico.
+
+### 12.4 Testes adicionais
+
+1. `client.read` sem CAP-18 não permite alterar cadastro.
+2. CAP-18 não permite ler/alterar cliente de outro tenant.
+3. CAP-19 da equipe não permite atuar em evento não atribuído.
+4. vínculo de contratante não autoriza função interna `guest.manage`.
+5. CAP-20 e CAP-21 permanecem negadas enquanto D-02 estiver pendente.
+6. CAP-22 não permite autoelevação nem autoaprovação de grant sensível.
+7. CAP-22 não permite delegação além do escopo/capabilities autorizados ao concedente.
+8. CAP-09 não pode ser concedida a usuário nem executada como RPC manual.
+9. repetição da transação CAP-08/CAP-09 não duplica pagamento ou ledger.
+10. revogação de CAP-22 impede novas concessões e revogações feitas pelo ator imediatamente.
+
+### 12.5 Estado
+
+A emenda fecha os nomes e a classificação documental das lacunas CONS-01 a CONS-03, mas **não aprova a governança**. Responsáveis, substitutos, dupla aprovação financeira, prazos de grants e regras de delegação continuam pendentes. Não implementar SQL até esses pontos e os demais portões de segurança/comerciais estarem resolvidos.
