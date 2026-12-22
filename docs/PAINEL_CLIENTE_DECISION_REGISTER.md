@@ -9,7 +9,7 @@
 | Tema | Regra vigente |
 |---|---|
 | Cota base | 100 convites por pacote |
-| Bônus | Meta CELEBRAH +20, uma única vez por pedido elegível |
+| Brinde de contratação | +20 convites, uma única vez na contratação inicial por evento; compras adicionais não repetem o brinde |
 | Blocos adicionais | +30, +50 ou +100, cumulativos e sem limite máximo |
 | Unidade de consumo | Um destinatário/grupo = um convite |
 | Pessoas | `party_size` conta pessoas, não convites |
@@ -31,7 +31,7 @@
 5. **Liberação final:** somente após confirmação administrativa da quitação, o sistema concede a quota restante contratada e desbloqueia compartilhamentos.
 6. **Sem autodeclaração do cliente:** o contratante não pode marcar o próprio pedido como quitado nem alterar a quota pelo navegador.
 
-**Interpretação de contagem adotada:** os 20 iniciais são parte da quota total, não 20 adicionais. Ex.: pacote-base total de 120 (100 + Meta CELEBRAH +20): 20 disponíveis na primeira etapa e 100 liberados após quitação. Blocos adicionais contratados integram a parcela final, salvo condição expressa no pedido.
+**Interpretação comercial corrigida:** a contratação inicial é de 100 convites pagos +20 convites de brinde, totalizando 120. O brinde é adicional aos 100 e é concedido uma única vez por evento. Compra adicional de +100 para o mesmo evento eleva o total a 220, sem novo brinde. O benefício é controlado por evento, não por pedido. Consulte `CELEBRAH_INVITE_QUOTA_COMMERCIAL_RULE.md`.
 
 Sinal recebido = autorização para iniciar produção; não significa quitação. Os 20 iniciais são convites de uso do evento e contam normalmente na quota.
 
@@ -41,7 +41,7 @@ Sinal recebido = autorização para iniciar produção; não significa quitaçã
 
 Regra aprovada em 22/12/2026: o sinal autoriza iniciar a produção, mas não libera a cota completa. Quando convite e painel estiverem prontos, a CELEBRAH libera 20 convites iniciais. Depois que esses 20 forem consumidos, o painel bloqueia novos compartilhamentos até que a equipe CELEBRAH registre a quitação do saldo em ação administrativa auditável. A confirmação libera o restante da cota contratada. O contratante não pode confirmar o próprio pagamento.
 
-Os 20 iniciais são considerados parte da cota total (não adicionais): no pacote-base de 120, 20 são liberados na primeira etapa e os 100 restantes após a quitação. Ver seção 1A para os detalhes operacionais e técnicos.
+Na contratação inicial, os 20 de brinde são adicionais aos 100 contratados, formando a cota total de 120. A primeira liberação de 20 corresponde a esse benefício; o saldo de 100 é liberado após a quitação. Compras adicionais no mesmo evento não recebem novo brinde.
 
 ### D-02 — O que significa “convite enviado” para consumir uma unidade?
 
@@ -92,7 +92,7 @@ Os 20 iniciais são considerados parte da cota total (não adicionais): no pacot
 
 Para evitar sinais ambíguos no ledger:
 
-- Concessões: quantidades positivas, por exemplo +100, +20, +30.
+- Concessões: quantidades positivas, com origem identificada: contratação inicial (+100), brinde único do evento (+20) e compras adicionais (+30/+50/+100); o brinde tem unicidade por evento.
 - Consumo: evento de consumo de uma unidade, separado das concessões.
 - Compensação: lançamento positivo de crédito, sempre referenciando um consumo anterior e exigindo autorização.
 - Saldo disponível = soma das concessões válidas + compensações válidas − quantidade de consumos válidos não compensados.
@@ -123,6 +123,6 @@ A próxima atividade segura é consolidar o modelo físico com a entidade estáv
 
 ### D-01 — Marco comercial e liberação faseada da cota — RESOLVIDA
 
-A regra aprovada está detalhada na seção 1A. O sinal autoriza produção; convite e painel prontos liberam 20 convites iniciais; após o consumo desses 20, o envio é bloqueado até confirmação administrativa da quitação; a equipe financeira libera a parcela restante, com auditoria e idempotência. Os 20 iniciais fazem parte do total contratado.
+A regra de liberação faseada está detalhada na seção 1A. Comercialmente, a contratação inicial é 100 convites pagos +20 de brinde único por evento =120. O sinal autoriza produção; convite e painel prontos liberam 20 iniciais; após o consumo, o envio é bloqueado até quitação administrativa; a equipe libera o saldo restante. Compras adicionais no mesmo evento não repetem o brinde.
 
-D-01 não é mais uma pendência. Permanecem pendentes D-02 a D-06, que não devem ser implementadas como regras comerciais definitivas sem decisão explícita.
+D-01 não é mais uma pendência. A composição comercial 100 +20 de brinde único por evento e a ausência de novo brinde em compras adicionais também estão aprovadas. Permanecem pendentes D-02 a D-06, que não devem ser implementadas como regras comerciais definitivas sem decisão explícita.
