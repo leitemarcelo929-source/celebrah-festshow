@@ -83,3 +83,10 @@ O fluxo ponta a ponta, gates, separação de estados e lacunas da tabela `produc
 A especificação funcional e a matriz de lacunas estão em `docs/CENTRAL_CLIENT_PROJECTS_SPEC.md`. A Central organiza por contratação/evento os registros já existentes (`clients`, `events`, `orders`, `media_assets`, `production_tasks`, `invitations` e `activity_logs`) e identifica lacunas de briefing versionado, materiais categorizados, artefatos/revisões, comentários, aprovações e entregas.
 
 Não criar tabelas duplicadas de cliente, evento, arquivo ou tarefa. O documento é proposta; não representa implementação, não altera o modelo físico e não autoriza migrations, Storage, Auth, deploy ou publicação.
+
+
+## Modelo técnico integrado da Central — 22/12/2026
+
+O grafo de dados, as regras de escopo e a sequência de implementação da Central estão em `docs/CENTRAL_CLIENT_PROJECTS_INTEGRATED_DATA_MODEL.md`. A decisão arquitetural é usar `events` como workspace e `orders` como unidade comercial, sem criar uma tabela genérica `projects` que duplique a identidade do evento. Um evento pode agregar mais de um pedido, preservando snapshots e obrigações por pedido.
+
+Novas entidades de briefing, revisões, aprovações e entregas, se necessárias após revisão, devem usar FKs compostas tenant/evento e pedido quando aplicável. Integridade pedido–evento–cliente é pré-requisito. Esta é especificação documental; não há migration nem alteração de banco.
