@@ -122,3 +122,23 @@ Essas decisões não alteram D-01 nem liberam D-02 a D-06.
 Adotar FK composta declarativa para pedido-evento-cliente e FK composta para snapshot-pedido-evento; manter pedido sem evento somente para fluxos que não provisionem o portal; congelar a associação depois que o pedido sair de draft; e validar todos os casos em pgTAP antes de criar a migration.
 
 **Conclusão:** esta proposta fecha o risco de associar um pedido a evento de outro cliente sem introduzir uma trigger de integridade mais complexa. Ainda depende da confirmação das regras de evento sem contratante e de edição de pedido em draft. Nenhuma migration deve ser criada até a revisão em ambiente local seguro.
+
+
+## 8. Decisão técnica aprovada — 22/12/2026
+
+As quatro regras abaixo foram aprovadas pelo responsável da CELEBRAH para orientar a implementação:
+
+1. **Pedido vinculado a evento:** o evento deve ter um cliente definido e esse cliente deve ser exatamente o mesmo cliente do pedido.
+2. **Pedido sem evento:** continua permitido para fluxos comerciais genéricos que não utilizem o Painel do Cliente. Esses pedidos não podem receber quota nem provisionamento do portal.
+3. **Pedido em draft:** a associação entre cliente e evento pode ser corrigida enquanto o pedido permanecer em `draft`, desde que o estado final satisfaça as FKs e constraints.
+4. **Pedido fora de draft:** `tenant_id`, `client_id` e `event_id` ficam imutáveis por operações comuns. Correção excepcional exige fluxo administrativo explícito, autorizado e auditado; não será feita por UPDATE comum.
+
+### Consequências para a implementação
+
+- Adotar FK composta declarativa para validar `orders(tenant_id, event_id, client_id)` contra `events(tenant_id, id, client_id)`.
+- Preservar a possibilidade de `event_id IS NULL` para pedidos genéricos, sem elegibilidade automática ao portal.
+- Adicionar proteção de imutabilidade à trigger de ciclo de vida de pedidos, sem enfraquecer as regras atuais.
+- Testar inserções e alterações válidas/inválidas, inclusive transições de `draft` para estados confirmados.
+- Fazer pré-verificação de dados antes de adicionar constraints em qualquer banco com dados. Divergências devem ser apresentadas para decisão humana; não executar correção automática.
+
+**Limite de execução:** decisão aprovada não equivale a migration aplicada. A migration e os testes correspondentes ainda dependem de checkout executável com Supabase CLI e Docker em ambiente local descartável. Nenhum banco remoto foi consultado ou alterado; nenhuma migration foi criada ou aplicada nesta etapa.
