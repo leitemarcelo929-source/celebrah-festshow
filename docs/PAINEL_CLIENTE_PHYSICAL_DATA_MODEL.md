@@ -56,7 +56,7 @@ A confirmação administrativa deve ser transacional e idempotente: validar pape
 
 ## 2. Tabela proposta: `invite_quota_ledger`
 
-Ledger append-only de concessões e compensações. Saldo de um evento/pedido = soma das quantidades válidas de suas entradas.
+Ledger append-only somente de concessões efetivamente liberadas e compensações autorizadas. A reconciliação principal é por evento; cada concessão mantém referência ao pedido/snapshot que a originou. Quantidades contratadas ainda bloqueadas não entram no ledger.
 
 | Campo | Tipo proposto | Regra |
 |---|---|---|
