@@ -129,3 +129,12 @@ O painel interno deverá ter uma área de pagamento vinculada ao pedido/evento, 
 O processo de entrada, briefing, proposta, contratação, sinal, produção, QA, liberação de 20, prévia, correções, publicação e encerramento está detalhado em `docs/PRODUCTION_LIFECYCLE_AND_DELIVERY_GATES.md`.
 
 A interface deverá separar estado do pedido, estado financeiro, tarefas, revisão do convite, QA do painel, quota e entrega. Não usar um status genérico para representar esses domínios. A tabela atual `production_tasks` não prova prontidão, não registra revisão/QA e ainda possui escrita por roles genéricas; não deve ser usada como gate CAP-06. Nenhuma etapa exige aceite formal do contratante para a tranche inicial além das regras comerciais já aprovadas.
+
+
+## 9. Central de Projetos por Cliente — proposta documental
+
+A Central deverá reunir, por evento e pedido, briefing, materiais, tarefas, versões de artefatos, revisões, aprovações e entregas. A especificação e a matriz de lacunas estão em `docs/CENTRAL_CLIENT_PROJECTS_SPEC.md`.
+
+A Central deve reutilizar clientes, eventos, pedidos, arquivos, convites, tarefas e auditoria já existentes; não duplicar essas entidades. Briefing estruturado, versões de artefatos, comentários, aprovações e entregas ainda não foram localizados como estruturas completas no schema. A interface não pode apresentar essas capacidades como funcionais antes da implementação e QA.
+
+O acesso do contratante permanece limitado ao pedido/evento autorizado e depende do modelo específico do portal; não adicionar contratantes a `memberships` como atalho. Upload permanece desabilitado até implementar e testar Storage privado. A Central não pode alterar pagamentos, quota ou estados financeiros por conclusão de tarefas.
