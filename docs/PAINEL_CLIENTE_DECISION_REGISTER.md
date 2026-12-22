@@ -91,7 +91,7 @@ Na contratação inicial, os 20 de brinde são adicionais aos 100 contratados, f
 
 1. Criar uma entidade estável de conta de cota por evento, agregando pedidos iniciais e adicionais, com chave única e bloqueável. Ela será o ponto de serialização para impedir dois consumos simultâneos do último crédito.
 2. Usar ledger append-only para concessões e compensações; não permitir atualização/exclusão direta por papéis do cliente.
-3. Registrar consumo inicial único por convidado/grupo, protegido por restrição de unicidade além da chave de idempotência.
+3. Preparar a especificação de consumo inicial único por convidado/grupo, mas **não criar função, trigger, policy ou grant de consumo até D-02 ser aprovada**; quando aprovada, proteger o primeiro consumo por restrição de unicidade além da chave de idempotência.
 4. Separar tentativa de reenvio de consumo inicial.
 5. Impedir que o frontend defina tenant, evento, pedido, usuário executor, saldo ou estado de entrega.
 6. Arquivar convidados com histórico; não excluir fisicamente registros que já tenham eventos de compartilhamento.
@@ -139,3 +139,17 @@ A próxima atividade segura é consolidar o modelo físico com a entidade estáv
 A regra de liberação faseada está detalhada na seção 1A. Comercialmente, a contratação inicial é 100 convites pagos +20 de brinde único por evento =120. O sinal autoriza produção; convite e painel prontos liberam 20 iniciais; após o consumo, o envio é bloqueado até quitação administrativa; a equipe libera o saldo restante. Compras adicionais no mesmo evento não repetem o brinde.
 
 D-01 não é mais uma pendência. A composição comercial 100 +20 de brinde único por evento e a ausência de novo brinde em compras adicionais também estão aprovadas. Permanecem pendentes D-02 a D-06, que não devem ser implementadas como regras comerciais definitivas sem decisão explícita.
+
+
+## 6. Precedência dos bloqueios — revisão 22/12/2026
+
+Para evitar que requisitos técnicos genéricos sejam interpretados como autorização comercial:
+
+- D-01 está resolvida; sua regra faseada descrita na seção 1A prevalece.
+- D-02 continua pendente. O requisito técnico de consumo da seção 3 é somente preparação documental; nenhum consumo pode ser implementado ou ativado antes da aprovação.
+- D-03 e D-05 bloqueiam revogação com efeito sobre quota e reativação. D-04 bloqueia qualquer ajuste/compensação de quota.
+- D-06 bloqueia convite Auth, onboarding e provisionamento real do contratante até definição do canal e fluxo seguro.
+- A governança de capabilities internas também precisa ser aprovada; cargos genéricos não concedem poderes financeiros ou de quota.
+- Recomendações técnicas não são decisões comerciais. Nenhum dado, canal, limite de produto ou autorização deve ser presumido.
+
+Esta seção prevalece sobre qualquer requisito técnico genérico anterior que pareça liberar uma operação pendente.
