@@ -11,7 +11,7 @@
 2. O vínculo do contratante é por pedido/evento, com `auth.users.id`, e não por tenant.
 3. A fonte de verdade do saldo é um ledger de concessões e ajustes; não um número editável no navegador.
 4. A fonte de verdade do consumo é um histórico append-only de operações; o estado atual do convidado pode ser uma projeção controlada.
-5. Cada grupo/destinatário enviado consome uma unidade; `guests.party_size` conta pessoas, não convites.
+5. **Proposta condicionada a D-02:** cada grupo/destinatário que vier a ser confirmado como compartilhado poderá consumir uma unidade; `guests.party_size` conta pessoas, não convites. Esta regra não está aprovada nem pode ser ativada antes da decisão comercial.
 6. Operações de consumo e ajustes são feitas por funções server-side autorizadas. O cliente não recebe INSERT/UPDATE/DELETE direto nas tabelas de ledger.
 7. O marco comercial da liberação faseada está aprovado e descrito na seção 1B. O significado operacional de “enviado” e as demais decisões listadas na seção 11 ainda exigem fechamento antes da migration.
 
@@ -141,10 +141,10 @@ A tabela `guests` já guarda nome, telefone, RSVP e `party_size`. Duas opções:
 |---|---|---|
 | `client_event_context()` | retorna somente o evento/pedido autorizado do usuário | authenticated, leitura limitada |
 | `client_upsert_guest(...)` | cria/edita nome, telefone, party_size no evento autorizado | authenticated via validação de vínculo |
-| `client_confirm_share(...)` | valida vínculo, idempotência, cota; grava evento e projeção atomicamente | authenticated via função restrita |
-| `client_request_resend(...)` | grava nova tentativa sem novo consumo | authenticated via validação de vínculo |
+| `client_confirm_share(...)` | **bloqueada até D-02**; após aprovação, valida vínculo, idempotência e cota; grava evento e projeção atomicamente | authenticated via função restrita, somente após decisão D-02 |
+| `client_request_resend(...)` | **bloqueada até D-02/D-05**; após aprovação, grava nova tentativa sem novo consumo | authenticated via validação de vínculo, somente após decisões pendentes |
 | `staff_revoke_share(...)` | operação proposta; efeitos sobre cota e reativação bloqueados até aprovação de D-03/D-05 | papel interno autorizado, conforme matriz final |
-| `staff_adjust_invite_quota(...)` | concede bloco/compensação com referência e motivo | owner/admin, conforme matriz final |
+| `staff_adjust_invite_quota(...)` | operação bloqueada até D-03/D-04; quando aprovada, concede bloco/compensação com referência e motivo | capability interna específica `quota.adjust`, ainda não aprovada; roles `owner/admin/operator` não concedem autorização implícita |
 
 As funções que usarem `SECURITY DEFINER` devem ter `search_path` fixo, owner não-login, grants explícitos e validação interna de identidade/escopo. Não conceder execução ampla por padrão.
 
