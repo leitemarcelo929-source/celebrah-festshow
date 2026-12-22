@@ -380,3 +380,25 @@ O consumo permanece em histórico próprio de compartilhamento e segue bloqueado
 ### 12.6 Limites
 
 Esta consolidação é especificação para futura migration local. Não cria SQL executável, não autoriza alteração de dados, grants, policies, Auth ou banco remoto, nem autoriza merge, deploy ou publicação.
+
+
+### 12.7 Imutabilidade do vínculo comercial após sair de rascunho
+
+A revisão das migrations `20261128190000_guard_order_items.sql` e do schema inicial confirmou que o trigger atual `guard_order_lifecycle()` impede retornar um pedido a `draft` e impede excluir pedido que já saiu de rascunho, mas não congela explicitamente `orders.tenant_id`, `orders.client_id` ou `orders.event_id` em atualizações posteriores.
+
+**Requisito para a futura migration:**
+- enquanto `OLD.status = 'draft'`, mudanças em `client_id` e `event_id` só podem ocorrer dentro das regras comerciais e constraints compostas;
+- quando `OLD.status <> 'draft'`, rejeitar qualquer alteração de `tenant_id`, `client_id` ou `event_id`;
+- mudanças de escopo após confirmação comercial exigem cancelamento/aditivo e novo pedido, com trilha de auditoria; não mover pedido confirmado para outro cliente ou evento;
+- a regra deve ser imposta por trigger no banco, não somente por validação de RPC ou interface;
+- considerar também transições concorrentes entre draft e estado confirmado, bloqueando a linha do pedido durante a validação.
+
+**Testes negativos obrigatórios:**
+1. pedido em draft pode alterar evento/cliente somente se as FKs e regra comercial permitirem;
+2. pedido que saiu de draft não pode trocar `client_id`;
+3. pedido que saiu de draft não pode trocar `event_id`;
+4. pedido que saiu de draft não pode trocar `tenant_id`;
+5. atualização concorrente não pode alterar escopo após confirmação;
+6. cancelamento/refund não reabre a possibilidade de mover o pedido.
+
+Esta proteção complementa, mas não substitui, a FK composta pedido/evento/cliente da seção 12.2.
