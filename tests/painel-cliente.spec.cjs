@@ -68,7 +68,7 @@ test('cota esgotada impede novo envio, mas mantém o rascunho', async ({ page })
     rsvp: 'pending',
     delivery: 'sent'
   }));
-  await page.evaluate(data => localStorage.setItem('celebrah_painel_cliente_demo_v1', JSON.stringify(data)), fullQuota);
+  await page.addInitScript(data => localStorage.setItem('celebrah_painel_cliente_demo_v1', JSON.stringify(data)), fullQuota);
   await page.reload();
 
   await expect(page.locator('#used')).toHaveText('120');
