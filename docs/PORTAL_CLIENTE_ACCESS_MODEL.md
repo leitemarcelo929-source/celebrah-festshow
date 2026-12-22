@@ -27,12 +27,13 @@ Para evitar duas fontes de verdade:
 
 ## Próxima ordem técnica
 
-1. Fazer revisão cruzada do modelo físico, funções/permissões e schema gap contra as migrations reais.
-2. Resolver divergências de nomes, chaves compostas, grants e RLS em uma única especificação.
-3. Preparar a migration aditiva e os testes pgTAP em branch, sem aplicar em banco remoto.
-4. Rodar Supabase local descartável e corrigir qualquer falha.
-5. Implementar funções server-side e Auth somente após a camada SQL estar aprovada.
-6. Homologar com dados sintéticos; nenhuma informação real de cliente deve ser usada nesta fase.
+1. **Concluído nesta revisão:** comparar as migrations reais com o modelo físico, funções/permissões, plano de testes e fluxo transacional.
+2. **Concluído nesta revisão:** documentar snapshot contratual estruturado da quota, FK composta pedido/evento, isolamento do contratante, gates comerciais e correções da matriz de testes.
+3. Preparar a migration aditiva com o Supabase CLI no checkout do repositório e criar os testes pgTAP correspondentes. Não criar migration manualmente nem alterar migrations antigas.
+4. Rodar a sequência completa em Supabase local descartável; revisar RLS, grants, constraints, triggers, funções e logs.
+5. Implementar operações transacionais de sinal, prontidão/liberação dos 20 e quitação/liberação final, com capabilities explícitas e idempotência.
+6. Implementar Auth e provisionamento do contratante conforme D-06; manter consumo, reenvio, revogação e compensação desativados até as decisões comerciais correspondentes.
+7. Homologar dois eventos independentes no mesmo tenant e isolamento entre tenants, usando somente dados sintéticos identificados como teste.
 
 ## Limites
 
