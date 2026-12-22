@@ -359,4 +359,8 @@ Esta seção prevalece sobre qualquer matriz ou frase anterior que pareça liber
 - staff_provision_event_access (F-09) pode ser especificada, mas provisionamento real e onboarding ficam bloqueados até D-06 e aprovação de uma capability própria.
 - Nenhum papel genérico (owner, admin ou operator) implica permissão financeira, de liberação de quota ou provisionamento. Atribuição de capabilities deve ter fonte de autorização, ator concedente, revogação e auditoria definidos antes de qualquer grant executável.
 - A matriz acima é a fonte vigente de permissão para esta especificação. Onde houver conflito com texto descritivo de função, prevalece o bloqueio explícito desta seção e o registro de decisões.
-\n\n## 9. Alinhamento do identificador financeiro — 22/12/2026\n\nA permissão/capability canônica para confirmação de quitação é `payment.confirm_balance` (CAP-08), conforme catálogo interno. O uso anterior de `payments.confirm_balance` foi normalizado. A capability permanece proposta/restrita e não existe grant implementado.\n
+
+
+## 9. Alinhamento do identificador financeiro — 22/12/2026
+
+A permissão/capability canônica para confirmação de quitação é `payment.confirm_balance` (CAP-08), conforme catálogo interno. A notação anterior foi normalizada. A capability permanece proposta/restrita e não existe grant implementado.
