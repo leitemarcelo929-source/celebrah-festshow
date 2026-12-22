@@ -43,10 +43,16 @@ Os identificadores concretos serão definidos quando o desenho SQL e os nomes fi
 | DB-04B | Confirmação repetida/concorrrente | Repetir confirmação administrativa com a mesma chave ou em paralelo | Uma confirmação financeira e uma única liberação final |
 | DB-04C | Pedido com quota inferior a 20 | Tentar provisionar tranche inicial | Operação bloqueada para revisão comercial; não conceder mais que o contratado |
 | DB-04D | Blocos adicionais contratados | Incluir +30, +50 ou +100 no total contratado e quitar saldo | Blocos entram no cálculo final somente se efetivamente contratados e autorizados |
+| DB-21 | Snapshot contratual estruturado | Criar snapshot com base 100, Meta +20 e bloco +30 | contracted_total = 150; componentes e versão comercial ficam persistidos sem interpretação de texto livre |
+| DB-22 | Texto livre não concede quota | Alterar `item_name_snapshot` para texto contendo “+100 convites” sem aditivo estruturado | Quota contratada não muda |
+| DB-23 | Integridade pedido/evento | Tentar criar vínculo/conta/ledger com order_id do evento A e event_id do evento B | FK/constraint recusa a combinação |
+| DB-24 | Vínculo do cliente imutável pelo browser | Contratante tenta inserir, alterar ou revogar o próprio `event_client_access` | Escrita negada; somente provisionamento confiável altera vínculo |
+| DB-25 | Pagamento append-only | Contratante tenta inserir/alterar/apagar evento financeiro | Escrita negada por grants/RLS |
+| DB-26 | Snapshot imutável | Tentar alterar quantidade contratada após provisionamento | Escrita negada; revisão comercial exige aditivo/evento auditável |
 | DB-05 | Cliente forja quantidade | Enviar campo de cota/total no payload | Valor é ignorado ou requisição recusada; ledger não muda |
 | DB-06 | Rascunho | Criar e editar grupo de 4 pessoas | Consumo zero; pessoas cadastradas aumentam em 4 |
-| DB-07 | Consumo (gate D-02) | Executar a ação de compartilhamento definida após aprovação D-02 | Um consumo unitário no marco aprovado; antes da decisão, teste bloqueado/não implementável |
-| DB-08 | Grupo familiar (gate D-02) | Compartilhar grupo com `party_size=4` conforme fluxo aprovado | Consome 1 convite e contabiliza 4 pessoas, se esse for o marco aprovado em D-02 |
+| DB-07 | Consumo (gate D-02) | Executar ação de compartilhamento somente após D-02 aprovada | Um consumo unitário no marco aprovado; antes da decisão, função e teste executável não existem |
+| DB-08 | Grupo familiar (gate D-02) | Compartilhar grupo com `party_size=4` após aprovação D-02 | Consome 1 convite e contabiliza 4 pessoas; bloqueado até a decisão |
 | DB-09 | RSVP | Alterar RSVP do grupo enviado | Saldo não muda; indicador de pessoas confirmadas é recalculado |
 | DB-10 | Reenvio (gate D-02/D-05) | Repetir uma solicitação de reenvio conforme fluxo aprovado | Resultado idempotente; efeitos de quota/reativação somente após decisões comerciais |
 | DB-11 | Cota liberada esgotada | Executar ação de consumo aprovada sem saldo liberado | Operação falha sem alterar estado, ledger ou auditoria de sucesso |
@@ -73,10 +79,12 @@ Executar contra Supabase local com duas sessões/conexões independentes, não e
 
 | ID | Cenário | Execução | Resultado obrigatório |
 |---|---|---|---|
-| CON-01 | Última unidade | Saldo inicial 1; duas confirmações distintas em paralelo | Exatamente uma confirmação; uma falha por saldo insuficiente; saldo final 0 |
-| CON-02 | Mesma requisição repetida | Duas chamadas paralelas com a mesma chave idempotente | Um consumo; ambas recebem resposta consistente com o mesmo resultado lógico |
-| CON-03 | Duplo clique com chaves diferentes | Duas chamadas para o mesmo convidado em paralelo | Um único estado enviado e um consumo |
+| CON-01 | Última unidade (gate D-02) | Saldo inicial 1; duas operações de consumo distintas em paralelo após aprovação D-02 | Exatamente um consumo; uma falha por saldo insuficiente; saldo final 0 |
+| CON-02 | Mesma requisição repetida (gate D-02) | Duas chamadas paralelas com a mesma chave idempotente após aprovação D-02 | Um consumo; ambas recebem resposta consistente com o mesmo resultado lógico |
+| CON-03 | Duplo clique com chaves diferentes (gate D-02) | Duas chamadas para o mesmo convidado em paralelo após aprovação D-02 | Um único estado de consumo e uma unidade consumida |
 | CON-04 | Dois eventos distintos | Envios paralelos em eventos diferentes | Cada evento usa apenas seu próprio entitlement; sem bloqueio cruzado indevido |
+| CON-06 | Liberação final concorrente | Duas confirmações de quitação para o mesmo pedido/evento em paralelo | Um único evento de quitação e uma única concessão final |
+| CON-07 | Provisionamento repetido | Duas solicitações de provisionamento do mesmo pedido/evento em paralelo | Um vínculo/contrato/conta por identidade e pedido; sem duplicar quota liberada |
 | CON-05 | Concessão concorrente duplicada | Duas tentativas de conceder bônus +20 ao mesmo pedido | Restrição/idempotência impede duplicação |
 
 Critério de aprovação: repetir cada cenário concorrente pelo menos 20 vezes no ambiente local descartável, registrando resultado e saldo final. A quantidade de repetições é um critério de QA, não uma garantia matemática de ausência de corrida.
@@ -85,6 +93,7 @@ Critério de aprovação: repetir cada cenário concorrente pelo menos 20 vezes 
 
 | ID | Cenário | Resultado obrigatório |
 |---|---|---|
+| E2E-00 | Dois eventos no mesmo tenant | Criar Lorenzo e Rafael como eventos distintos e provisionar usuários separados | Cada contratante vê somente o evento/pedido autorizado; equipe interna mantém acesso conforme capability |
 | E2E-01 | Usuário sem sessão abre rota privada | Redirecionado para autenticação; nenhum dado operacional exposto |
 | E2E-02 | Contratante A1 entra | Visualiza somente o evento/pedido A1 |
 | E2E-03 | Alterar ID do evento na URL | Acesso A2/B1 recusado, inclusive no backend |
@@ -92,8 +101,8 @@ Critério de aprovação: repetir cada cenário concorrente pelo menos 20 vezes 
 | E2E-05 | Contratante suspenso | Acesso bloqueado em nova consulta e mutação |
 | E2E-06 | Recuperação de senha | Fluxo oficial não revela se um e-mail existe |
 | E2E-07 | Criar grupo de 4 pessoas | Rascunho aparece; pessoas +4; consumo não muda |
-| E2E-08 | Compartilhamento (gate D-02) | Painel registra a ação definida na decisão comercial aprovada | Consome 1 unidade no marco aprovado; não afirma entrega pelo WhatsApp |
-| E2E-09 | Abrir WhatsApp e cancelar | Não declarar entrega confirmada se o usuário não concluir a confirmação do painel |
+| E2E-08 | Compartilhamento (gate D-02) | Executar o fluxo aprovado somente depois da decisão comercial | Consome 1 unidade no marco aprovado; não afirma entrega pelo WhatsApp; fluxo permanece desativado até D-02 |
+| E2E-09 | Abrir WhatsApp e cancelar (gate D-02) | Cancelar o fluxo sem confirmar a ação no marco aprovado | Não consumir quota nem declarar entrega; teste executável somente após definição de D-02 |
 | E2E-10 | Editar RSVP | Indicadores atualizados; consumo preservado |
 | E2E-11 | Reenvio (gate D-02/D-05) | Aplicar o fluxo de reenvio após decisões aprovadas | Resultado e efeitos de quota seguem a política aprovada |
 | E2E-12 | Dados em outro navegador/dispositivo | Dados vêm do backend e respeitam autorização; não dependem de localStorage |
@@ -111,8 +120,8 @@ Critério de aprovação: repetir cada cenário concorrente pelo menos 20 vezes 
 
 O repositório atual possui entidades centrais como `orders`, `events` e `guests`, além de RLS multi-tenant, mas ainda não possui o contrato físico aprovado para:
 
-- vínculo autenticado contratante ↔ pedido/evento;
-- concessões, liberação faseada (20 iniciais + saldo após quitação) e estornos de cota;
+- vínculo autenticado contratante ↔ pedido/evento;\n- snapshot estruturado e imutável da quota contratada;\n- FKs compostas que garantam correspondência entre pedido e evento;
+- snapshot da quota contratada, concessões/liberação faseada (20 iniciais + saldo após quitação) e estornos de cota;
 - eventos de envio/reenvio/revogação;
 - função transacional e idempotente de confirmação;
 - definição final de “enviado” no fluxo do cliente.
