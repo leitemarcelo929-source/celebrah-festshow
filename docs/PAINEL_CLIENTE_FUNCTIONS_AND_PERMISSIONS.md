@@ -119,7 +119,7 @@ A função não deve revelar se um ID de outro cliente existe. IDs não autoriza
   2. bloquear a linha estável de conta de quota do pedido/evento (não apenas linhas do ledger);
   3. verificar chave idempotente;
   4. verificar se já existe consumo inicial para aquele convidado;
-  5. calcular saldo a partir das concessões válidas menos consumos líquidos/refundos autorizados;
+  5. calcular saldo a partir das concessões válidas menos consumo líquido após compensações autorizadas;
   6. se saldo positivo, inserir evento único de consumo e atualizar projeção de estado;
   7. confirmar tudo atomicamente.
 - Restrição de unicidade: no máximo um consumo inicial ativo por convidado. Idempotência por chave sozinha não basta.
@@ -156,18 +156,19 @@ A função não deve revelar se um ID de outro cliente existe. IDs não autoriza
 - Erros: `STAFF_ONLY`, `REASON_REQUIRED`, `NOTHING_TO_REVOKE`.
 - Auditoria obrigatória com operador e motivo.
 
-### F-08 — `staff_adjust_invite_quota(p_order_id, p_event_id, p_delta, p_reason, p_source_key)`
+### F-08 — `staff_compensate_invite_consumption(...)` (nome e assinatura provisórios)
 
 **Status comercial: BLOQUEADO até decisões D-03 e D-04.** Não implementar compensação/restauração de quota até aprovação da política e da autoridade responsável.
 
-**Finalidade proposta:** registrar ajuste administrativo de quota, incluindo restituição excepcional.
+**Finalidade proposta:** registrar compensação excepcional de um evento de consumo elegível. A operação não altera o contratado, não cria nova concessão e não insere crédito no `invite_quota_ledger`.
 
-- Permissões: capability específica `quota.adjust`, atribuída por fluxo interno aprovado; roles `owner/admin/operator` não concedem autorização implícita.
-- Validação: pedido/evento consistentes; `p_delta` não zero; motivo obrigatório; chave de origem única; aprovação conforme política interna.
-- Regra: nunca atualizar saldo diretamente. Inserir lançamento compensatório no ledger, vinculado ao lançamento original quando for restituição.
-- Prevenir restituição duplicada e saldo negativo por concorrência.
-- Erros: `ADMIN_ONLY`, `REASON_REQUIRED`, `DUPLICATE_ADJUSTMENT`, `INVALID_ORDER_EVENT`.
-- Auditoria obrigatória; operação deve ser rara e revisável.
+- Permissões: capability específica proposta `quota.compensate_consumption` (CAP-10 com renomeação documental pendente de aprovação); roles `owner/admin/operator` não concedem autorização implícita.
+- Validação: evento de consumo original tipado; quantidade positiva e não superior ao consumo elegível ainda não compensado; motivo/evidência obrigatórios; chave idempotente; ator e escopo autorizados; política D-03/D-04 aprovada.
+- Regra: inserir registro append-only de compensação ligado ao evento de consumo original; recalcular somente consumo líquido e saldo derivado. Nunca aumentar `released_total`, editar consumo original ou alterar snapshot contratual.
+- Compra adicional/aditivo não usa F-08: exige pedido/snapshot próprio e fluxo CAP-08/CAP-09.
+- Correção de projeção é reconciliação derivada, não compensação.
+- Erros propostos: `STAFF_ONLY`, `REASON_REQUIRED`, `COMPENSATION_EXCEEDS_ELIGIBLE_CONSUMPTION`, `DUPLICATE_COMPENSATION`, `IDEMPOTENCY_CONFLICT`, `INVALID_EVENT_CONSUMPTION`.
+- Auditoria obrigatória; operação deve ser rara, revisável e permanecer indisponível enquanto as decisões e capabilities não forem aprovadas.
 
 ### F-09 — `staff_provision_event_access(p_order_id, p_event_id, p_user_id)`
 
@@ -355,7 +356,7 @@ Esta seção prevalece sobre qualquer matriz ou frase anterior que pareça liber
 
 - client_confirm_share (F-05) e client_request_resend (F-06) não podem ser concedidas nem ativadas antes de D-02 e da revisão do fluxo.
 - staff_revoke_share (F-07) não pode ser ativada antes de D-03 e D-05.
-- staff_adjust_invite_quota (F-08) não pode ser ativada antes de D-03/D-04 e da aprovação da governança de quota.adjust.
+- F-08 (compensação de consumo) não pode ser ativada antes de D-03/D-04 e da aprovação da governança de `quota.compensate_consumption`.
 - staff_provision_event_access (F-09) pode ser especificada, mas provisionamento real e onboarding ficam bloqueados até D-06 e aprovação de uma capability própria.
 - Nenhum papel genérico (owner, admin ou operator) implica permissão financeira, de liberação de quota ou provisionamento. Atribuição de capabilities deve ter fonte de autorização, ator concedente, revogação e auditoria definidos antes de qualquer grant executável.
 - A matriz acima é a fonte vigente de permissão para esta especificação. Onde houver conflito com texto descritivo de função, prevalece o bloqueio explícito desta seção e o registro de decisões.
