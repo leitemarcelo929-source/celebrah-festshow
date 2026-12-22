@@ -128,7 +128,7 @@ Foi criada `docs/PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md` com 
 
 ## Matriz complementar — ledger, compensação, idempotência e reconciliação (22/12/2026)
 
-A revisão `docs/PAINEL_CLIENTE_LEDGER_COMPENSATION_IDEMPOTENCY_REVIEW.md` propôs 18 cenários adicionais: LEDGER-01..12, IDEMP-01..05 e RECON-01..02. Todos estão **pendentes de implementação e execução** e não integram os 90 testes históricos aprovados nem os 26 cenários D-02 a D-05.
+A revisão `docs/PAINEL_CLIENTE_LEDGER_COMPENSATION_IDEMPOTENCY_REVIEW.md` propôs 19 cenários adicionais: LEDGER-01..12, IDEMP-01..05 e RECON-01..02. Todos estão **pendentes de implementação e execução** e não integram os 90 testes históricos aprovados nem os 26 cenários D-02 a D-05.
 
 - Concessões devem ter referência tipada ao snapshot; liberação final deve ter evidência financeira do mesmo pedido.
 - Compensação deve referenciar consumo original, impedir excesso/duplicidade e não aumentar `released_total`.
