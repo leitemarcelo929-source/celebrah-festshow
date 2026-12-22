@@ -24,10 +24,10 @@ A quota contratada não pode ser calculada lendo `order_items.item_name_snapshot
 
 **Desenho recomendado:** `invite_quota_contracts`, uma linha por pedido/evento, com:
 - `tenant_id`, `order_id`, `event_id`;
-- `base_quantity` (normalmente 100, conforme pacote realmente contratado);
+- `base_quantity` (100 somente no pedido de contratação inicial do evento; zero nos pedidos adicionais);
 - `welcome_gift_quantity` (20 somente na contratação inicial elegível do evento; 0 em qualquer pedido adicional do mesmo evento);
-- `additional_quantity` (soma dos blocos +30/+50/+100 efetivamente contratados);
-- `contracted_total` calculado/validado como soma dos componentes;
+- `additional_quantity` (soma dos blocos +30/+50/+100 efetivamente contratados neste pedido);
+- `contracted_total` calculado/validado como soma dos componentes do pedido; a cota acumulada é agregada por evento;
 - `commercial_rule_version`, `source_order_revision`, `created_by`, `created_at`.
 
 A linha é snapshot da contratação, não saldo liberado. Mudança comercial posterior deve gerar revisão/aditivo auditável ou novo pedido; não editar silenciosamente a quantidade histórica. O provisionamento interno valida a composição e cria o snapshot. Nenhum cliente pode escrever nele.
@@ -36,7 +36,7 @@ A linha é snapshot da contratação, não saldo liberado. Mudança comercial po
 
 Para `event_client_access`, `invite_quota_contracts`, `invite_quota_accounts` e `invite_quota_ledger`, a FK deve impedir que se combine o ID de um pedido com o ID de outro evento do mesmo tenant.
 
-**Opção preferida:** adicionar uma constraint UNIQUE em `orders(tenant_id, id, event_id)` e usar FK composta `(tenant_id, order_id, event_id)` nas tabelas filhas. O provisionamento também deve exigir `orders.event_id IS NOT NULL`. A migration deve verificar suporte/compatibilidade com as FKs existentes no PostgreSQL local.
+**Opção preferida:** adicionar uma constraint UNIQUE em `orders(tenant_id, id, event_id)` e usar FK composta `(tenant_id, order_id, event_id)` nas tabelas filhas. O provisionamento também deve exigir `orders.event_id IS NOT NULL`; o brinde deve ser protegido por unicidade no escopo do evento. A migration deve verificar suporte/compatibilidade com as FKs existentes no PostgreSQL local.
 
 Não confiar apenas em validação no frontend ou em duas FKs independentes que permitam misturar pedido e evento.
 
@@ -48,7 +48,7 @@ Criar histórico append-only `order_payment_events` com pedido, marco (sinal/sal
 
 - `invite_quota_contracts`: quanto foi contratado em cada pedido, incluindo separadamente o brinde único se este for o pedido inicial do evento.
 - `invite_quota_accounts`: linha estável de lock por evento, agregando todos os pedidos e projeções controladas (`released_total`, estágio, timestamps/atores das liberações; demais projeções somente se houver fonte de verdade clara).
-- `invite_quota_ledger`: concessões efetivamente liberadas e ajustes autorizados, append-only.
+- `invite_quota_ledger`: concessões efetivamente liberadas e ajustes autorizados, append-only, com idempotência por evento para o brinde único.
 - Histórico de consumo: não deve ser ativado até D-02 definir o marco comercial. A quota inicial/final pode ser construída sem ativar consumo.
 
 Não lançar no ledger os 100 base, bônus e blocos como se já estivessem liberados. A primeira concessão é 20 após prontidão e corresponde ao brinde único da contratação inicial; a concessão final é `event_contracted_total - released_total_before_confirmation`, somente após quitação administrativa. Compras adicionais no mesmo evento não recebem novo brinde.
