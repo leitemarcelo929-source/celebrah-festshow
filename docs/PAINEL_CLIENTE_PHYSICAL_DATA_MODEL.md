@@ -86,8 +86,8 @@ Uma linha agregadora por combinação `tenant_id + event_id`, criada no provisio
 
 Campos propostos:
 - `id` uuid PK;
-- `tenant_id`, `order_id`, `event_id` uuid NOT NULL;
-- relação auditável com todos os snapshots imutáveis `invite_quota_contracts` vinculados ao evento;
+- `tenant_id`, `event_id` uuid NOT NULL;
+- relação auditável com todos os snapshots imutáveis `invite_quota_contracts` vinculados ao evento;\n- não possui `order_id`, pois a conta agrega vários pedidos; cada snapshot e cada lançamento do ledger preserva seu próprio pedido;
 - `contracted_total` projeção agregada de leitura, igual à soma das quantidades contratadas e do único brinde elegível em todos os pedidos do evento, não editável pelo cliente;
 - `released_total` projeção reconciliável com o ledger;
 - `status` (por exemplo `pending`, `active`, `suspended`, `closed`), sem conceder saldo por si só;
@@ -215,11 +215,11 @@ A linha `invite_quota_accounts` deverá expor projeções controladas pelo servi
 - estágio: `awaiting_production`, `production_authorized`, `initial_20_available`, `initial_20_exhausted`, `balance_confirmed`, `full_quota_available`;
 - timestamp/ator da liberação inicial e timestamp/ator da liberação final.
 
-Esses campos são projeções para leitura/serialização; o ledger append-only continua sendo a fonte contábil das concessões e consumos. A liberação inicial deve criar concessão de exatamente 20 com `source_key` única, somente após marco interno de convite e painel prontos. A liberação final deve conceder `event_contracted_total - event_released_total_before_confirmation` (nunca um valor fornecido pelo cliente), incluindo o brinde único e todos os adicionais efetivamente contratados. No fluxo normal da contratação inicial padrão, se somente a tranche inicial de 20 foi liberada, isso equivale a `event_contracted_total - 20`; a fórmula baseada no total já liberado evita duplicação caso exista concessão anterior válida. Pedidos cuja quota total contratada seja inferior a 20 exigem bloqueio de validação comercial antes de provisionar a primeira tranche; não reduzir nem inventar valores silenciosamente.
+Esses campos são projeções para leitura/serialização; o ledger append-only continua sendo a fonte contábil das concessões e consumos. A liberação inicial deve criar concessão de exatamente 20 com `source_key` única, somente após marco interno de convite e painel prontos. A quitação do pedido inicial libera somente a parcela ainda não liberada do snapshot inicial (100 convites contratados no pacote padrão, após a tranche de 20). A quitação de cada pedido adicional libera somente a quantidade adicional daquele snapshot. O servidor valida pagamento por pedido e calcula a diferença ainda não liberada daquele pedido; o total agregado do evento serve para exibição e controle, nunca para liberar automaticamente pedidos ainda não pagos. Pedidos cuja quota total elegível seja inferior a 20 exigem bloqueio de validação comercial antes de provisionar a tranche inicial.
 
 ### Transação de confirmação do saldo
 
-A rotina interna deve, na mesma transação: (a) bloquear a conta estável; (b) verificar vínculo do pedido/evento e papel financeiro do ator; (c) validar evento de quitação ainda não confirmado; (d) inserir o evento financeiro com idempotência; (e) lançar no ledger a parcela restante com chave única; (f) atualizar projeção de estágio/quantidades; (g) registrar auditoria mínima. Qualquer falha reverte todos os passos. Uma repetição válida retorna o estado já confirmado, sem novo crédito.
+A rotina interna deve, na mesma transação: (a) bloquear a conta estável do evento; (b) verificar vínculo do pedido/evento e papel financeiro do ator; (c) validar a quitação do pedido específico; (d) inserir o evento financeiro com idempotência; (e) lançar no ledger somente a parcela ainda não liberada daquele snapshot, com chave única; (f) atualizar projeção de estágio/quantidades; (g) registrar auditoria mínima. Quitar o pedido inicial libera seus 100 restantes após o gate dos 20; quitar pedido adicional libera somente a quantidade daquele pedido. Qualquer falha reverte todos os passos. Qualquer falha reverte todos os passos. Uma repetição válida retorna o estado já confirmado, sem novo crédito.
 
 ### Observação sobre o schema existente
 
@@ -233,11 +233,11 @@ Esta seção prevalece sobre qualquer trecho anterior que possa sugerir concess�
 - **Quota acumulada do evento** é a soma dos snapshots válidos de todos os pedidos: 100 contratados na contratação inicial +20 de brinde único por evento + blocos adicionais efetivamente contratados; pedidos adicionais não recebem novo brinde.
 - **Quota liberada** é a parcela que o cliente pode consumir naquele estágio. Não é sinônimo de quota contratada.
 - Na etapa inicial, o ledger recebe uma concessão de exatamente **20** com origem própria e chave idempotente, somente depois de a equipe marcar convite e painel como prontos.
-- A parcela restante é calculada no servidor como `event_contracted_total - event_released_total` e só é concedida após confirmação administrativa da quitação do saldo. No fluxo inicial padrão, com somente 20 já liberados, equivale a `120 - 20 = 100`, acrescida de adicionais efetivamente contratados conforme seus próprios registros de pagamento. Não inserir antecipadamente concessões que tornem a parcela bloqueada consumível.
+- A parcela restante do pedido inicial é calculada no servidor a partir do snapshot inicial menos as concessões já liberadas para esse pedido; no pacote padrão, restam 100 após a tranche inicial de 20.\n- Cada pedido adicional tem condição de pagamento própria: somente a quitação confirmada daquele pedido libera sua `additional_quantity`. Não incluir automaticamente compras adicionais ainda não pagas na liberação do pedido inicial.
 - A projeção de saldo deve distinguir `contracted_total`, `released_total`, `consumed_total` e `available_to_send`. A fonte contábil continua sendo o ledger; projeções não podem ser editadas pelo cliente.
 - Se o total contratado for menor que 20, bloquear a liberação inicial e exigir validação comercial; não conceder mais que o contratado.
 - A função de consumo bloqueia quando `available_to_send = 0`, mesmo que exista quota contratada ainda não liberada.
-- A confirmação do saldo não pode conceder duas vezes a parcela final, inclusive sob chamadas concorrentes. A concessão do brinde e a liberação inicial usam origem/chave única por evento; compras adicionais têm chaves próprias e brinde zero.
+- A confirmação do saldo do pedido inicial não pode conceder duas vezes os 100 restantes, inclusive sob chamadas concorrentes. A tranche de 20 usa chave única por evento. Cada pedido adicional usa chave de liberação própria vinculada ao pedido e brinde zero.
 - O estado do pedido em `orders.status` não substitui os marcos financeiros e operacionais explícitos.
 
 Este ajuste é de especificação. Nenhuma migration ou alteração de banco foi criada/aplicada por esta consolidação.
