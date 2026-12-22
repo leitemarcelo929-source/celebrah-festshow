@@ -24,8 +24,8 @@
 | Registrar sinal e autorizar produção | equipe com permissão comercial/financeira definida | pedido/evento coerentes; sinal efetivamente recebido; referência mínima | grava evento financeiro; autoriza produção; não concede quota |
 | Liberar tranche inicial | equipe de produção autorizada | sinal registrado; convite e painel efetivamente prontos; quota contratada >= 20 | concede exatamente 20 no ledger; marca etapa inicial |
 | Confirmar saldo e liberar restante | equipe com `payments.confirm_balance` | saldo efetivamente recebido; pedido elegível; tranche inicial já registrada | grava quitação e concede somente a diferença ainda não liberada |
-| Confirmar compartilhamento | contratante autenticado vinculado ao evento | convidado pertence ao evento; saldo liberado > 0; convidado ainda não consumiu unidade | grava consumo único e atualiza projeção |
-| Reenviar | contratante autenticado vinculado ao evento | convidado já compartilhado e permitido para reenvio | registra tentativa; não consome nova unidade |
+| Confirmar compartilhamento | **BLOQUEADO até D-02** | somente após aprovação do marco de consumo e do ator que confirma | não implementar nem ativar antes da decisão comercial |
+| Reenviar | **BLOQUEADO até D-02/D-05** | somente após aprovação da semântica de envio e reativação | não implementar nem ativar antes das decisões comerciais |
 
 ## 3. Ordem de locks
 
@@ -55,16 +55,16 @@ Se uma operação precisar bloquear mais de uma conta, adquirir os locks em orde
 ## 5. Fórmulas de quota
 
 ```text
-contracted_total = base + bonus_eligible + sum(additional_blocks)
+contracted_total = immutable_order_quota_snapshot.base_quantity\n                + immutable_order_quota_snapshot.meta_bonus_quantity\n                + immutable_order_quota_snapshot.additional_quantity
 initial_release = 20
 final_release = contracted_total - released_total_before_confirmation
 available_to_send = released_total - consumed_total
 ```
 
 Regras:
-- `base = 100` conforme pacote contratado.
-- `bonus_eligible = 20` somente quando a Meta CELEBRAH estiver válida no pedido.
-- Blocos adicionais são os efetivamente contratados e autorizados.
+- `base_quantity = 100` somente quando esse pacote/serviço estiver efetivamente contratado; o snapshot do pedido é a fonte estruturada.
+- `meta_bonus_quantity = 20` somente quando a Meta CELEBRAH estiver expressamente incluída/elegível no pedido; caso contrário, zero.
+- `additional_quantity` soma apenas blocos adicionais efetivamente contratados e autorizados (+30/+50/+100). Não inferir nenhum componente de `order_items.item_name_snapshot`.
 - A tranche inicial de 20 só pode ser criada se `contracted_total >= 20`.
 - A liberação final nunca pode ser negativa e nunca pode ultrapassar `contracted_total`.
 - Rascunhos não entram em `consumed_total`.
@@ -145,8 +145,21 @@ Esses pontos continuam no registro de decisões. A especificação técnica pode
 
 Antes de escrever migrations:
 1. fechar decisões comerciais pendentes;
-2. revisar os nomes e FKs contra o schema real do branch;
+2. criar e validar snapshot estruturado da quota contratada; revisar nomes e FKs compostas contra o schema real do branch;
 3. converter invariantes em testes pgTAP;
 4. implementar em Supabase local descartável;
 5. validar RLS, grants, funções privilegiadas, concorrência e fluxo E2E;
 6. manter remoto, deploy e merge bloqueados até autorização explícita.
+
+
+## 12. Gate explícito de consumo e reenvio
+
+A tabela de operações acima não autoriza implementar consumo/reenvio agora. D-02 ainda precisa decidir o marco exato que consome uma unidade e quem confirma a ação; D-05 precisa definir reativação após revogação. Até lá:
+
+- não criar função executável de consumo;
+- não atualizar `guests` com estado de envio;
+- não expor botão de compartilhar que altere saldo;
+- não ativar reenvio ou revogação com efeitos de quota;
+- manter o protótipo identificado como demonstração, sem alegar persistência real.
+
+A fundação de contrato, pagamento, conta de lock, ledger de concessões e vínculo de acesso pode ser construída separadamente, com testes de RLS e privilégios.
