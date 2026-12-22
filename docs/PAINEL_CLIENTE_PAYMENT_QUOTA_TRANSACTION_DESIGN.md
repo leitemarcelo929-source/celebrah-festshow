@@ -289,3 +289,27 @@ O identificador canônico conforme o catálogo interno é `payment.confirm_balan
 - Correção de recebimento financeiro: evento financeiro tipado que referencia o evento corrigido; não é compensação de consumo nem ajuste de quota.
 
 A proposta não define schema final de compensação nem aprova D-03/D-04 ou CAP-10. Não criar migration/RPC até fechar decisões, entidades e governança.
+
+
+## 14. Gate transacional de prontidão CAP-06 — 22/12/2026
+
+A tranche inicial não deve ser liberada pela simples conclusão de tarefas. A transação CAP-06 deve consumir três fontes independentes e tipadas:
+
+1. Evento `deposit_received` confirmado do pedido inicial, registrado por CAP-07.
+2. Evidência append-only `invitation_ready`, vinculada à revisão/digest corrente do convite e registrada por CAP-05.
+3. Evidência append-only `client_panel_ready`, vinculada à revisão/digest corrente do painel, ambiente e suíte/resultado QA, registrada por autoridade QA aprovada (CAP-23 proposta, pendente D-07).
+
+Além disso, validar snapshot inicial elegível, escopo composto tenant/evento/pedido, quota suficiente para 20 e ausência de decisão/concessão inicial prévia.
+
+**Transação proposta:**
+- adquirir lock da conta estável do evento;
+- reler pedido/snapshot e evento de sinal;
+- validar grants, escopos, evidências vigentes e digests;
+- inserir `quota_release_decisions` append-only com referências tipadas para as duas evidências, sinal e snapshot;
+- inserir `initial_release` de exatamente 20 no ledger, referenciando a decisão;
+- atualizar projeções e inserir auditoria;
+- confirmar tudo atomicamente.
+
+Qualquer falha aborta a transação integral. A decisão e a concessão devem ser únicas por evento; retry idempotente equivalente retorna resultado original e conteúdo divergente gera conflito. CAP-05/CAP-23 não executam CAP-06. `production_tasks`, `orders.status` e booleano de prontidão enviado pelo navegador não são evidência suficiente.
+
+A modelagem detalhada está em `PAINEL_CLIENTE_INITIAL_RELEASE_READINESS_CONTRACT.md`. CAP-23, D-07, governança CAP-22/CAP-06 e regras de independência permanecem pendentes; não há autorização para implementação.
