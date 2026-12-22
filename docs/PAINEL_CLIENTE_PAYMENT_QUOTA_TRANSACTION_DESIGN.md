@@ -244,7 +244,7 @@ A rotina de QA deve comparar:
 - consumo líquido derivado do histórico autorizado;
 - projeções da conta de quota.
 
-Qualquer divergência bloqueia liberação e sinaliza inconsistência; não corrigir saldo por UPDATE manual. A correção exige evento compensatório autorizado, depois de D-03/D-04.
+Qualquer divergência bloqueia liberação e sinaliza inconsistência; não corrigir saldo por UPDATE manual. A correção de projeção não cria quota e deve ser reconciliada a partir das fontes históricas. Compensação de consumo, se aprovada em D-03/D-04, será registrada fora do ledger de concessões e vinculada ao evento de consumo original.
 
 ### 12.6 Testes transacionais concorrentes
 
