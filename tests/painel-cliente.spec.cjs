@@ -3,8 +3,10 @@ const { test, expect } = require('@playwright/test');
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', error => console.log('BROWSER_PAGE_ERROR:', error.stack || error.message));
   page.on('console', message => { if (message.type() === 'error') console.log('BROWSER_CONSOLE_ERROR:', message.text()); });
-  await page.goto('/prototipos/painel-cliente/');
   page.on('dialog', dialog => dialog.accept());
+  // Cada teste começa com o conjunto de demonstração; dados de uma execução anterior não podem contaminar a próxima.
+  await page.addInitScript(() => localStorage.removeItem('celebrah_painel_cliente_demo_v1'));
+  await page.goto('/prototipos/painel-cliente/');
 });
 
 test('mostra a cota contando somente convites enviados', async ({ page }) => {
