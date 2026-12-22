@@ -115,10 +115,10 @@ Histórico append-only de operações de compartilhamento/consumo associadas a u
 - Unicidade por escopo da chave de idempotência, por exemplo `(tenant_id, event_id, idempotency_key)`.
 - Índice `(tenant_id, event_id, guest_id, created_at)`.
 - Operações devem validar transições permitidas e acesso ativo ao evento.
-- `share_confirmed` consome uma unidade apenas na primeira confirmação válida daquele convidado/grupo.
-- `resend_requested` registra nova tentativa, mas não consome nova unidade.
-- `revoked` não devolve cota automaticamente.
-- `refund` deve ser uma operação interna explícita, autorizada e referenciar a operação de consumo original.
+- `share_confirmed` poderá consumir uma unidade apenas após aprovação da decisão D-02; não codificar a recomendação como regra final antes disso.
+- `resend_requested` e seu efeito de quota dependem da definição final do fluxo de envio.
+- `revoked` e eventual devolução de cota dependem da decisão D-03.
+- `refund` exige política aprovada, autorização explícita e referência à operação original; D-03/D-04 permanecem pendentes.
 
 **Cuidado semântico:** o nome `share_confirmed` significa que a pessoa confirmou no painel que compartilhou/acionou o fluxo. Não significa que o WhatsApp entregou ou que o destinatário leu a mensagem.
 
