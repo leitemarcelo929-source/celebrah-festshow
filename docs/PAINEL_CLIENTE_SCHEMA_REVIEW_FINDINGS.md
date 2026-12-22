@@ -22,6 +22,8 @@ O projeto Supabase identificado como **CELEBRAH FESTSHOW** está com status `ACT
 
 - O schema `public` contém o núcleo existente: `tenants`, `memberships`, `clients`, `events`, `service_packages`, `add_on_services`, `orders`, `order_items`, `invitations`, `guests`, `media_assets`, `reminder_jobs`, `activity_logs` e `production_tasks`; RLS aparece habilitada nessas tabelas.
 - O histórico remoto registra sete migrations aplicadas, correspondentes à fundação atual e ao módulo de tarefas/hardening já exercitados no CI.
+- A leitura de `pg_policies` confirmou que as policies de leitura de `clients`, `events`, `orders`, `invitations`, `guests`, `media_assets` e `reminder_jobs` usam `memberships` para escopo por tenant; as mutações são restritas a papéis internos. Não há policy baseada em `event_client_access` ou acesso de contratante por evento.
+- A listagem de funções em `public` não encontrou RPCs `client_*` ou `staff_*` do portal. Há uma função `SECURITY DEFINER` existente, `log_production_task_change`, ligada à auditoria de tarefas; ela não deve ser reutilizada como atalho para autorização do cliente.
 - Não foram encontrados, entre as tabelas retornadas, `event_client_access`, `invite_quota_contracts`, `invite_quota_accounts`, `invite_quota_ledger`, `invite_delivery_events` ou `order_payment_events`.
 - Portanto, a estrutura remota ainda não contém o backend específico do Painel do Cliente, nem o ledger de cota/pagamentos projetado neste documento.
 - Esta consulta não criou tabelas, não aplicou migrations, não alterou dados, não modificou políticas e não gerou custos adicionais.
