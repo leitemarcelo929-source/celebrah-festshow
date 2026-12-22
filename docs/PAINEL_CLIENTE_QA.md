@@ -29,6 +29,13 @@
 | WA-01 | Abrir compartilhamento | WhatsApp abre com a mensagem preenchida; o protótipo não comprova entrega |
 | SEC-01 | Tentar usar o protótipo como cliente real | Não permitido; não há login nem backend |
 
+## Evidência de execução automatizada — 22/12/2026
+
+- Playwright/Chromium: **12 testes aprovados, 0 falhas** (GitHub Actions run #54, commit `bcdf279`). Valida somente o protótipo de navegador e dados fictícios.
+- Supabase local descartável: migrations aplicadas com sucesso e **102 testes pgTAP aprovados em 6 arquivos** (GitHub Actions run #669, commit `bcdf279`).
+- Os testes de banco existentes validam o schema e contratos atuais; **não representam ainda** testes do novo acesso de contratante, RLS por evento, Auth real, concorrência de consumo ou integração real com WhatsApp.
+- Nenhum banco remoto foi alterado e nenhuma publicação foi realizada.
+
 ## Observações para a homologação
 - A confirmação manual de enviado é apenas um recurso de demonstração; o produto final deve registrar o estado por operação confiável e auditável.
 - Convites enviados não podem ser revertidos para rascunho nem excluídos pelo contratante; correções e eventuais estornos exigem operação da equipe, motivo e auditoria.
