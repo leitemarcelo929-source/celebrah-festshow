@@ -44,6 +44,12 @@
 | E2E-01 a E2E-06 | Auth + `event_client_access` + policies | Requer projeto local com Auth e fluxo de provisionamento |
 | E2E-07 a E2E-12 | funções de convidado/compartilhamento + projeção | Requer API real; protótipo local não satisfaz esses testes |
 
+## 1A. Evidência de execução — 22/12/2026
+
+- **Playwright/Chromium:** 12 testes aprovados (run #54; commit `bcdf279`). Inclui cota, rascunho, RSVP, proteção contra HTML, fluxo de compartilhamento, cancelamento da confirmação e normalização de telefone brasileiro.
+- **Supabase local/pgTAP:** 102 testes aprovados em 6 arquivos; migrations atuais aplicadas com sucesso (run #669; commit `bcdf279`).
+- **Limite da evidência:** os 102 testes cobrem as migrations e contratos já existentes, não a implementação futura de `event_client_access`, Auth do contratante, RLS por evento ou concorrência do consumo do painel. Esses cenários permanecem pendentes de implementação e testes específicos.
+
 ## 2. Ajustes necessários no plano de testes
 
 1. **DB-02:** não fixar “pedido confirmado” como sinônimo de `paid` até a regra comercial de sinal/parcelamento ser aprovada.
