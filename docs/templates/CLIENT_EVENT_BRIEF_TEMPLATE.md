@@ -85,3 +85,26 @@
 - Forma segura de entrega:
 - Aceite do contratante:
 - Observações de retenção/descarte:
+
+## 12. Autorizações e privacidade
+> Registrar somente o necessário para comprovar a autorização e respeitar seu escopo. Receber uma foto para produção não significa autorização para divulgação pública ou uso em portfólio.
+
+| Material/pessoa | Finalidade autorizada (produção/entrega/divulgação) | Responsável pela autorização e vínculo declarado | Meio e data da confirmação | Restrições/validade/revogação |
+|---|---|---|---|---|
+| | | | | |
+
+- Uso interno para produzir o serviço foi autorizado?
+- Compartilhamento privado com o contratante foi autorizado?
+- Publicação em redes sociais, portfólio ou anúncios foi autorizada separadamente?
+- Há pessoas menores de idade? Se sim, a autorização aplicável do responsável legal foi verificada?
+- Existem restrições de uso, identificação, marcação, localização ou prazo?
+- A autorização foi registrada sem armazenar documentos pessoais desnecessários?
+
+## 13. Retenção, acesso e descarte
+- Quem precisa acessar os materiais e para qual finalidade:
+- Prazo/política de retenção aplicável (se não definido, marcar PENDENTE):
+- Solicitação de acesso, correção, exportação ou eliminação recebida:
+- Data e responsável pelo tratamento da solicitação:
+- Descarte/anonimização aprovado e executado em:
+- Confirmação de remoção de cópias/objetos e tratamento de backups:
+- Pendências de privacidade ou segurança:
