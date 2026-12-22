@@ -35,6 +35,18 @@
 
 Sinal recebido = autorização para iniciar produção; não significa quitação. Os 20 iniciais são convites de uso do evento e contam normalmente na quota.
 
+## 1B. Preço dos blocos adicionais — RESOLVIDO
+
+O preço do adicional é calculado a partir do pacote inicial contratado para o evento: dividir o preço do pacote por 100 convites contratados (sem incluir os 20 de brinde) e multiplicar pela quantidade adicional e pelo fator do bloco.
+
+| Adicional | Fator aplicado | Desconto |
+|---|---:|---:|
+| +30 convites | 100% | 0% |
+| +50 convites | 85% | 15% |
+| +100 convites | 70% | 30% |
+
+Fórmula: `(preço do pacote inicial ÷ 100) × quantidade adicional × fator`. Arredondar o valor final para centavos. O desconto não se acumula entre compras; cada bloco usa seu próprio fator. Os 20 convites de brinde ficam fora do divisor e não são concedidos novamente em compras adicionais. Quantidades grandes ou fora dos blocos padrão exigem proposta personalizada.
+
 ## 2. Pontos ainda não aprovados
 
 ### D-01 — Marco comercial e liberação faseada da cota — RESOLVIDA
