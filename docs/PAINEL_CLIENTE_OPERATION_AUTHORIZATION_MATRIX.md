@@ -213,3 +213,9 @@ Até aprovação da governança, a matriz lógica é:
 - CAP-07: registro do sinal, sem liberar quota.
 
 Recomenda-se separação de atores entre autor da evidência de produção, aprovador QA e executor CAP-06. A obrigatoriedade dessa separação e exceções precisam de aprovação. A ausência de CAP-23/custodiante de governança mantém CAP-06 bloqueada; não autoriza fallback para role genérica.
+
+### 10.8 Controles de desligamento e modelo de ameaças — 22/12/2026
+
+Mudança de função não amplia grants automaticamente. Desligamento/afastamento/suspeita de comprometimento deve bloquear membership e grants no banco, preservar trilha append-only e testar chamadas com sessão/JWT preexistente. Substituto recebe nova concessão, nunca cópia automática. Ver `INTERNAL_CAPABILITY_GRANT_LIFECYCLE.md`, seção 15.
+
+O modelo de ameaças `PAINEL_CLIENTE_CAPABILITY_THREAT_MODEL.md` exige testes negativos para escopo cruzado, autoelevação, grant expirado/revogado, concorrência, auditoria/ledger, RPC direta, SECURITY DEFINER/search_path e Storage. São requisitos documentais, não controles já implementados.
