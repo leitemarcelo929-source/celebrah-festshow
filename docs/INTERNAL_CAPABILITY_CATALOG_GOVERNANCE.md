@@ -233,3 +233,18 @@ A CAP-22 não autoriza o ator a ampliar a própria autoridade, aprovar a própri
 ### 12.5 Estado
 
 A emenda fecha os nomes e a classificação documental das lacunas CONS-01 a CONS-03, mas **não aprova a governança**. Responsáveis, substitutos, dupla aprovação financeira, prazos de grants e regras de delegação continuam pendentes. Não implementar SQL até esses pontos e os demais portões de segurança/comerciais estarem resolvidos.
+
+
+## 13. Proposta de capability de QA e bootstrap de governança — 22/12/2026
+
+A proposta detalhada está em `docs/PAINEL_CLIENTE_QA_AND_CAPABILITY_GOVERNANCE_PROPOSAL.md`. Para não ampliar implicitamente CAP-05, fica proposta a seguinte entrada adicional:
+
+| Código | Capability | Ação permitida | Escopo mínimo | Estado |
+|---|---|---|---|---|
+| CAP-23 | `quality.verify_panel` | Registrar aprovação/reprovação de QA do Painel do Cliente para revisão identificada | tenant + evento/pedido + revisão do artefato | Proposta; bloqueada até aprovação |
+
+CAP-23 não edita tarefas de produção, não confirma pagamento, não libera quota e não gerencia grants. CAP-05 registra prontidão de produção; CAP-23 aprova QA do painel; CAP-06 libera a tranche inicial. Os atores e evidências devem ser independentes conforme política a aprovar.
+
+**Lacuna de bootstrap CAP-22:** a exigência de concessor autorizado não define a origem da primeira autoridade de governança. Antes de implementar, o negócio deve designar custodiante inicial e substituto, aprovar procedimento controlado e auditável de bootstrap e definir aprovador independente. Não se presume que owner/admin, administrador técnico ou titular receba automaticamente CAP-22.
+
+CAP-23, independência entre atores, bootstrap, substitutos, dupla aprovação financeira, validade e revisão continuam pendentes de aprovação. Nenhum grant foi criado.
