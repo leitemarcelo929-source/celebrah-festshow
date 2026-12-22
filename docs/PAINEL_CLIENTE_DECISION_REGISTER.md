@@ -20,6 +20,21 @@
 | Histórico | Envio, revogação e correções não podem ser apagados silenciosamente |
 | Ambiente | Implementar e testar primeiro em banco local descartável; nada remoto sem autorização |
 
+## 1A. Regra comercial aprovada — liberação em duas etapas (22/12/2026)
+
+**D-01 — RESOLVIDA por decisão do responsável pelo negócio.**
+
+1. **Sinal recebido:** autoriza iniciar a produção do convite. Não libera, por si só, a cota completa.
+2. **Convite e painel prontos:** a CELEBRAH libera ao contratante uma primeira tranche de **20 convites para teste/uso inicial**.
+3. **Trava após 20:** quando os 20 forem consumidos, novos compartilhamentos ficam bloqueados automaticamente, preservando rascunhos e dados.
+4. **Quitação do saldo:** a equipe CELEBRAH terá ação/campo administrativo para registrar que o pagamento restante foi recebido. A operação exige operador, data/hora, pedido/evento e referência/observação mínima do pagamento; deve ser auditável e idempotente.
+5. **Liberação final:** somente após confirmação administrativa da quitação, o sistema concede a quota restante contratada e desbloqueia compartilhamentos.
+6. **Sem autodeclaração do cliente:** o contratante não pode marcar o próprio pedido como quitado nem alterar a quota pelo navegador.
+
+**Interpretação de contagem adotada:** os 20 iniciais são parte da quota total, não 20 adicionais. Ex.: pacote-base total de 120 (100 + Meta CELEBRAH +20): 20 disponíveis na primeira etapa e 100 liberados após quitação. Blocos adicionais contratados integram a parcela final, salvo condição expressa no pedido.
+
+Sinal recebido = autorização para iniciar produção; não significa quitação. Os 20 iniciais são convites de uso do evento e contam normalmente na quota.
+
 ## 2. Pontos ainda não aprovados
 
 ### D-01 — Quando o pedido passa a gerar direito à cota?
