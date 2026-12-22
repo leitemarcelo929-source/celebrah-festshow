@@ -154,7 +154,7 @@ As funções que usarem `SECURITY DEFINER` devem ter `search_path` fixo, owner n
 - `remaining = granted - consumed`.
 - Rascunhos não entram em `consumed`.
 - Uma família com `party_size=4` consome 1 convite e representa 4 pessoas.
-- A função de confirmação deve bloquear a linha estável de `invite_quota_accounts` dentro da transação antes de calcular saldo e registrar consumo. Se usar somente agregação de ledger, definir um mecanismo de lock estável por pedido/evento para evitar duas sessões consumirem a última unidade.
+- A função de confirmação deve bloquear a linha estável de `invite_quota_accounts` dentro da transação antes de calcular saldo e registrar consumo. Se usar somente agregação de ledger, definir um mecanismo de lock estável por evento para evitar duas sessões consumirem a última unidade.
 - Chave de idempotência e unicidade do primeiro consumo impedem duplo clique/retentativa de criar segundo consumo.
 - Falha ao gravar auditoria deve reverter consumo e atualização de projeção.
 
@@ -215,7 +215,7 @@ A linha `invite_quota_accounts` deverá expor projeções controladas pelo servi
 - estágio: `awaiting_production`, `production_authorized`, `initial_20_available`, `initial_20_exhausted`, `balance_confirmed`, `full_quota_available`;
 - timestamp/ator da liberação inicial e timestamp/ator da liberação final.
 
-Esses campos são projeções para leitura/serialização; o ledger append-only continua sendo a fonte contábil das concessões e consumos. A liberação inicial deve criar concessão de exatamente 20 com `source_key` única, somente após marco interno de convite e painel prontos. A liberação final deve conceder `event_contracted_total - event_released_total_before_confirmation` (nunca um valor fornecido pelo cliente), incluindo o brinde único e todos os adicionais efetivamente contratados. No fluxo normal, se somente a tranche inicial de 20 foi liberada, isso equivale a `contracted_total - 20`; a fórmula baseada no total já liberado evita duplicação caso exista concessão anterior válida. Pedidos cuja quota total contratada seja inferior a 20 exigem bloqueio de validação comercial antes de provisionar a primeira tranche; não reduzir nem inventar valores silenciosamente.
+Esses campos são projeções para leitura/serialização; o ledger append-only continua sendo a fonte contábil das concessões e consumos. A liberação inicial deve criar concessão de exatamente 20 com `source_key` única, somente após marco interno de convite e painel prontos. A liberação final deve conceder `event_contracted_total - event_released_total_before_confirmation` (nunca um valor fornecido pelo cliente), incluindo o brinde único e todos os adicionais efetivamente contratados. No fluxo normal da contratação inicial padrão, se somente a tranche inicial de 20 foi liberada, isso equivale a `event_contracted_total - 20`; a fórmula baseada no total já liberado evita duplicação caso exista concessão anterior válida. Pedidos cuja quota total contratada seja inferior a 20 exigem bloqueio de validação comercial antes de provisionar a primeira tranche; não reduzir nem inventar valores silenciosamente.
 
 ### Transação de confirmação do saldo
 
