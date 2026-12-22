@@ -265,3 +265,14 @@ A revisão do contrato de liberação inicial especificou duas entidades lógica
 A referência genérica `release_evidence_id` do ledger foi substituída documentalmente por `quota_release_decision_id` para a tranche inicial. A decisão de liberação não pode usar tarefa genérica concluída, parâmetro `ready=true` ou QA de revisão antiga.
 
 **Estado:** proposta técnica, não schema aprovado. D-07/CAP-23, separação de atores, digest/revisão, suíte mínima, ambientes elegíveis e governança CAP-22/CAP-06 continuam pendentes. Não autoriza migration, RPC, grant, policy ou liberação real.
+
+
+## 12. Ciclo operacional de produção e entrega — 22/12/2026
+
+Foi criado `docs/PRODUCTION_LIFECYCLE_AND_DELIVERY_GATES.md` com o fluxo proposto da entrada/briefing até contratação, sinal, produção, QA, tranche inicial, prévia, correções, publicação, entrega e encerramento.
+
+A inspeção da migration `20261220170000_production_tasks.sql` confirmou que `production_tasks` é uma tabela genérica de tarefas. Não possui vínculo ao pedido/snapshot, código de marco, revisão/digest de artefato, resultado de QA ou evidência de entrega. Sua policy permite escrita direta por memberships owner/admin/operator e não aplica capability granular CAP-05. Portanto, não pode ser usada como máquina de estados, prova de prontidão ou gate CAP-06.
+
+Foram adicionados 20 cenários PRODFLOW-01..20 ao `docs/QA_PLAN.md`; todos estão pendentes de implementação e execução. Os estados de pedido, pagamento, produção, artefato, QA, quota e entrega devem permanecer separados.
+
+**Estado:** especificação de processo e diagnóstico documental. Não houve alteração de migration, RPC, RLS, grant, banco remoto ou interface. Nenhuma nova regra comercial foi aprovada. D-02..D-10 e demais decisões pendentes continuam pendentes.
