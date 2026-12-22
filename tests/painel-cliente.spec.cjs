@@ -198,6 +198,7 @@ test('discrimina 100 contratados, 20 de brinde único e adicionais sem novo brin
   await expect(page.locator('#additionalBought')).toHaveText('0');
   await expect(page.locator('#eventTotal')).toHaveText('120');
   await expect(page.locator('#quotaTitle')).toContainText('Minha cota de convites');
+  await expect(page.locator('#quotaGate')).toContainText('20 convites de brinde liberados');
   await expect(page.locator('.quota-breakdown')).toContainText('uma única vez na contratação inicial');
   await expect(page.locator('.quota-breakdown')).toContainText('somente a quantidade comprada será acrescentada');
 });
