@@ -264,3 +264,12 @@ Executar no banco local descartável, com duas ou mais sessões:
 ### 12.7 Bloqueios preservados
 
 Este desenho não libera consumo, reenvio, revogação, restituição, reativação ou onboarding. D-02 a D-06 e a governança de capabilities permanecem gates. Nenhuma migration deve ser gerada até o modelo estar consistente e o ambiente Supabase local descartável estar disponível.
+
+
+### 12.8 Imutabilidade do pedido confirmado
+
+O pré-requisito de qualquer operação financeira ou de quota é que o pedido mantenha seu escopo comercial estável. A futura migration deve rejeitar alteração de `tenant_id`, `client_id` e `event_id` quando o pedido já tiver saído de `draft`. A proteção precisa existir no banco por trigger e constraints compostas; a RPC deve bloquear e reler a linha do pedido antes de validar snapshot, pagamento e concessão.
+
+Em draft, alteração só é permitida se as FKs compostas e as regras comerciais forem satisfeitas. Depois da confirmação, correção de cliente/evento deve ocorrer por fluxo auditável de cancelamento/aditivo e novo pedido, não por edição do escopo original.
+
+Testes de transação devem tentar mudar cada um dos três campos após o pedido sair de draft e confirmar rejeição, inclusive em chamadas concorrentes com a mudança de estado.
