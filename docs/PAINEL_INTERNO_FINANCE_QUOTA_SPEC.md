@@ -35,7 +35,7 @@ A área financeira deve exibir, em blocos separados:
 - Situação do pedido, sem tratar o status geral como prova de quitação.
 
 ### Histórico financeiro
-- Marco: sinal recebido ou saldo quitado.
+- Marco: sinal recebido, saldo do pedido inicial quitado ou pagamento de pedido adicional quitado.
 - Valor registrado, se aplicável.
 - Referência/observação mínima.
 - Ator interno autenticado.
@@ -72,12 +72,12 @@ A tela deve apresentar aviso de que esta ação libera exatamente 20 unidades da
 
 ### Confirmar quitação do saldo
 Botão visível somente a quem possui `payments.confirm_balance`. Exige referência/observação mínima e confirmação explícita do operador. Só fica habilitado quando:
-- a tranche inicial de 20 foi liberada e os 20 convites foram consumidos;
+- a tranche inicial de 20 foi liberada e os 20 convites foram consumidos, conforme a decisão comercial D-02;
 - a quitação foi verificada fora do sistema pela equipe responsável;
 - pedido/evento elegíveis;
 - saldo ainda não confirmado.
 
-A ação grava o evento financeiro e libera automaticamente a diferença calculada no servidor. A interface nunca solicita ao operador digitar a quantidade de convites a liberar.
+A ação grava o evento financeiro do pedido selecionado e libera automaticamente somente a parcela ainda não liberada daquele snapshot, calculada no servidor. Para o pedido inicial padrão, são os 100 restantes após o gate dos 20; para pedido adicional, somente a quantidade adicional daquele pedido após sua própria quitação. A interface nunca solicita ao operador digitar a quantidade de convites a liberar.
 
 ### Ajustar quota/compensar consumo
 Fora do fluxo padrão de pagamento. Ação separada, disponível somente a quem possui `quota.adjust`, exige motivo, referência ao evento original e confirmação. Não pode apagar nem editar o registro original. Não devolver crédito automaticamente ao revogar convite.
