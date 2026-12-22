@@ -191,3 +191,13 @@ test('tranche inicial de 20 esgotada bloqueia compartilhamento e preserva rascun
   await expect(page.locator('#remaining')).toHaveText('0');
   await expect(page.locator('#quotaGate')).toContainText('aguardam a confirmação do saldo');
 });
+
+test('discrimina 100 contratados, 20 de brinde único e adicionais sem novo brinde', async ({ page }) => {
+  await expect(page.locator('#baseContracted')).toHaveText('100');
+  await expect(page.locator('#welcomeGift')).toHaveText('+20');
+  await expect(page.locator('#additionalBought')).toHaveText('0');
+  await expect(page.locator('#eventTotal')).toHaveText('120');
+  await expect(page.locator('#quotaTitle')).toContainText('Minha cota de convites');
+  await expect(page.locator('.quota-breakdown')).toContainText('uma única vez na contratação inicial');
+  await expect(page.locator('.quota-breakdown')).toContainText('somente a quantidade comprada será acrescentada');
+});
