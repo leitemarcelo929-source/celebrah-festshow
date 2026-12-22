@@ -1,0 +1,152 @@
+# Desenho transacional — pagamentos e liberação faseada de convites
+
+**Status:** especificação técnica para revisão; não é migration nem autorização para alterar banco remoto.  
+**Branch:** `feature/painel-cliente-mvp`  
+**Escopo:** consolidar o comportamento transacional das três operações administrativas e do consumo pelo contratante.
+
+## 1. Invariantes obrigatórios
+
+1. Sinal recebido autoriza produção; não libera convites.
+2. Depois de convite e painel prontos, uma pessoa da equipe CELEBRAH autorizada libera uma única tranche de 20 convites.
+3. Os 20 são parte da quota total contratada. Não são bônus adicional.
+4. Ao consumir a tranche liberada, o compartilhamento bloqueia; rascunhos e convidados permanecem acessíveis.
+5. Somente a confirmação administrativa da quitação do saldo libera a diferença entre quota contratada e quota já liberada.
+6. O backend calcula quantidades. Nenhum total, saldo, ator, papel, pedido ou evento enviado pelo navegador é fonte de autoridade.
+7. Pagamentos, concessões, consumos e compensações são registros auditáveis e não são apagados ou reescritos para corrigir histórico.
+8. Uma falha em qualquer etapa da operação reverte toda a transação.
+9. O status genérico de `orders` não substitui os marcos financeiros e de liberação.
+10. Nenhuma destas especificações cria ou aplica migration.
+
+## 2. Operações e pré-condições
+
+| Operação | Ator autorizado | Pré-condições | Efeito |
+|---|---|---|---|
+| Registrar sinal e autorizar produção | equipe com permissão comercial/financeira definida | pedido/evento coerentes; sinal efetivamente recebido; referência mínima | grava evento financeiro; autoriza produção; não concede quota |
+| Liberar tranche inicial | equipe de produção autorizada | sinal registrado; convite e painel efetivamente prontos; quota contratada >= 20 | concede exatamente 20 no ledger; marca etapa inicial |
+| Confirmar saldo e liberar restante | equipe com `payments.confirm_balance` | saldo efetivamente recebido; pedido elegível; tranche inicial já registrada | grava quitação e concede somente a diferença ainda não liberada |
+| Confirmar compartilhamento | contratante autenticado vinculado ao evento | convidado pertence ao evento; saldo liberado > 0; convidado ainda não consumiu unidade | grava consumo único e atualiza projeção |
+| Reenviar | contratante autenticado vinculado ao evento | convidado já compartilhado e permitido para reenvio | registra tentativa; não consome nova unidade |
+
+## 3. Ordem de locks
+
+Todas as rotinas que alteram pagamento ou quota devem adotar a mesma ordem de bloqueio para reduzir deadlocks:
+
+1. Bloquear a conta estável de quota do pedido/evento (`invite_quota_accounts`) com `SELECT ... FOR UPDATE`.
+2. Validar novamente tenant, pedido, evento e vínculo do ator dentro da transação.
+3. Para consumo, bloquear/validar o registro do convidado ou usar constraint única de consumo; nunca confiar apenas em leitura prévia no frontend.
+4. Inserir os eventos append-only de pagamento, concessão ou consumo.
+5. Atualizar projeções controladas pelo servidor.
+6. Confirmar a transação.
+
+Se uma operação precisar bloquear mais de uma conta, adquirir os locks em ordem determinística de ID. Não fazer chamadas externas (WhatsApp, e-mail, gateways) enquanto mantém locks de banco. A confirmação do pagamento é um registro administrativo interno; não deve depender de uma chamada ao gateway dentro da transação.
+
+## 4. Idempotência e unicidade
+
+- Sinal: chave única por pedido e marco `deposit_received`.
+- Tranche inicial: chave única por pedido/evento e origem `initial-20`.
+- Quitação: chave única por pedido e marco `balance_confirmed`; a concessão final usa origem `final-balance-release`.
+- Consumo: chave idempotente por operação e restrição que impeça um segundo consumo inicial do mesmo convidado/grupo no mesmo evento.
+- Reenvio: evento próprio, sem criar novo consumo.
+- Repetição com a mesma chave e mesmo conteúdo retorna o resultado já registrado.
+- Reutilização da chave com conteúdo incompatível retorna `IDEMPOTENCY_CONFLICT`.
+- Duas confirmações concorrentes de quitação devem resultar em um único evento financeiro e uma única concessão final.
+- Não usar somente `ON CONFLICT DO NOTHING` sem conferir se o registro existente corresponde à mesma operação e ao mesmo escopo.
+
+## 5. Fórmulas de quota
+
+```text
+contracted_total = base + bonus_eligible + sum(additional_blocks)
+initial_release = 20
+final_release = contracted_total - released_total_before_confirmation
+available_to_send = released_total - consumed_total
+```
+
+Regras:
+- `base = 100` conforme pacote contratado.
+- `bonus_eligible = 20` somente quando a Meta CELEBRAH estiver válida no pedido.
+- Blocos adicionais são os efetivamente contratados e autorizados.
+- A tranche inicial de 20 só pode ser criada se `contracted_total >= 20`.
+- A liberação final nunca pode ser negativa e nunca pode ultrapassar `contracted_total`.
+- Rascunhos não entram em `consumed_total`.
+- Um grupo/família é um convite; `party_size` é número de pessoas e não multiplica o consumo.
+- A fonte contábil é o ledger. Projeções são caches/visões controladas, reconciliáveis com o histórico.
+
+## 6. Autorização e RLS
+
+- Contratante: leitura limitada ao próprio evento; CRUD limitado de convidados; execução das funções de cliente previstas.
+- Operador de produção: pode registrar prontidão e liberar a tranche inicial se receber capacidade específica.
+- Financeiro: pode registrar sinal/confirmar quitação somente com capacidades explícitas, incluindo `payments.confirm_balance`.
+- Operador sem capacidade financeira: não confirma quitação.
+- Cliente e usuário anônimo: não inserem/alteram eventos de pagamento, ledger, contas de quota ou registros de consumo.
+- Não mapear automaticamente todas as roles `owner/admin/operator` para permissões financeiras.
+- Funções privilegiadas: schema privado, `search_path` fixo, owner não-login, grants mínimos, checagem de identidade e escopo no servidor.
+- RLS deve negar acesso cruzado entre eventos e tenants, inclusive por IDs adivinhados.
+
+## 7. Auditoria mínima
+
+Cada evento de pagamento ou concessão deve registrar:
+- tenant, pedido e evento;
+- tipo/marco da operação;
+- ator interno autenticado;
+- timestamp gerado pelo banco;
+- chave de idempotência;
+- referência mínima do pagamento ou justificativa operacional;
+- quantidade concedida quando aplicável;
+- referência ao evento anterior em caso de correção/compensação.
+
+Não armazenar número completo de cartão, senha, token, credenciais bancárias ou dados de pagamento desnecessários. Logs de aplicação não devem reproduzir telefones e nomes completos de convidados sem necessidade.
+
+## 8. Erros estáveis esperados
+
+| Código | Quando |
+|---|---|
+| `AUTH_REQUIRED` | sessão ausente |
+| `ACCESS_DENIED` | ator sem vínculo ou permissão |
+| `ORDER_NOT_ELIGIBLE` | pedido/evento não atende pré-condições |
+| `DEPOSIT_NOT_RECORDED` | tentativa de produção/liberação sem sinal registrado |
+| `INVITATION_NOT_READY` | tentativa de tranche inicial antes da prontidão |
+| `QUOTA_BELOW_MINIMUM` | total contratado inferior a 20 |
+| `TRIAL_QUOTA_EXHAUSTED` | tranche inicial consumida |
+| `BALANCE_PAYMENT_NOT_CONFIRMED` | tentativa de liberação final sem quitação |
+| `PAYMENT_ALREADY_CONFIRMED` | quitação já registrada; retornar estado idempotente quando a chamada for equivalente |
+| `QUOTA_EXHAUSTED` | nenhuma quota liberada disponível |
+| `ALREADY_SHARED` | convidado/grupo já consumiu unidade |
+| `IDEMPOTENCY_CONFLICT` | chave repetida com conteúdo divergente |
+
+## 9. Testes de aceitação obrigatórios
+
+1. Sinal registrado não cria crédito no ledger.
+2. Prontidão do convite/painel libera exatamente 20, uma única vez.
+3. Tentativa de liberar 20 antes da prontidão falha.
+4. Pedido com quota contratada menor que 20 não recebe tranche.
+5. Após consumo dos 20, novo compartilhamento falha e rascunho continua editável.
+6. Cliente não consegue simular quitação alterando payload, status ou chamada direta.
+7. Operador sem `payments.confirm_balance` não confirma saldo.
+8. Financeiro autorizado confirma saldo e libera somente a parcela restante.
+9. Repetição e concorrência de confirmação final não duplicam crédito.
+10. Duas sessões disputando o último convite não ultrapassam a quota.
+11. Reenvio não consome unidade adicional.
+12. Cliente A não lê nem altera evento do cliente B.
+13. Falha na gravação de auditoria reverte a concessão/consumo.
+14. Projeções reconciliam com o ledger após cada operação.
+
+## 10. Pontos comerciais ainda não fechados
+
+Este documento não decide por conta própria:
+- se o consumo será confirmado pelo cliente depois de acionar o WhatsApp ou por um operador;
+- política de estorno/compensação de convites;
+- reativação de acesso revogado;
+- canal de primeiro acesso/recuperação;
+- formato/limites comerciais e técnicos de telefone e tamanho de grupo.
+
+Esses pontos continuam no registro de decisões. A especificação técnica pode ser refinada sem transformar recomendações em decisões comerciais.
+
+## 11. Próximo gate
+
+Antes de escrever migrations:
+1. fechar decisões comerciais pendentes;
+2. revisar os nomes e FKs contra o schema real do branch;
+3. converter invariantes em testes pgTAP;
+4. implementar em Supabase local descartável;
+5. validar RLS, grants, funções privilegiadas, concorrência e fluxo E2E;
+6. manter remoto, deploy e merge bloqueados até autorização explícita.
