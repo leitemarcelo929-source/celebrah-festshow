@@ -201,3 +201,11 @@ Foi criado `docs/PAINEL_CLIENTE_DECISOES_D02_D05_PROPOSTAS.md` para comparar alt
 | D-05 | Sem reativação direta no MVP; novo registro vinculado e regra de quota explícita | PENDENTE DE APROVAÇÃO |
 
 Ordem de deliberação sugerida: D-02; D-03 e D-04 em conjunto; D-05 por último. As recomendações não autorizam migrations, funções, policies, grants, Auth, consumo real, revogação, compensação, reativação, deploy ou merge. Silêncio ou continuidade do trabalho não equivalem a aprovação.
+
+## 8. Gates técnicos e matriz de testes D-02 a D-05 — 22/12/2026
+
+- Criado `docs/PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md` com distinções entre compartilhamento confirmado, entrega, reenvio, revogação de convite e revogação de acesso ao painel.
+- Identificada e corrigida documentalmente a ambiguidade: D-05 trata da reativação de convite revogado, não da reativação do vínculo de acesso do contratante.
+- Preparados 26 cenários de QA (D02-01..09, D03-01..06, D04-01..05, D05-01..06), todos pendentes de implementação e execução.
+- INT-04 (semântica de compensação no ledger) permanece aberto: referência tipada, limite por consumo elegível e prevenção de compensação duplicada precisam de fechamento técnico.
+- D-02 a D-05 continuam pendentes de aprovação. Nenhuma implementação de consumo, compensação, revogação com efeito de quota ou reativação foi autorizada.
