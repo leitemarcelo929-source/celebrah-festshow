@@ -176,3 +176,16 @@ Todos pendentes de implementação e execução:
 ## 10. Estado final desta revisão
 
 INT-04 permanece **aberto até harmonização documental e decisão sobre compensação parcial**. INT-05 permanece **aberto até definição do escopo/hash e cardinalidade de recebimentos**. As recomendações deste documento não aprovam D-02, D-03, D-04 nem capabilities. Não há implementação de banco nem alteração remota nesta entrega.
+
+
+## 11. Resultado da harmonização documental — 22/12/2026
+
+A definição inicial do modelo físico foi harmonizada:
+- `invite_quota_ledger` contém somente concessões efetivamente liberadas, com `quota_contract_id` obrigatório; o `reference_id` polimórfico foi removido.
+- Os tipos genéricos `adjustment` e `refund` foram removidos do ledger de concessões.
+- Pagamento de quitação é referência tipada separada para liberação final/adicional; a evidência de prontidão/sinal da tranche inicial permanece dependência de desenho.
+- Compensação de consumo fica fora do ledger de concessões e referencia o evento de consumo original.
+- CAP-10 tem proposta de renomeação para `quota.compensate_consumption`; não é grant nem aprovação.
+- Adicional comercial segue novo snapshot e CAP-08/CAP-09; reconciliação de projeção não cria quota.
+
+A harmonização fecha a inconsistência documental da definição inicial do ledger, mas **INT-04 permanece aberto** quanto à política de compensação parcial/reversão e à definição final da entidade de compensação. **INT-05 permanece aberto** quanto à cardinalidade de recebimentos e contrato de idempotência completo. D-03/D-04 e governança de CAP-10 permanecem pendentes.
