@@ -97,3 +97,40 @@ test('nome informado é exibido como texto, sem executar HTML', async ({ page })
   await expect(row.locator('img')).toHaveCount(0);
   await expect(page.locator('#used')).toHaveText('3');
 });
+
+test('editar convite enviado preserva o estado e o consumo da cota', async ({ page }) => {
+  const row = page.locator('tr').filter({ hasText: 'Ana Exemplo' });
+  await row.getByRole('button', { name: 'Editar' }).click();
+  await page.locator('#guestName').fill('Ana Exemplo Atualizada');
+  await page.getByRole('button', { name: 'Salvar alterações' }).click();
+
+  const updated = page.locator('tr').filter({ hasText: 'Ana Exemplo Atualizada' });
+  await expect(updated).toContainText('Enviado');
+  await expect(updated.getByRole('button', { name: 'Excluir' })).toHaveCount(0);
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('117');
+});
+
+test('RSVP de rascunho não altera os indicadores de convites enviados', async ({ page }) => {
+  const row = page.locator('tr').filter({ hasText: 'Pedro Demonstração' });
+  await row.getByRole('button', { name: 'Editar' }).click();
+  await page.locator('#rsvp').selectOption('yes');
+  await page.getByRole('button', { name: 'Salvar alterações' }).click();
+
+  await expect(page.locator('#confirmed')).toHaveText('4');
+  await expect(page.locator('#pendingText')).toHaveText('1 convites aguardando resposta');
+  await expect(page.locator('#used')).toHaveText('3');
+});
+
+test('compartilhamento abre WhatsApp com a mensagem codificada', async ({ page }) => {
+  await page.locator('#message').fill('Olá! Convite da CELEBRAH: https://exemplo.invalid/festa');
+  await page.evaluate(() => {
+    window.__openedShareUrl = null;
+    window.open = url => { window.__openedShareUrl = url; return null; };
+  });
+  await page.getByRole('button', { name: 'Abrir WhatsApp' }).click();
+
+  const opened = await page.evaluate(() => window.__openedShareUrl);
+  expect(opened).toContain('https://wa.me/?text=');
+  expect(opened).toContain(encodeURIComponent('Olá! Convite da CELEBRAH: https://exemplo.invalid/festa'));
+});
