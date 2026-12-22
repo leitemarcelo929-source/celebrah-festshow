@@ -109,3 +109,16 @@ Esses módulos só entram depois de especificação própria, implementação, t
 ## Regra de lançamento
 
 O painel só poderá ser considerado operacional após autenticação, permissões, isolamento multiempresa, operações CRUD, auditoria, testes mobile e regressão terem sido verificados em ambiente executável. Até lá, esta especificação é apenas planejamento versionado.
+
+
+## 7. Confirmação financeira e liberação faseada — requisito aprovado em 22/12/2026
+
+O painel interno deverá ter uma área de pagamento vinculada ao pedido/evento, separada da visão do contratante. O fluxo mínimo:
+
+1. Registrar o recebimento do sinal com ator e timestamp; isso autoriza o início da produção, mas não libera a quota integral.
+2. Quando convite e painel estiverem prontos, um operador CELEBRAH autorizado registra esse marco e o sistema concede exatamente 20 convites iniciais uma única vez.
+3. Após o consumo dos 20, o painel do cliente bloqueia novos compartilhamentos e preserva os rascunhos.
+4. Um usuário interno com permissão financeira específica confirma o recebimento do saldo, informando referência/observação mínima. A confirmação concede a parcela restante contratada em operação idempotente.
+5. Ações, ator, pedido/evento, timestamp, referência e concessões resultantes devem ser auditáveis. Contratante e operador sem permissão financeira não podem confirmar quitação.
+
+**Limite atual:** o schema existente tem apenas status gerais de pedido e não contém trilha estruturada de pagamentos nem entitlement do Painel do Cliente. Portanto, esta seção é requisito de projeto, não funcionalidade já disponível. A implementação deve aguardar o modelo físico, as policies e os testes de segurança; nenhuma alteração remota é autorizada.
