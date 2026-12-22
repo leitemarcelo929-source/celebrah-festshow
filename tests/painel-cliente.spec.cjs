@@ -44,7 +44,7 @@ test('mostra a cota contando somente convites enviados', async ({ page }) => {
   await expect(page.locator('#confirmed')).toHaveText('4');
 });
 
-test('rascunho familiar não consome cota; marcar enviado consome um convite', async ({ page }) => {
+test('rascunho familiar não consome cota e compartilhamento fica bloqueado sem link individual', async ({ page }) => {
   await page.getByRole('button', { name: '+ Novo convite' }).click();
   await page.locator('#guestName').fill('Família Teste QA');
   await page.locator('#count').fill('4');
@@ -53,17 +53,11 @@ test('rascunho familiar não consome cota; marcar enviado consome um convite', a
   await expect(page.locator('#people')).toHaveText('13');
   const row = page.locator('tr').filter({ hasText: 'Família Teste QA' });
   await expect(row).toContainText('Rascunho');
-  await page.evaluate(() => {
-    window.open = () => ({ opener: null });
-    window.confirm = () => true;
-  });
-  await row.getByRole('button', { name: 'Compartilhar' }).click();
-  await expect(page.locator('#used')).toHaveText('4');
-  await expect(page.locator('#remaining')).toHaveText('16');
-  await expect(row).toContainText('Enviado');
-});
-
-test('RSVP confirmado conta pessoas do grupo, sem alterar a cota', async ({ page }) => {
+  await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
+  await expect(page.locator('.panel').filter({ hasText: 'Compartilhamento' })).toContainText('link individual válido');
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('17');
+});test('RSVP confirmado conta pessoas do grupo, sem alterar a cota', async ({ page }) => {
   const row = page.locator('tr').filter({ hasText: 'Ana Exemplo' });
   await row.getByRole('button', { name: 'Editar' }).click();
   await page.locator('#rsvp').selectOption('yes');
@@ -141,54 +135,26 @@ test('RSVP de rascunho não altera os indicadores de convites enviados', async (
   await expect(page.locator('#used')).toHaveText('3');
 });
 
-test('compartilhamento abre WhatsApp com a mensagem codificada', async ({ page }) => {
-  await page.locator('#message').fill('Olá! Convite da CELEBRAH: https://exemplo.invalid/festa');
-  await page.evaluate(() => {
-    window.__openedShareUrl = null;
-    window.open = url => { window.__openedShareUrl = url; return null; };
-  });
-  await page.getByRole('button', { name: 'Abrir WhatsApp' }).click();
-
-  const opened = await page.evaluate(() => window.__openedShareUrl);
-  expect(opened).toContain('https://wa.me/?text=');
-  expect(opened).toContain(encodeURIComponent('Olá! Convite da CELEBRAH: https://exemplo.invalid/festa'));
-});
-
-test('abrir WhatsApp sem confirmar o compartilhamento mantém o rascunho', async ({ page }) => {
+test('não oferece envio genérico com marcador de link fictício', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Abrir WhatsApp' })).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('[LINK DO CONVITE]');
+  await expect(page.locator('body')).toContainText('Cada convidado precisará de um link individual válido');
+});test('rascunho permanece sem consumo enquanto o link individual não existe', async ({ page }) => {
   const row = page.locator('tr').filter({ hasText: 'Pedro Demonstração' });
-  await page.evaluate(() => {
-    window.open = () => ({ opener: null });
-    window.confirm = () => false;
-  });
-  await row.getByRole('button', { name: 'Compartilhar' }).click();
-
+  await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
   await expect(row).toContainText('Rascunho');
   await expect(page.locator('#used')).toHaveText('3');
   await expect(page.locator('#remaining')).toHaveText('17');
-});
-
-test('telefone brasileiro é normalizado para link direto do WhatsApp', async ({ page }) => {
+});test('telefone cadastrado não libera compartilhamento sem link individual válido', async ({ page }) => {
   await page.getByRole('button', { name: '+ Novo convite' }).click();
   await page.locator('#guestName').fill('Contato QA');
   await page.locator('#phone').fill('(21) 99999-0002');
   await page.getByRole('button', { name: 'Salvar convite' }).click();
-
   const row = page.locator('tr').filter({ hasText: 'Contato QA' });
-  await page.evaluate(() => {
-    window.__openedShareUrl = null;
-    window.open = url => { window.__openedShareUrl = url; return { opener: null }; };
-    window.confirm = () => false;
-  });
-  await row.getByRole('button', { name: 'Compartilhar' }).click();
-
-  const opened = await page.evaluate(() => window.__openedShareUrl);
-  expect(opened).toContain('https://wa.me/5521999990002?text=');
+  await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
   await expect(row).toContainText('Rascunho');
   await expect(page.locator('#used')).toHaveText('3');
-});
-
-
-test('tranche inicial de 20 esgotada bloqueia compartilhamento e preserva rascunho', async ({ page }) => {
+});test('tranche inicial de 20 esgotada bloqueia compartilhamento e preserva rascunho', async ({ page }) => {
   await expect(page.locator('#quota')).toHaveText('120');
   await expect(page.locator('#used')).toHaveText('20');
   await expect(page.locator('#remaining')).toHaveText('0');
