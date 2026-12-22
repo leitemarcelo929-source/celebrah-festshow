@@ -217,3 +217,10 @@ Os cenários abaixo foram propostos em `docs/CENTRAL_CLIENT_PROJECTS_SPEC.md`. T
 | CP-15 | Dado de briefing não foi fornecido | Campo permanece pendente, sem preenchimento presumido |
 
 Esses 15 cenários são critérios propostos, não evidência de execução ou aprovação. A implementação depende de fechamento do escopo pedido–evento–cliente, Storage privado, modelo de acesso do contratante e decisões aplicáveis.
+
+
+## Testes adicionais — modelo integrado da Central (22/12/2026)
+
+Os cenários CPINT-01..18 estão definidos em `docs/CENTRAL_CLIENT_PROJECTS_INTEGRATED_DATA_MODEL.md`. Todos estão pendentes de implementação e execução local; não representam resultados de QA.
+
+Cobrem integridade pedido–evento–cliente, pedido genérico inelegível para portal, imutabilidade de escopo após confirmação, múltiplos pedidos por evento, isolamento de briefing, tarefas gerais versus contratuais, integridade de revisão/asset, aprovação vinculada à versão, comentários internos, entrega com versão exata, idempotência, retenção sem cascade destrutivo, vínculo ativo do contratante, Storage privado e separação entre tarefa, QA, quota, pagamento e entrega.
