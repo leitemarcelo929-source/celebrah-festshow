@@ -23,7 +23,7 @@
 |---|---|---|---|
 | Registrar sinal e autorizar produção | equipe com permissão comercial/financeira definida | pedido/evento coerentes; sinal efetivamente recebido; referência mínima | grava evento financeiro; autoriza produção; não concede quota |
 | Liberar tranche inicial | equipe de produção autorizada | sinal registrado; convite e painel efetivamente prontos; quota contratada >= 20 | concede exatamente 20 no ledger; marca etapa inicial |
-| Confirmar saldo do pedido inicial e liberar restante | equipe com `payments.confirm_balance` | saldo do pedido inicial recebido; os 20 iniciais consumidos conforme D-02; snapshot inicial elegível | grava quitação e concede somente os 100 contratados ainda não liberados do pedido inicial |
+| Confirmar saldo do pedido inicial e liberar restante | equipe com `payment.confirm_balance` | saldo do pedido inicial recebido; os 20 iniciais consumidos conforme D-02; snapshot inicial elegível | grava quitação e concede somente os 100 contratados ainda não liberados do pedido inicial |
 | Confirmar pagamento de pedido adicional | equipe com permissão financeira específica | pagamento integral daquele pedido adicional recebido; snapshot adicional elegível | grava quitação vinculada ao pedido e concede somente sua `additional_quantity`; não repete o brinde |
 | Confirmar compartilhamento | **BLOQUEADO até D-02** | somente após aprovação do marco de consumo e do ator que confirma | não implementar nem ativar antes da decisão comercial |
 | Reenviar | **BLOQUEADO até D-02/D-05** | somente após aprovação da semântica de envio e reativação | não implementar nem ativar antes das decisões comerciais |
@@ -81,7 +81,7 @@ Regras:
 
 - Contratante: leitura limitada ao próprio evento; CRUD limitado de convidados; execução das funções de cliente previstas.
 - Operador de produção: pode registrar prontidão e liberar a tranche inicial se receber capacidade específica.
-- Financeiro: pode registrar sinal/confirmar quitação somente com capacidades explícitas, incluindo `payments.confirm_balance`.
+- Financeiro: pode registrar sinal/confirmar quitação somente com capacidades explícitas, incluindo `payment.confirm_balance`.
 - Operador sem capacidade financeira: não confirma quitação.
 - Cliente e usuário anônimo: não inserem/alteram eventos de pagamento, ledger, contas de quota ou registros de consumo.
 - Não mapear automaticamente todas as roles `owner/admin/operator` para permissões financeiras.
@@ -127,7 +127,7 @@ Não armazenar número completo de cartão, senha, token, credenciais bancárias
 4. Pedido com quota contratada menor que 20 não recebe tranche.
 5. Após consumo dos 20, novo compartilhamento falha e rascunho continua editável.
 6. Cliente não consegue simular quitação alterando payload, status ou chamada direta.
-7. Operador sem `payments.confirm_balance` não confirma saldo.
+7. Operador sem `payment.confirm_balance` não confirma saldo.
 8. Financeiro autorizado confirma saldo e libera somente a parcela restante.
 9. Repetição e concorrência de confirmação final não duplicam crédito.
 10. Duas sessões disputando o último convite não ultrapassam a quota.
@@ -273,3 +273,4 @@ O pré-requisito de qualquer operação financeira ou de quota é que o pedido m
 Em draft, alteração só é permitida se as FKs compostas e as regras comerciais forem satisfeitas. Depois da confirmação, correção de cliente/evento deve ocorrer por fluxo auditável de cancelamento/aditivo e novo pedido, não por edição do escopo original.
 
 Testes de transação devem tentar mudar cada um dos três campos após o pedido sair de draft e confirmar rejeição, inclusive em chamadas concorrentes com a mudança de estado.
+\n\n## 12. Alinhamento do identificador da capability financeira — 22/12/2026\n\nO identificador canônico conforme o catálogo interno é `payment.confirm_balance` (CAP-08), no singular. Referências anteriores a `payments.confirm_balance` neste documento foram corrigidas para evitar divergência entre matriz, catálogo e contrato transacional. O nome da capability não concede grants nem altera a governança pendente.\n
