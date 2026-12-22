@@ -8,8 +8,8 @@ Entregar ao contratante de cada evento uma área privada e simples para administ
 ## Escopo da primeira versão
 1. Visão geral: cota contratada, convites cadastrados/enviados, saldo disponível, pessoas nos grupos e RSVP.
 2. Cadastro de convite individual ou familiar como rascunho, com nome do responsável, telefone e quantidade de pessoas no grupo.
-3. Marcação do convite como enviado somente após o compartilhamento/envio efetivo; rascunhos não consomem cota.
-4. Edição e remoção de registros, com atualização imediata da cota.
+3. Confirmação explícita de compartilhamento pelo usuário após acionar o fluxo de envio; rascunhos não consomem cota. Essa confirmação registra a ação do usuário, não comprova entrega técnica da mensagem.
+4. Edição de dados do convidado/grupo sem alterar a cota; exclusão pelo contratante somente enquanto o registro estiver em rascunho. Convites enviados não podem voltar a rascunho nem ser excluídos pelo contratante; correções exigem ação da equipe com motivo e auditoria.
 5. Situação de resposta: aguardando, confirmado ou não poderá comparecer.
 6. Compartilhamento por WhatsApp com mensagem editável e link de demonstração.
 7. Bloqueio de novos envios quando a cota for atingida.
