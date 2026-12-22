@@ -21,8 +21,9 @@ O pedido confirmado é a fonte comercial. O entitlement do evento deve guardar u
 
 Composição aprovada:
 - Base do pacote: 100 convites.
-- Bônus Meta CELEBRAH +20: concessão única por pedido elegível, registrada como crédito separado.
-- Blocos adicionais: +30, +50 ou +100, cumulativos e sem limite máximo.
+- Brinde CELEBRAH +20: concessão única na contratação inicial por evento, registrada separadamente dos 100 convites contratados. Pedidos adicionais do mesmo evento recebem brinde zero.
+- Blocos adicionais: +30, +50 ou +100, cumulativos e sem limite máximo; volumes fora desses blocos ou muito grandes exigem proposta personalizada.
+- Preço dos adicionais: (preço do pacote inicial ÷ 100 convites contratados) × quantidade do bloco × fator: +30 = 100%; +50 = 85%; +100 = 70%. Os 20 de brinde não entram no divisor; cada compra adicional usa o fator do seu bloco e não recebe novo brinde.
 - Saldo disponível = créditos concedidos e válidos menos consumos válidos.
 - Cada concessão deve registrar tipo, quantidade, pedido/evento, motivo, referência comercial, ator, data e eventual estorno. Não aceitar valor arbitrário do frontend.
 
@@ -112,7 +113,7 @@ Não somar rascunhos no total de enviados nem confundir convites com pessoas.
 Não criar ainda; os nomes e normalização serão definidos no desenho SQL:
 - **event_client_access**: identidade autenticada, pedido, evento, estado do acesso e datas.
 - **invite_quota_ledger**: ledger append-only de concessões (base, bônus, blocos) e compensações autorizadas, com origem/ator/referência idempotente.
-- **invite_quota_accounts**: uma linha estável por pedido/evento para serializar consumo e ajustes concorrentes; não é fonte contábil do saldo.
+- **invite_quota_accounts**: uma linha estável por evento (tenant + event) para agregar todos os pedidos e serializar consumo e ajustes concorrentes; não é fonte contábil do saldo.
 - **invite_delivery_events**: histórico append-only de envio, reenvio, revogação e correção, com ator, motivo, idempotência.
 - **guest delivery projection**: estado atual do destinatário/grupo, associado ao evento e ao entitlement.
 
