@@ -71,7 +71,7 @@ A tela deve apresentar aviso de que esta ação libera exatamente 20 unidades da
 
 ### Confirmar quitação do saldo
 Botão visível somente a quem possui `payments.confirm_balance`. Exige referência/observação mínima e confirmação explícita do operador. Só fica habilitado quando:
-- a tranche inicial de 20 foi liberada;
+- a tranche inicial de 20 foi liberada e os 20 convites foram consumidos;
 - a quitação foi verificada fora do sistema pela equipe responsável;
 - pedido/evento elegíveis;
 - saldo ainda não confirmado.
