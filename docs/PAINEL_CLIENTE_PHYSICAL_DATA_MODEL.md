@@ -171,7 +171,7 @@ A política atual de equipe continua tenant-scoped; o novo caminho de cliente n�
 
 ## 9. Decisões pendentes antes da migration
 
-1. **Elegibilidade do pedido:** a cota nasce quando o pedido fica `paid`, após sinal, quando entra em produção ou em outro marco contratual? O status atual do enum inclui vários estados, mas não expressa sinal/parcelamento.
+1. **Marco comercial da cota:** resolvido. Sinal autoriza produção; 20 convites iniciais são liberados quando convite e painel estiverem prontos; após consumo dos 20, a equipe registra a quitação do saldo e libera o restante contratado. Modelar explicitamente as duas etapas e auditar a confirmação.
 2. **Ação que consome cota:** o contratante confirma no painel depois de acionar WhatsApp, ou o operador CELEBRAH confirma o compartilhamento? A interface deve descrever exatamente o que o sistema registra.
 3. **Reativação de acesso:** reativar o mesmo vínculo ou encerrar e criar novo vínculo auditável.
 4. **Correção de consumo:** definir quem pode autorizar estorno e em quais motivos/circunstâncias.
