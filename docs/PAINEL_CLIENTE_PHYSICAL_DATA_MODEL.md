@@ -71,7 +71,7 @@ Ledger append-only de concessões e compensações. Saldo de um evento/pedido = 
 | `created_at` | timestamptz | imutável |
 
 **Constraints e índices:**
-- FK composta para pedido e evento; validar que o pedido referencia o mesmo evento.
+- FK composta `(tenant_id, order_id, event_id)` para `orders(tenant_id, id, event_id)`; provisionamento exige pedido associado ao evento.
 - `quantity > 0`.
 - Unicidade `(order_id, source_key)` para impedir bônus/base duplicados por mesma regra.
 - Índice `(tenant_id, event_id, created_at)`.
@@ -93,7 +93,7 @@ Campos propostos:
 - `status` (por exemplo `pending`, `active`, `suspended`, `closed`), sem conceder saldo por si só;
 - `created_at`, `updated_at`.
 
-Constraints: FK composta para pedido e evento; validar que `orders.event_id = event_id); unicidade `(tenant_id, order_id, event_id)`. Índices por pedido/evento e tenant.
+Constraints: FK composta `(tenant_id, order_id, event_id)` para `orders(tenant_id, id, event_id)`; provisionamento exige `orders.event_id IS NOT NULL`; unicidade `(tenant_id, order_id, event_id)`. Índices por pedido/evento e tenant.
 
 A linha não é fonte contábil do saldo. A função transacional bloqueia-a com `SELECT ... FOR UPDATE` antes de consultar o ledger e gravar consumo/compensação. Toda função que mexer em quota deve respeitar a mesma ordem de locks. O contratante não recebe INSERT/UPDATE/DELETE direto nesta tabela.
 
