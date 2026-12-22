@@ -188,3 +188,16 @@ Decidir se a confirmação de quitação (`payment.confirm_balance`) exige duas 
 Definir prazo padrão por nível de risco, periodicidade de revisão, tratamento de grants sem data final, substituição de responsáveis e eventos que exigem suspensão/revisão imediata. Até aprovação, não inventar prazo nem conceder grants reais.
 
 **Referência:** `docs/PAINEL_CLIENTE_QA_AND_CAPABILITY_GOVERNANCE_PROPOSAL.md`, `docs/INTERNAL_CAPABILITY_CATALOG_GOVERNANCE.md` e `docs/INTERNAL_CAPABILITY_GRANT_LIFECYCLE.md`.
+
+## 7. Propostas estruturadas para D-02 a D-05 — 22/12/2026
+
+Foi criado `docs/PAINEL_CLIENTE_DECISOES_D02_D05_PROPOSTAS.md` para comparar alternativas, recomendar uma opção e explicitar dependências e impactos. O documento é material de deliberação: **não aprova nenhuma decisão**.
+
+| Decisão | Recomendação documentada | Estado |
+|---|---|---|
+| D-02 | Confirmação explícita do usuário após abrir o WhatsApp; não afirmar entrega técnica | PENDENTE DE APROVAÇÃO |
+| D-03 | Sem devolução automática; compensação excepcional auditada em erro CELEBRAH comprovado | PENDENTE DE APROVAÇÃO |
+| D-04 | Capability granular de compensação, sem privilégio automático por cargo | PENDENTE DE APROVAÇÃO |
+| D-05 | Sem reativação direta no MVP; novo registro vinculado e regra de quota explícita | PENDENTE DE APROVAÇÃO |
+
+Ordem de deliberação sugerida: D-02; D-03 e D-04 em conjunto; D-05 por último. As recomendações não autorizam migrations, funções, policies, grants, Auth, consumo real, revogação, compensação, reativação, deploy ou merge. Silêncio ou continuidade do trabalho não equivalem a aprovação.
