@@ -45,6 +45,11 @@ Entregar ao contratante de cada evento uma área privada e simples para administ
 ## Limites do protótipo visual
 A pasta `prototipos/painel-cliente/` contém uma demonstração navegável com dados fictícios e armazenamento apenas no navegador. Ela serve para validar a experiência visual e as regras de contagem; **não é um portal operacional**, não oferece autenticação real, não sincroniza entre dispositivos e não deve ser enviada a clientes.
 
+## Evidência de validação — 22/12/2026
+- Protótipo: 12/12 testes Playwright aprovados no Chromium (run #54).
+- Banco local descartável: migrations atuais aplicadas e 102/102 testes pgTAP aprovados em 6 arquivos (run #669).
+- Essa aprovação cobre a base existente e os fluxos demonstrativos; não libera uso com clientes, pois Auth, backend do contratante, isolamento por evento e integrações reais ainda não foram implementados.
+
 ## Próximas etapas
 1. Validar a experiência do painel e os rótulos com testes internos.
 2. Implementar Auth, sessão e rotas protegidas.
