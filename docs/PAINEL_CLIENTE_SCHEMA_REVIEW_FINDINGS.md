@@ -20,7 +20,7 @@ O núcleo atual já fornece `tenants`, `memberships`, `clients`, `events`, `orde
 
 ### 2.1 Snapshot contratual de convites ausente
 
-A quota contratada não pode ser calculada lendo `order_items.item_name_snapshot` ou interpretando texto livre. A cortesia de 20 deve ter unicidade por evento, pois compras adicionais podem ser registradas em pedidos distintos. A migration precisa de uma representação estruturada e imutável da quota comercial aprovada no fechamento do pedido.
+A quota contratada não pode ser calculada lendo `order_items.item_name_snapshot` ou interpretando texto livre. A cortesia de 20 deve ter unicidade por evento, pois compras adicionais podem ser registradas em pedidos distintos. A migration precisa de uma representação estruturada e imutável da quota comercial aprovada no fechamento de cada pedido. O ledger registra somente parcelas efetivamente liberadas, nunca quantidades contratadas ainda bloqueadas.
 
 **Desenho recomendado:** `invite_quota_contracts`, uma linha por pedido/evento, com:
 - `tenant_id`, `order_id`, `event_id`;
@@ -47,11 +47,11 @@ Criar histórico append-only `order_payment_events` com pedido, marco (sinal/sal
 ### 2.4 Conta e ledger têm papéis distintos
 
 - `invite_quota_contracts`: quanto foi contratado em cada pedido, incluindo separadamente o brinde único se este for o pedido inicial do evento.
-- `invite_quota_accounts`: linha estável de lock por evento, agregando todos os pedidos e projeções controladas (`released_total`, estágio, timestamps/atores das liberações; demais projeções somente se houver fonte de verdade clara).
+- `invite_quota_accounts`: linha estável de lock por evento, agregando todos os pedidos e projeções controladas (`released_total`, estágio, timestamps/atores das liberações; demais projeções somente se houver fonte de verdade clara). Não possui `order_id`; cada contrato, pagamento e lançamento do ledger mantém seu pedido de origem.
 - `invite_quota_ledger`: concessões efetivamente liberadas e ajustes autorizados, append-only, com idempotência por evento para o brinde único.
 - Histórico de consumo: não deve ser ativado até D-02 definir o marco comercial. A quota inicial/final pode ser construída sem ativar consumo.
 
-Não lançar no ledger os 100 base, bônus e blocos como se já estivessem liberados. A primeira concessão é 20 após prontidão e corresponde ao brinde único da contratação inicial; a concessão final é `event_contracted_total - released_total_before_confirmation`, somente após quitação administrativa. Compras adicionais no mesmo evento não recebem novo brinde.
+Não lançar no ledger os 100 base, brinde e blocos adicionais como se já estivessem liberados. A primeira concessão é 20 após prontidão e corresponde ao brinde único da contratação inicial. A quitação do pedido inicial libera somente os 100 restantes desse snapshot; a quitação de cada pedido adicional libera somente a quantidade adicional daquele próprio snapshot. A conta e a visão acumulada são por evento, mas a elegibilidade de liberação e o registro financeiro são por pedido. Compras adicionais no mesmo evento não recebem novo brinde.
 
 ### 2.5 Acesso do contratante e RLS
 
