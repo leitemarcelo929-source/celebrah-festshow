@@ -135,3 +135,12 @@ Até essas decisões, CAP-23 e CAP-22 permanecem apenas propostas. Não criar gr
 ## 9. Limites
 
 Este documento não altera D-01 nem decide D-02 a D-06. Não implementa Auth, grants, RLS, tabelas, RPCs, migrations ou automações. Nenhuma alteração foi feita no Supabase remoto. Não houve merge, deploy ou publicação.
+
+
+## 10. Evidência de prontidão como gate de QA — 22/12/2026
+
+A proposta de CAP-23 deve registrar evidência estruturada em `event_readiness_evidence`, vinculada a evento/pedido/snapshot, revisão/digest do painel, ambiente, suíte/resultado QA, ator, capability e idempotência. Uma tarefa genérica concluída ou QA de protótipo não comprova prontidão real de produção.
+
+A CAP-06 deve consumir a evidência QA vigente junto da evidência de convite CAP-05 e do sinal CAP-07, registrando `quota_release_decisions` e exatamente 20 convites em transação atômica. CAP-23 não libera quota; CAP-05 não aprova QA; CAP-06 não fabrica evidências.
+
+A proposta continua bloqueada por D-07, governança CAP-22/CAP-06, política de separação de atores, definição do digest/revisão, suíte mínima e ambientes elegíveis. Não criar grant ou implementação até aprovação.
