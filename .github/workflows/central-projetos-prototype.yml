@@ -1,0 +1,30 @@
+name: Central de Projetos — protótipo seguro
+
+on:
+  push:
+    branches: [feature/central-projetos-cliente]
+    paths:
+      - 'prototipos/central-projetos/**'
+      - 'tests/central-projetos-static.test.cjs'
+      - '.github/workflows/central-projetos-prototype.yml'
+  pull_request:
+    paths:
+      - 'prototipos/central-projetos/**'
+      - 'tests/central-projetos-static.test.cjs'
+      - '.github/workflows/central-projetos-prototype.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar protótipo demonstrativo
+        run: node --test tests/central-projetos-static.test.cjs
