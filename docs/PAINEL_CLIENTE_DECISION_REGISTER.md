@@ -120,3 +120,9 @@ Não confiar em `SELECT SUM(...)` sem bloqueio estável: duas requisições conc
 ## 7. Próxima execução técnica
 
 A próxima atividade segura é consolidar o modelo físico com a entidade estável de quota e as constraints de consumo único, e preparar o esqueleto de migrations **sem aplicar em banco remoto**. D-01 está resolvida e deve ser tratada como regra comercial aprovada. D-02 a D-06 continuam pendentes; nenhuma recomendação associada a elas deve ser tratada como regra aprovada até confirmação.
+
+### D-01 — Marco comercial e liberação faseada da cota — RESOLVIDA
+
+A regra aprovada está detalhada na seção 1A. O sinal autoriza produção; convite e painel prontos liberam 20 convites iniciais; após o consumo desses 20, o envio é bloqueado até confirmação administrativa da quitação; a equipe financeira libera a parcela restante, com auditoria e idempotência. Os 20 iniciais fazem parte do total contratado.
+
+D-01 não é mais uma pendência. Permanecem pendentes D-02 a D-06, que não devem ser implementadas como regras comerciais definitivas sem decisão explícita.
