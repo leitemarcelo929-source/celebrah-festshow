@@ -57,3 +57,42 @@ test('rascunho pode ser excluído sem alterar o consumo da cota', async ({ page 
   await expect(page.locator('#used')).toHaveText('3');
   await expect(page.locator('#remaining')).toHaveText('117');
 });
+
+
+test('cota esgotada impede novo envio, mas mantém o rascunho', async ({ page }) => {
+  const fullQuota = Array.from({ length: 120 }, (_, i) => ({
+    id: i + 1,
+    name: 'Convidado fictício ' + (i + 1),
+    phone: '',
+    count: 1,
+    rsvp: 'pending',
+    delivery: 'sent'
+  }));
+  await page.evaluate(data => localStorage.setItem('celebrah_painel_cliente_demo_v1', JSON.stringify(data)), fullQuota);
+  await page.reload();
+
+  await expect(page.locator('#used')).toHaveText('120');
+  await expect(page.locator('#remaining')).toHaveText('0');
+  await page.getByRole('button', { name: '+ Novo convite' }).click();
+  await page.locator('#guestName').fill('Família Sem Cota');
+  await page.locator('#count').fill('3');
+  await page.getByRole('button', { name: 'Salvar convite' }).click();
+
+  const row = page.locator('tr').filter({ hasText: 'Família Sem Cota' });
+  await row.getByRole('button', { name: 'Marcar enviado' }).click();
+  await expect(row).toContainText('Rascunho');
+  await expect(page.locator('#used')).toHaveText('120');
+  await expect(page.locator('#remaining')).toHaveText('0');
+});
+
+test('nome informado é exibido como texto, sem executar HTML', async ({ page }) => {
+  const payload = '<img src=x onerror=alert(1)>';
+  await page.getByRole('button', { name: '+ Novo convite' }).click();
+  await page.locator('#guestName').fill(payload);
+  await page.getByRole('button', { name: 'Salvar convite' }).click();
+
+  const row = page.locator('tr').filter({ hasText: payload });
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('img')).toHaveCount(0);
+  await expect(page.locator('#used')).toHaveText('3');
+});
