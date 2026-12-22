@@ -44,7 +44,8 @@ Se uma operação precisar bloquear mais de uma conta, adquirir os locks em orde
 
 - Sinal: chave única por pedido e marco `deposit_received`.
 - Brinde/liberação inicial: chave única por evento e origem `initial-20`; não pode ser criada novamente em pedido adicional.
-- Quitação do saldo inicial: chave única por pedido e marco `balance_confirmed`; libera somente a parcela pendente do snapshot inicial.\n- Pedido adicional: chave única por pedido e marco de pagamento integral; libera somente a quantidade adicional daquele snapshot. A conta do evento agrega o resultado, mas não autoriza liberar pedidos não pagos.
+- Quitação do saldo inicial: chave única por pedido e marco `balance_confirmed`; libera somente a parcela pendente do snapshot inicial.
+- Pedido adicional: chave única por pedido e marco de pagamento integral; libera somente a quantidade adicional daquele snapshot. A conta do evento agrega o resultado, mas não autoriza liberar pedidos não pagos.
 - Consumo: chave idempotente por operação e restrição que impeça um segundo consumo inicial do mesmo convidado/grupo no mesmo evento.
 - Reenvio: evento próprio, sem criar novo consumo.
 - Repetição com a mesma chave e mesmo conteúdo retorna o resultado já registrado.
