@@ -27,7 +27,7 @@ Este documento define a fronteira de autorização e o comportamento esperado da
 | Confirmar compartilhamento inicial | Sim, após ação explícita | Sim, com registro do executor | Não |
 | Solicitar reenvio | Sim | Sim | Não |
 | Revogar compartilhamento | Não | Sim, com motivo | Não |
-| Conceder/ajustar créditos | Não | Não | Somente processo administrativo restrito |
+| Conceder/ajustar créditos | Não | Somente com permissão financeira específica e fluxo auditado | Somente processo administrativo restrito |
 | Provisionar/revogar acesso do cliente | Não | Operador autorizado | Suporte técnico restrito |
 | Consultar histórico de auditoria | Somente histórico do próprio evento, visão limitada | Sim, conforme atribuição | Acesso técnico justificado |
 
@@ -211,7 +211,7 @@ A unicidade de consumo por convidado e a unicidade de restituição por consumo 
 
 Concessões esperadas: pacote-base 100; bônus único CELEBRAH +20; blocos adicionais cumulativos de 30, 50 ou 100. A origem de cada concessão precisa ser identificável e idempotente. O banco deve impedir duplicação do bônus e de cada bloco contratado.
 
-**Pendente comercial bloqueante:** confirmar se a quota fica disponível após pagamento integral, sinal/entrada ou outro marco contratual. Não inferir elegibilidade apenas de `orders.status = 'paid'` até a regra comercial ser formalmente definida.
+**Regra comercial aprovada (22/12/2026):** o sinal autoriza produção, não a quota integral. A tranche inicial de 20 é liberada quando convite e painel estiverem prontos. Após o consumo dos 20, o compartilhamento fica bloqueado até confirmação administrativa da quitação do saldo. O backend calcula e libera o restante contratado. Não inferir a etapa somente de `orders.status = 'paid'`; registrar explicitamente os marcos e a auditoria.
 
 ## 7A. Operação administrativa de confirmação do saldo e liberação final
 
@@ -267,15 +267,14 @@ As funções devem devolver erros previsíveis, sem SQL interno, nomes de tabela
 
 ## 10. Decisões que bloqueiam a migração
 
-A implementação SQL deve aguardar a definição formal destes pontos:
+A regra comercial de liberação faseada está aprovada e especificada na seção 7A. Permanecem bloqueantes para a migration/homologação:
 
-1. **Marco comercial para liberar quota:** resolvido em 22/12/2026. Sinal autoriza produção; 20 convites iniciais após convite e painel prontos; o restante somente após confirmação administrativa da quitação do saldo. A função administrativa está especificada na seção 7A.
-2. **Ação que consome:** recomendação técnica é confirmação explícita de compartilhamento pelo cliente/operador após abrir o WhatsApp; não é confirmação de entrega.
-3. **Restituição:** recomendação é não devolver automaticamente em revogação; somente ajuste administrativo auditado.
-4. **Conta de acesso:** recomendação é provisionamento pela CELEBRAH após validar identidade, sem cadastro público aberto.
-5. **Telefone e grupo:** definir formato de telefone aceito e limite máximo de pessoas por convite.
+1. **Ação que consome:** confirmação explícita de compartilhamento pelo cliente/operador após abrir o WhatsApp; registrar a confirmação, sem afirmar entrega técnica.
+2. **Restituição:** política final de estorno/compensação e autoridade responsável; a proposta é não devolver automaticamente em revogação.
+3. **Conta de acesso:** confirmar o fluxo de provisionamento e recuperação de acesso, sem cadastro público aberto.
+4. **Telefone e grupo:** fechar formato de telefone aceito e limite máximo de pessoas por convite.
 
-As recomendações acima são padrões seguros propostos, não decisões comerciais já aprovadas.
+A regra D-01 não deve voltar a ser tratada como pendente. As demais propostas continuam sujeitas à revisão antes da migration.
 
 ## 11. Sequência de implementação após aprovação
 
@@ -289,3 +288,8 @@ As recomendações acima são padrões seguros propostos, não decisões comerci
 8. Somente depois avaliar ambiente remoto e publicação, mediante autorização explícita.
 
 **Situação atual:** documento de especificação. Nenhuma função, migration, tabela ou permissão foi criada por este documento.
+
+
+## PAYMENT CONFIRMATION — STAFF ONLY
+
+A ação de confirmação de quitação do saldo deve ser adicionada à matriz de permissões como capacidade exclusiva de equipe CELEBRAH com permissão financeira explícita. Operador sem essa permissão, contratante e usuário anônimo recebem negação. A rotina deve bloquear a conta estável de quota, validar o pedido/evento e o estágio, registrar ator/data/hora/referência mínima, lançar a concessão restante com chave única e atualizar o estágio na mesma transação. Repetições retornam o estado já confirmado sem criar crédito adicional. Não aceitar quantidade, saldo ou identidade do operador enviados pelo navegador.
