@@ -1,9 +1,10 @@
+
 -- CELEBRAH FESTSHOW — testes de integridade referencial e constraints.
 -- Executar somente em Supabase LOCAL, após aplicar todas as migrations.
 -- Fixtures sintéticas; a transação é revertida ao final.
 
 begin;
-select plan(15);
+select plan(26);
 
 insert into public.tenants (id, name, slug) values
  ('33333333-3333-4333-8333-333333333331', 'Tenant FK A', 'tenant-fk-a'),
@@ -62,7 +63,6 @@ select throws_ok(
  $$insert into public.orders (tenant_id, client_id, subtotal_cents, discount_cents, total_cents) values ('33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', 1000, 100, 950)$$,
  '23514', null, 'total do pedido deve ser subtotal menos desconto');
 
-
 insert into public.orders (id, tenant_id, client_id, subtotal_cents, total_cents) values
  ('33333333-5555-4555-8555-555555555555', '33333333-3333-4333-8333-333333333331', '33333333-0000-4000-8000-000000000001', 0, 0);
 
@@ -92,6 +92,152 @@ select throws_ok(
 select throws_ok(
  $$insert into public.invitations (tenant_id, event_id, title, slug) values ('33333333-3333-4333-8333-333333333331', '33333333-1111-4111-8111-111111111111', 'Slug duplicado', 'convite-unico')$$,
  '23505', null, 'slug de convite deve ser único dentro do tenant');
+
+
+-- =========================================================
+-- NOVOS TESTES: INTEGRIDADE PEDIDO, EVENTO E CLIENTE
+-- =========================================================
+
+insert into public.clients (id, tenant_id, full_name) values
+ ('33333333-0000-4000-8000-000000000002',
+  '33333333-3333-4333-8333-333333333331',
+  'Cliente FK A2');
+
+insert into public.events (id, tenant_id, client_id, title) values
+ ('33333333-3333-4333-8333-333333333333',
+  '33333333-3333-4333-8333-333333333331',
+  '33333333-0000-4000-8000-000000000002',
+  'Evento A3'),
+ ('33333333-4444-4333-8333-333333333333',
+  '33333333-3333-4333-8333-333333333331',
+  null,
+  'Evento sem cliente');
+
+-- 1. Pedido e evento do mesmo cliente são permitidos.
+select lives_ok(
+ $$insert into public.orders
+   (id, tenant_id, client_id, event_id, subtotal_cents, total_cents)
+   values
+   ('33333333-5555-4555-8555-555555555551',
+    '33333333-3333-4333-8333-333333333331',
+    '33333333-0000-4000-8000-000000000001',
+    '33333333-1111-4111-8111-111111111111', 0, 0)$$,
+ 'pedido pode referenciar evento do mesmo cliente');
+
+-- 2. Pedido não pode apontar para evento de outro cliente.
+select throws_ok(
+ $$insert into public.orders
+   (tenant_id, client_id, event_id, subtotal_cents, total_cents)
+   values
+   ('33333333-3333-4333-8333-333333333331',
+    '33333333-0000-4000-8000-000000000001',
+    '33333333-3333-4333-8333-333333333333', 0, 0)$$,
+ '23503', null,
+ 'pedido não pode referenciar evento de outro cliente');
+
+-- 3. Pedido não pode apontar para evento sem cliente.
+select throws_ok(
+ $$insert into public.orders
+   (tenant_id, client_id, event_id, subtotal_cents, total_cents)
+   values
+   ('33333333-3333-4333-8333-333333333331',
+    '33333333-0000-4000-8000-000000000001',
+    '33333333-4444-4333-8333-333333333333', 0, 0)$$,
+ '23503', null,
+ 'pedido não pode referenciar evento sem cliente definido');
+
+-- 4. Pedido sem evento continua permitido.
+select lives_ok(
+ $$insert into public.orders
+   (id, tenant_id, client_id, subtotal_cents, total_cents)
+   values
+   ('33333333-5555-4555-8555-555555555552',
+    '33333333-3333-4333-8333-333333333331',
+    '33333333-0000-4000-8000-000000000001', 0, 0)$$,
+ 'pedido sem evento continua permitido');
+
+-- 5. Pedido em rascunho pode corrigir cliente e evento juntos,
+-- desde que permaneça em rascunho.
+insert into public.orders
+ (id, tenant_id, client_id, event_id, subtotal_cents, total_cents)
+values
+ ('33333333-5555-4555-8555-555555555553',
+  '33333333-3333-4333-8333-333333333331',
+  '33333333-0000-4000-8000-000000000001',
+  '33333333-1111-4111-8111-111111111111', 0, 0);
+
+select lives_ok(
+ $$update public.orders
+   set client_id = '33333333-0000-4000-8000-000000000002',
+       event_id = '33333333-3333-4333-8333-333333333333'
+   where id = '33333333-5555-4555-8555-555555555553'$$,
+ 'associação pode ser corrigida enquanto pedido permanece em rascunho');
+
+-- 6. Não pode alterar associação e sair do rascunho na mesma operação.
+insert into public.orders
+ (id, tenant_id, client_id, event_id, subtotal_cents, total_cents)
+values
+ ('33333333-5555-4555-8555-555555555554',
+  '33333333-3333-4333-8333-333333333331',
+  '33333333-0000-4000-8000-000000000001',
+  '33333333-1111-4111-8111-111111111111', 0, 0);
+
+select throws_ok(
+ $$update public.orders
+   set event_id = '33333333-2222-4222-8222-222222222222',
+       status = 'awaiting_payment'
+   where id = '33333333-5555-4555-8555-555555555554'$$,
+ '55000', null,
+ 'pedido não pode alterar associação ao sair do rascunho');
+
+-- Pedido já fora de rascunho para os próximos testes.
+insert into public.orders
+ (id, tenant_id, client_id, event_id, status, subtotal_cents, total_cents)
+values
+ ('33333333-5555-4555-8555-555555555556',
+  '33333333-3333-4333-8333-333333333331',
+  '33333333-0000-4000-8000-000000000001',
+  '33333333-1111-4111-8111-111111111111',
+  'awaiting_payment', 0, 0);
+
+-- 7. Cliente imutável após sair do rascunho.
+select throws_ok(
+ $$update public.orders
+   set client_id = '33333333-0000-4000-8000-000000000002'
+   where id = '33333333-5555-4555-8555-555555555556'$$,
+ '55000', null,
+ 'cliente do pedido não pode mudar após sair do rascunho');
+
+-- 8. Evento imutável após sair do rascunho.
+select throws_ok(
+ $$update public.orders
+   set event_id = '33333333-2222-4222-8222-222222222222'
+   where id = '33333333-5555-4555-8555-555555555556'$$,
+ '55000', null,
+ 'evento do pedido não pode mudar após sair do rascunho');
+
+-- 9. Empresa/tenant imutável após sair do rascunho.
+select throws_ok(
+ $$update public.orders
+   set tenant_id = '44444444-4444-4444-8444-444444444441'
+   where id = '33333333-5555-4555-8555-555555555556'$$,
+ '55000', null,
+ 'tenant do pedido não pode mudar após sair do rascunho');
+
+-- 10. Preserva a proibição de retornar ao rascunho.
+select throws_ok(
+ $$update public.orders
+   set status = 'draft'
+   where id = '33333333-5555-4555-8555-555555555556'$$,
+ '55000', null,
+ 'pedido não pode retornar ao rascunho');
+
+-- 11. Preserva a proibição de excluir pedido fora do rascunho.
+select throws_ok(
+ $$delete from public.orders
+   where id = '33333333-5555-4555-8555-555555555556'$$,
+ '55000', null,
+ 'pedido fora de rascunho não pode ser excluído');
 
 select * from finish();
 rollback;
