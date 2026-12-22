@@ -160,3 +160,12 @@ O contrato exige evidências persistidas e independentes:
 A autoridade/capability de QA ainda não existe no catálogo e precisa de aprovação de governança. Também é necessário corrigir, no futuro desenho de RLS/grants, a diferença entre a policy genérica atual de `production_tasks` e a exigência de CAP-05. Nenhum campo lógico do novo contrato deve ser tratado como coluna existente.
 
 **Portão:** não gerar migration nem ativar CAP-06 até validar o contrato contra schema, aprovar autoridade QA/governança e executar testes negativos e concorrentes em banco local descartável.
+
+
+## 14. CONS-11 — Autoridade QA e bootstrap de CAP-22 ainda não fechados (alto)
+
+A documentação já separa CAP-05 (produção) de CAP-06 (liberação), mas não define uma capability própria para aprovar a prontidão do painel. Também exige que o concedente tenha autoridade de governança CAP-22 sem definir como nasce a primeira concessão, criando uma lacuna de bootstrap.
+
+**Correção documental proposta:** criar CAP-23 `quality.verify_panel`, com escopo por evento/pedido e revisão identificada; aprovar formalmente independência entre produção, QA e liberação; designar custodiante inicial e substituto de CAP-22 e aprovar procedimento controlado/auditável de bootstrap. A proposta está em `docs/PAINEL_CLIENTE_QA_AND_CAPABILITY_GOVERNANCE_PROPOSAL.md`.
+
+**Estado:** aberto. CAP-23 não foi aprovada nem implementada. Não presumir que owner/admin/operator, administrador técnico ou titular da empresa possua autoridade QA ou CAP-22. Sem definição de autoridade e substituição, negar operações sensíveis. Não gerar migrations/grants até aprovação.
