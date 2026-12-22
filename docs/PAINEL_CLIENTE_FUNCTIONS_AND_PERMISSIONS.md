@@ -333,3 +333,7 @@ A matriz de permissões deve separar:
 - consultar estágio e saldo resumido: contratante do evento, somente leitura;
 - editar pagamento, estágio, ledger ou quota: nunca pelo contratante.
 
+
+## 7C. Lacuna de autorização financeira no modelo atual
+
+As roles existentes (`owner`, `admin`, `operator`, `viewer`) não incluem, por si só, a capacidade granular de confirmar quitação. Não mapear implicitamente todos os `owner/admin/operator` para a função financeira. Antes da migration, definir uma capacidade explícita (por exemplo, permissão `payments.confirm_balance`) atribuída e revogada por fluxo interno auditado. A função deve consultar essa capacidade no servidor; não aceitar role ou user_id fornecidos pelo navegador. Até essa capacidade existir e ser testada, a ação financeira permanece indisponível.
