@@ -191,3 +191,12 @@ CAP-07 registra sinal e não libera quota integral. CAP-08 confirma quitação d
 ### 10.5 Portão de implementação atualizado
 
 Não gerar migrations enquanto governança de CAP-22, atribuição financeira CAP-08, marcos técnicos de D-01, decisões D-02 a D-06 e políticas de cancelamento/reembolso não estiverem formalmente resolvidos. Depois disso, validar schema e constraints e executar testes adversariais somente em banco local descartável.
+
+
+### 10.5 Evidência de prontidão para F-12/CAP-06 — 22/12/2026
+
+F-12 não pode usar uma tarefa genérica concluída como prova suficiente de convite e painel prontos. A migration atual de `production_tasks` não registra revisão de artefato nem aprovação QA do painel; sua policy de escrita também ainda usa roles genéricas, sem enforcement granular de CAP-05. Até correção futura, a tabela serve apenas como controle de tarefas.
+
+O contrato de evidências e os gates propostos estão em `docs/PAINEL_CLIENTE_INITIAL_RELEASE_READINESS_CONTRACT.md`. A CAP-06 deverá validar no servidor: sinal registrado sob CAP-07, evidência vigente de convite sob CAP-05, evidência QA vigente do painel por autoridade a aprovar, snapshot elegível, ausência de concessão anterior e lock da conta do evento. A liberação será exatamente 20 e atômica com ledger/projeções/auditoria.
+
+A capability/autoridade de QA ainda não está definida; não inferir que CAP-05, owner, admin ou operator a concede. F-12 continua documental e não implementada até a governança e os testes serem aprovados.
