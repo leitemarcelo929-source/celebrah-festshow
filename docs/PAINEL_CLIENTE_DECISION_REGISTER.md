@@ -253,3 +253,15 @@ A harmonização documental atualizou o modelo físico, o contrato transacional 
 - CAP-10 passa a ter a proposta documental de nome `quota.compensate_consumption`, não mais autorização genérica de ajuste. A renomeação não é aprovação nem grant.
 
 **Estado:** D-03/D-04, decisão sobre compensação parcial, reversão de compensação e governança de CAP-10 continuam pendentes. A especificação não é schema final e não autoriza migration, RPC, grant, policy ou operação real.
+
+
+## 11. Evidência persistida de prontidão e decisão CAP-06 — 22/12/2026
+
+A revisão do contrato de liberação inicial especificou duas entidades lógicas propostas:
+
+- `event_readiness_evidence`: histórico append-only de avaliações individuais, com escopo tenant/evento/pedido/snapshot, marco, resultado, revisão/digest, ambiente, ator/capability e idempotência. CAP-05 registra convite; CAP-23 (proposta pendente D-07) registra QA do painel.
+- `quota_release_decisions`: decisão append-only CAP-06, vinculando evento de sinal, evidência vigente do convite, evidência QA vigente do painel e snapshot inicial. A decisão e concessão de 20 devem ser atômicas.
+
+A referência genérica `release_evidence_id` do ledger foi substituída documentalmente por `quota_release_decision_id` para a tranche inicial. A decisão de liberação não pode usar tarefa genérica concluída, parâmetro `ready=true` ou QA de revisão antiga.
+
+**Estado:** proposta técnica, não schema aprovado. D-07/CAP-23, separação de atores, digest/revisão, suíte mínima, ambientes elegíveis e governança CAP-22/CAP-06 continuam pendentes. Não autoriza migration, RPC, grant, policy ou liberação real.
