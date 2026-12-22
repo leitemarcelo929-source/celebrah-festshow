@@ -163,6 +163,6 @@ test('telefone brasileiro é normalizado para link direto do WhatsApp', async ({
 
   const opened = await page.evaluate(() => window.__openedShareUrl);
   expect(opened).toContain('https://wa.me/550000000002?text=');
-  await expect(row).toContainText('Rascunho', { timeout: 100 }).toHaveCount(0).catch(() => {});
+  await expect(row).toContainText('Enviado');
   await expect(page.locator('#used')).toHaveText('3');
 });
