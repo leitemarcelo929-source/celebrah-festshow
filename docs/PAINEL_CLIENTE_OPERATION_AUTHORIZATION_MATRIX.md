@@ -23,7 +23,7 @@ Esta matriz cruza funções previstas com a capability interna necessária. Ela 
 | F-05 `client_confirm_share()` | Contratante/equipe | Nenhuma capability interna para contratante; equipe precisaria `share.confirm` | Evento + convidado | **Bloqueada por D-02** |
 | F-06 `client_request_resend()` | Contratante/equipe | Nenhuma capability interna para contratante; equipe precisaria `share.resend` | Evento + convidado | **Bloqueada por D-02** |
 | F-07 `staff_revoke_share()` | Equipe CELEBRAH | `share.revoke` (CAP-11) | Evento + convidado | **Bloqueada por D-03/D-05** |
-| F-08 `staff_adjust_invite_quota()` | Equipe CELEBRAH | `quota.compensate_consumption` (CAP-10, proposta de renomeação) | Evento + pedido + lançamento original | **Bloqueada por D-03/D-04** |
+| F-08 `staff_compensate_invite_consumption()` (nome provisório) | Equipe CELEBRAH | `quota.compensate_consumption` (CAP-10, proposta de renomeação) | Evento + pedido + lançamento original | **Bloqueada por D-03/D-04** |
 | F-09 `staff_provision_event_access()` | Equipe CELEBRAH | `client_access.provision` (CAP-12) | Pedido + evento + usuário verificado | **Bloqueada por D-06** |
 | F-10 `staff_revoke_event_access()` | Equipe CELEBRAH | `client_access.revoke` (CAP-13) | Pedido + evento + usuário | Proposta; precisa política de revogação e fluxo aprovado |
 | F-11 `staff_record_deposit_and_authorize_production()` | Equipe financeira/comercial designada | `payment.record_deposit` (CAP-07) | Pedido | Proposta; grant explícito e auditoria obrigatórios |
