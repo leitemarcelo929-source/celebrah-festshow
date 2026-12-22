@@ -76,3 +76,10 @@ A gestão de vínculos e os registros de auditoria ficam restritos ao servidor. 
 ## Ciclo operacional de produção e entrega — 22/12/2026
 
 O fluxo ponta a ponta, gates, separação de estados e lacunas da tabela `production_tasks` estão documentados em `docs/PRODUCTION_LIFECYCLE_AND_DELIVERY_GATES.md`. A tabela atual permanece um controle genérico de tarefas, não uma máquina de estados nem evidência de prontidão. O documento é proposta; não representa implementação nem autoriza publicação ou alteração de banco.
+
+
+## Central de Projetos por Cliente — 22/12/2026
+
+A especificação funcional e a matriz de lacunas estão em `docs/CENTRAL_CLIENT_PROJECTS_SPEC.md`. A Central organiza por contratação/evento os registros já existentes (`clients`, `events`, `orders`, `media_assets`, `production_tasks`, `invitations` e `activity_logs`) e identifica lacunas de briefing versionado, materiais categorizados, artefatos/revisões, comentários, aprovações e entregas.
+
+Não criar tabelas duplicadas de cliente, evento, arquivo ou tarefa. O documento é proposta; não representa implementação, não altera o modelo físico e não autoriza migrations, Storage, Auth, deploy ou publicação.
