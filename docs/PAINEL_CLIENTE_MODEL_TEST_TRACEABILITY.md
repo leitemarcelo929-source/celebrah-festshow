@@ -125,7 +125,7 @@ Não iniciar migration até que as decisões de produto estejam fechadas e o mod
 | PAY-17 | Order items + ledger | Blocos adicionais são incluídos exatamente conforme contrato |
 | PAY-18 | FKs compostas + RLS | Pagamento, entitlement e consumo não cruzam pedidos/eventos |
 
-Estes casos são requisitos novos e permanecem **não implementados**. Os resultados 12/12 Playwright e 102/102 pgTAP citados acima não os cobrem.
+Estes casos são requisitos novos e permanecem **não implementados**. Os resultados 14/14 Playwright e 102/102 pgTAP citados acima não os cobrem; a suíte Playwright é do protótipo em localStorage e os testes pgTAP exercitam apenas o schema/migrations atualmente existentes.
 
 ## 1D. Precedência da liberação faseada e cobertura pendente
 
