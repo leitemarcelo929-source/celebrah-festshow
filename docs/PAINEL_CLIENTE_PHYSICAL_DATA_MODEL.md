@@ -109,7 +109,7 @@ Histórico append-only de operações de compartilhamento/consumo associadas a u
 |---|---|---|
 | `id` | uuid PK | gerado no banco |
 | `tenant_id`, `event_id`, `guest_id` | uuid NOT NULL | escopo do convidado |
-| `operation` | text/enum | `share_confirmed`, `resend_requested`, `revoked`, `refund` |
+| `operation` | text/enum | `share_confirmed`, `resend_requested`, `revoked` |
 | `idempotency_key` | text NOT NULL | chave fornecida pela operação cliente, validada no servidor |
 | `actor_user_id` | uuid nullable | usuário autenticado ou ator de serviço |
 | `related_event_id` | uuid nullable | operação anterior relacionada |
@@ -125,7 +125,7 @@ Histórico append-only de operações de compartilhamento/consumo associadas a u
 - `share_confirmed` poderá consumir uma unidade apenas após aprovação da decisão D-02; não codificar a recomendação como regra final antes disso.
 - `resend_requested` e seu efeito de quota dependem da definição final do fluxo de envio.
 - `revoked` e eventual devolução de cota dependem da decisão D-03.
-- `refund` exige política aprovada, autorização explícita e referência à operação original; D-03/D-04 permanecem pendentes.
+- Não registrar `refund` nesse histórico de entrega: estorno financeiro e compensação de consumo são domínios distintos. Compensação de consumo permanece bloqueada até D-03/D-04.
 
 **Cuidado semântico:** o nome `share_confirmed` significa que a pessoa confirmou no painel que compartilhou/acionou o fluxo. Não significa que o WhatsApp entregou ou que o destinatário leu a mensagem.
 
@@ -147,7 +147,7 @@ A tabela `guests` já guarda nome, telefone, RSVP e `party_size`. Duas opções:
 | `client_confirm_share(...)` | **bloqueada até D-02**; após aprovação, valida vínculo, idempotência e cota; grava evento e projeção atomicamente | authenticated via função restrita, somente após decisão D-02 |
 | `client_request_resend(...)` | **bloqueada até D-02/D-05**; após aprovação, grava nova tentativa sem novo consumo | authenticated via validação de vínculo, somente após decisões pendentes |
 | `staff_revoke_share(...)` | operação proposta; efeitos sobre cota e reativação bloqueados até aprovação de D-03/D-05 | papel interno autorizado, conforme matriz final |
-| `staff_adjust_invite_quota(...)` | operação bloqueada até D-03/D-04; quando aprovada, concede bloco/compensação com referência e motivo | capability interna específica `quota.adjust`, ainda não aprovada; roles `owner/admin/operator` não concedem autorização implícita |
+| `staff_compensate_invite_consumption(...)` (nome provisório) | operação bloqueada até D-03/D-04; se aprovada, compensa consumo original elegível fora do ledger de concessões | capability proposta `quota.compensate_consumption` (CAP-10); roles `owner/admin/operator` não concedem autorização implícita |
 
 As funções que usarem `SECURITY DEFINER` devem ter `search_path` fixo, owner não-login, grants explícitos e validação interna de identidade/escopo. Não conceder execução ampla por padrão.
 
@@ -211,7 +211,7 @@ A regra faseada exige separar três conceitos: **valor recebido**, **quota contr
 
 **Constraint proposta:** exigir `amount_cents > 0`, código de moeda válido e pelo menos um dos campos `payment_reference` ou `notes` preenchido após normalização (não vazio/espaços). Assim, a referência textual não é obrigatória isoladamente, mas sempre existe uma referência/observação mínima, conforme D-01. Os valores monetários não podem ser enviados como autoridade pelo navegador; o servidor compara o valor confirmado com o esperado para o marco/pedido. A definição de pagamento parcial/divergente continua pendente de política comercial.
 
-Não permitir UPDATE/DELETE por papéis de aplicação. Correção deve ser novo evento compensatório com motivo, referência ao evento corrigido e autorização financeira. A confirmação de saldo não pode ser registrada pelo contratante.
+Não permitir UPDATE/DELETE por papéis de aplicação. Correção de recebimento financeiro deve ser novo evento financeiro tipado, com motivo, referência ao evento corrigido e autorização financeira; isso não cria nem compensa quota. A confirmação de saldo não pode ser registrada pelo contratante.
 
 ### Projeção de liberação na conta estável de quota
 
