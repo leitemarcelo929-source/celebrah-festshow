@@ -101,3 +101,34 @@ Todos os testes abaixo estão **pendentes de implementação e execução**. Tes
 4. Somente depois das decisões e da governança aprovadas, obter checkout local + Supabase CLI + Docker e preparar migration em banco local descartável.
 
 **Este documento não aprova D-02, D-03, D-04 ou D-05 e não autoriza qualquer alteração de banco, concessão de permissão, Auth, deploy, publicação ou merge.**
+
+
+## 7. Matriz complementar — ledger, compensação, idempotência e reconciliação (22/12/2026)
+
+A revisão `docs/PAINEL_CLIENTE_LEDGER_COMPENSATION_IDEMPOTENCY_REVIEW.md` identificou divergência entre o `reference_id` genérico da definição inicial do ledger e a exigência posterior de `quota_contract_id` tipado. Também separou compensação de consumo, ajuste comercial e correção de projeção.
+
+Todos os casos abaixo são **propostos, pendentes de implementação e execução**; não integram os 90 testes históricos nem os 26 casos D-02 a D-05.
+
+| ID | Cenário | Resultado obrigatório | Gate |
+|---|---|---|---|
+| LEDGER-01 | Concessão inicial/final sem snapshot tipado | Rejeitada | Modelo físico |
+| LEDGER-02 | Concessão usa snapshot de outro pedido/evento | Rejeitada | Integridade |
+| LEDGER-03 | Concessão final sem quitação válida do mesmo pedido | Rejeitada | D-01/capabilities |
+| LEDGER-04 | Compensação sem referência tipada ao consumo original | Rejeitada | D-03/D-04 |
+| LEDGER-05 | Compensação parcial | Não excede quantidade elegível restante | D-03/D-04 |
+| LEDGER-06 | Compensação integral | Encerra exatamente quantidade elegível restante | D-03/D-04 |
+| LEDGER-07 | Duas compensações concorrentes | Soma não ultrapassa consumo elegível | D-03/D-04 |
+| LEDGER-08 | Segunda compensação integral da mesma origem | Rejeitada ou resultado idempotente | D-03/D-04 |
+| LEDGER-09 | Compensação parcial em parcelas | Soma acumulada respeita política aprovada | D-03/D-04 |
+| LEDGER-10 | Compensação registrada | Não aumenta `released_total`; reduz consumo líquido | D-03/D-04 |
+| LEDGER-11 | Compra/aditivo tenta usar rota de compensação | Rejeitada; exige snapshot próprio | Modelo comercial |
+| LEDGER-12 | Correção de projeção tenta criar quota | Rejeitada; não cria entitlement | Modelo físico |
+| IDEMP-01 | Mesma chave e mesmo payload | Retorna resultado original | Idempotência |
+| IDEMP-02 | Mesma chave com hash/payload divergente | `IDEMPOTENCY_CONFLICT` sem mutação | Idempotência |
+| IDEMP-03 | Retry após timeout/commit | Não duplica pagamento, concessão ou compensação | Idempotência |
+| IDEMP-04 | Chaves distintas tentam repetir mesma origem de negócio | Constraint de negócio impede duplicação | Integridade |
+| IDEMP-05 | Falha de auditoria | Rollback integral | Transação |
+| RECON-01 | Reconciliação completa | Projeções iguais às fontes históricas | QA |
+| RECON-02 | Divergência ou saldo negativo | Bloqueia nova operação mutável e gera alerta auditável | QA |
+
+**Gates preservados:** LEDGER-04 a LEDGER-10 dependem de D-03/D-04. Nenhum cenário autoriza compensação, ajuste de quota ou consumo real. A política de compensação parcial ainda precisa de decisão comercial.
