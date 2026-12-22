@@ -21,7 +21,7 @@ Entregar ao contratante de cada evento uma área privada e simples para administ
 - Um convite enviado a uma família/grupo conta como **1 convite**, mesmo que contenha várias pessoas.
 - Convites em rascunho não consomem cota; a contagem ocorre no estado enviado.
 - O painel deve mostrar separadamente **convites** e **pessoas**. Nunca descontar o número de pessoas do grupo da cota de convites.
-- A cota deve vir do pedido/contrato confirmado no backend; o navegador não pode definir ou aumentar a própria cota.
+- A cota deve vir do pedido/contrato e dos marcos de liberação registrados no backend; o navegador não pode definir ou aumentar a própria cota.
 
 ## Segurança e privacidade
 - Cada sessão autenticada só pode consultar e alterar convidados do evento autorizado.
@@ -36,7 +36,7 @@ Entregar ao contratante de cada evento uma área privada e simples para administ
 - Criar rascunho não consome cota; marcar como enviado consome exatamente 1.
 - Editar e excluir convite respeita a cota.
 - Uma família com 4 pessoas consome 1 convite e mostra 4 pessoas.
-- Atingir a cota impede novo cadastro até ampliar o pedido autorizado.
+- Atingir a quota liberada impede novos compartilhamentos; o cliente ainda pode consultar e editar rascunhos permitidos. A liberação da parcela final depende da confirmação administrativa da quitação.
 - Alterar RSVP atualiza contadores sem alterar a cota.
 - Cliente A não lê nem altera dados do cliente B.
 - Usuário sem sessão não acessa o painel.
@@ -56,3 +56,14 @@ A pasta `prototipos/painel-cliente/` contém uma demonstração navegável com d
 3. Conectar os registros a um backend dedicado e aplicar RLS/isolamento.
 4. Implementar endpoints server-side para provisionamento, convite e RSVP.
 5. Executar testes ponta a ponta, revisão de segurança e homologação antes de liberar.
+
+## Liberação faseada e controle de pagamento — regra aprovada em 22/12/2026
+
+1. O recebimento do sinal autoriza a CELEBRAH a iniciar a produção; não libera a quota integral.
+2. Quando o convite e o painel estiverem prontos, a equipe libera exatamente 20 convites iniciais para o evento. Essa tranche integra, e não se soma, à quota total contratada.
+3. Ao consumir os 20 convites iniciais, o painel bloqueia novos compartilhamentos até a quitação do saldo. Rascunhos, convidados, respostas e histórico permanecem preservados e acessíveis conforme as permissões.
+4. A quota restante só é liberada depois que um membro da equipe CELEBRAH com permissão financeira confirmar o recebimento do saldo em uma ação administrativa. O registro deve guardar pedido/evento, operador, data/hora e referência/observação mínima do pagamento.
+5. A confirmação e a concessão da quota restante devem ocorrer atomicamente e ser idempotentes. O contratante não pode confirmar pagamento, alterar o estágio nem aumentar a quota.
+6. Exemplo: pacote-base total de 120 (100 + Meta CELEBRAH +20): 20 liberados na primeira etapa e 100 após quitação. Blocos adicionais contratados integram a parcela final.
+
+Estados visíveis ao cliente devem distinguir produção em andamento, painel pronto com 20 disponíveis, quota inicial esgotada/aguardando quitação e quota completa liberada. O bloqueio é de novos compartilhamentos, não de consulta ou edição permitida de rascunhos.
