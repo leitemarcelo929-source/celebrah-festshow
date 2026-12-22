@@ -57,9 +57,13 @@ Se uma operação precisar bloquear mais de uma conta, adquirir os locks em orde
 ## 5. Fórmulas de quota
 
 ```text
-event_contracted_total = SUM(order_quota_snapshots.base_quantity\n                              + order_quota_snapshots.welcome_gift_quantity\n                              + order_quota_snapshots.additional_quantity)\n-- welcome_gift_quantity may be 20 only once for the event
+event_contracted_total = SUM(order_quota_snapshots.base_quantity
+                              + order_quota_snapshots.welcome_gift_quantity
+                              + order_quota_snapshots.additional_quantity)
+-- welcome_gift_quantity may be 20 only once for the event
 initial_release = 20
-initial_order_balance_release = initial_order_contracted_quantity - initial_order_released_quantity\nadditional_order_release = additional_order_quantity - additional_order_released_quantity
+initial_order_balance_release = initial_order_contracted_quantity - initial_order_released_quantity
+additional_order_release = additional_order_quantity - additional_order_released_quantity
 available_to_send = released_total - consumed_total
 ```
 
