@@ -238,3 +238,18 @@ Achados:
 | Novos testes LEDGER/IDEMP/RECON | Propostos; pendentes de implementação e execução |
 
 A matriz complementar foi adicionada à seção 7 de `PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md`. Nenhum dos testes novos está aprovado ou executado.
+
+
+## 10. Harmonização documental do ledger e CAP-10 — 22/12/2026
+
+A harmonização documental atualizou o modelo físico, o contrato transacional e as matrizes de função/permissão:
+
+- `invite_quota_ledger` passa a representar exclusivamente concessões efetivamente liberadas, com `quota_contract_id` obrigatório e tipado. A definição inicial de `reference_id` polimórfico foi removida.
+- `initial_release` e `final_release` são os únicos tipos propostos no ledger de concessões. `adjustment` e `refund` genéricos foram retirados desse domínio.
+- A liberação final/adicional deve apontar para evento financeiro de quitação do mesmo pedido; a evidência interna de prontidão/sinal da tranche inicial ainda precisa de entidade tipada definida.
+- Compensação de consumo, se aprovada em D-03/D-04, terá histórico tipado separado e referência ao evento de consumo original. Não aumenta `released_total`.
+- Compra adicional/aditivo usa pedido e snapshot próprios e o fluxo CAP-08/CAP-09; não usa compensação.
+- Correção de projeção reconcilia fontes históricas e não cria quota.
+- CAP-10 passa a ter a proposta documental de nome `quota.compensate_consumption`, não mais autorização genérica de ajuste. A renomeação não é aprovação nem grant.
+
+**Estado:** D-03/D-04, decisão sobre compensação parcial, reversão de compensação e governança de CAP-10 continuam pendentes. A especificação não é schema final e não autoriza migration, RPC, grant, policy ou operação real.
