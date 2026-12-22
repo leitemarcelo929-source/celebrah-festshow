@@ -23,7 +23,7 @@
 |---|---|---|---|
 | Registrar sinal e autorizar produção | equipe com permissão comercial/financeira definida | pedido/evento coerentes; sinal efetivamente recebido; referência mínima | grava evento financeiro; autoriza produção; não concede quota |
 | Liberar tranche inicial | equipe de produção autorizada | sinal registrado; convite e painel efetivamente prontos; quota contratada >= 20 | concede exatamente 20 no ledger; marca etapa inicial |
-| Confirmar saldo e liberar restante | equipe com `payments.confirm_balance` | saldo efetivamente recebido; pedido elegível; tranche inicial já registrada | grava quitação e concede somente a diferença ainda não liberada |
+| Confirmar saldo e liberar restante | equipe com `payments.confirm_balance` | saldo efetivamente recebido; os 20 iniciais foram consumidos; pedido elegível | grava quitação e concede somente a diferença ainda não liberada |
 | Confirmar compartilhamento | **BLOQUEADO até D-02** | somente após aprovação do marco de consumo e do ator que confirma | não implementar nem ativar antes da decisão comercial |
 | Reenviar | **BLOQUEADO até D-02/D-05** | somente após aprovação da semântica de envio e reativação | não implementar nem ativar antes das decisões comerciais |
 
@@ -163,3 +163,6 @@ A tabela de operações acima não autoriza implementar consumo/reenvio agora. D
 - manter o protótipo identificado como demonstração, sem alegar persistência real.
 
 A fundação de contrato, pagamento, conta de lock, ledger de concessões e vínculo de acesso pode ser construída separadamente, com testes de RLS e privilégios.
+
+
+**Pré-condição de quitação final:** os 20 convites iniciais devem estar totalmente consumidos, conforme o marco que vier a ser aprovado em D-02. Enquanto D-02 não estiver aprovada e implementada, a confirmação de saldo não pode ser ativada.
