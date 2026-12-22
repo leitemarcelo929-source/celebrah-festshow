@@ -137,3 +137,11 @@ D-01 permanece aprovada: 100 convites contratados +20 de brinde único na contra
 - Nenhuma migration foi criada ou aplicada.
 - Nenhum banco remoto, Auth, Storage, deploy, publicação ou configuração paga foi alterado.
 - A PR permanece draft e não deve ser mesclada sem autorização explícita.
+
+## 5. Harmonização D-05 e fechamento adicional do ledger — 22/12/2026
+
+A proposta D-05 atual refere-se à reativação de **convite revogado**. Trechos que mencionam “reativação de acesso” não devem ser usados para inferir autorização sobre `event_client_access`. A revogação do convite, a revogação do vínculo do contratante e a reativação de cada um precisam permanecer separadas.
+
+O achado INT-04 permanece aberto: a futura especificação deve distinguir concessão, consumo, compensação e reversão; usar referência tipada ao consumo/lançamento original; impedir dupla compensação e compensação acima do consumo elegível; e preservar ledger append-only. O documento `docs/PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md` registra os invariantes e casos de QA propostos.
+
+**Estado:** harmonização semântica documentada; INT-04 ainda não está tecnicamente fechado; D-03/D-04/D-05 permanecem pendentes; nenhum SQL/migration foi criado.
