@@ -122,3 +122,10 @@ O painel interno deverá ter uma área de pagamento vinculada ao pedido/evento, 
 5. Ações, ator, pedido/evento, timestamp, referência e concessões resultantes devem ser auditáveis. Contratante e operador sem permissão financeira não podem confirmar quitação.
 
 **Limite atual:** o schema existente tem apenas status gerais de pedido e não contém trilha estruturada de pagamentos nem entitlement do Painel do Cliente. Portanto, esta seção é requisito de projeto, não funcionalidade já disponível. A implementação deve aguardar o modelo físico, as policies e os testes de segurança; nenhuma alteração remota é autorizada.
+
+
+## 8. Ciclo de produção e entrega — referência de processo
+
+O processo de entrada, briefing, proposta, contratação, sinal, produção, QA, liberação de 20, prévia, correções, publicação e encerramento está detalhado em `docs/PRODUCTION_LIFECYCLE_AND_DELIVERY_GATES.md`.
+
+A interface deverá separar estado do pedido, estado financeiro, tarefas, revisão do convite, QA do painel, quota e entrega. Não usar um status genérico para representar esses domínios. A tabela atual `production_tasks` não prova prontidão, não registra revisão/QA e ainda possui escrita por roles genéricas; não deve ser usada como gate CAP-06. Nenhuma etapa exige aceite formal do contratante para a tranche inicial além das regras comerciais já aprovadas.
