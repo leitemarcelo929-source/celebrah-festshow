@@ -112,7 +112,8 @@ Não somar rascunhos no total de enviados nem confundir convites com pessoas.
 
 Não criar ainda; os nomes e normalização serão definidos no desenho SQL:
 - **event_client_access**: identidade autenticada, pedido, evento, estado do acesso e datas.
-- **invite_quota_contracts**: snapshot imutável da quantidade contratada em cada pedido/evento, separando base, brinde único e adicionais.\n- **invite_quota_ledger**: ledger append-only somente de concessões efetivamente liberadas e compensações autorizadas; cada lançamento preserva o pedido/evento de origem e chave idempotente.
+- **invite_quota_contracts**: snapshot imutável da quantidade contratada em cada pedido/evento, separando base, brinde único e adicionais.
+- **invite_quota_ledger**: ledger append-only somente de concessões efetivamente liberadas e compensações autorizadas; cada lançamento preserva o pedido/evento de origem e chave idempotente.
 - **invite_quota_accounts**: uma linha estável por evento (tenant + event), sem `order_id`, para agregar todos os pedidos e serializar operações concorrentes; não é fonte contábil do saldo. Elegibilidade de liberação é verificada por pedido.
 - **invite_delivery_events**: histórico append-only de envio, reenvio, revogação e correção, com ator, motivo, idempotência.
 - **guest delivery projection**: estado atual do destinatário/grupo, associado ao evento e ao entitlement.
