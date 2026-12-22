@@ -153,3 +153,38 @@ Para evitar que requisitos técnicos genéricos sejam interpretados como autoriz
 - Recomendações técnicas não são decisões comerciais. Nenhum dado, canal, limite de produto ou autorização deve ser presumido.
 
 Esta seção prevalece sobre qualquer requisito técnico genérico anterior que pareça liberar uma operação pendente.
+
+
+## 5. Decisões de governança interna — pendentes de aprovação (22/12/2026)
+
+As propostas técnicas abaixo não alteram D-01 nem liberam implementação. Foram separadas para que o responsável pelo negócio possa aprová-las ou rejeitá-las formalmente.
+
+### D-07 — Autoridade de QA do Painel do Cliente
+
+**Status: PENDENTE.**
+
+Proposta: criar CAP-23 `quality.verify_panel`, separada de CAP-05, para registrar aprovação/reprovação de QA por evento/pedido e revisão identificada do painel. A aprovação QA não libera quota; CAP-06 continua responsável pela tranche inicial.
+
+Também está pendente decidir se a independência entre autor da evidência de produção, aprovador QA e executor CAP-06 será obrigatória em toda liberação ou se haverá exceção documentada. Até decisão, não criar CAP-23 nem ativar CAP-06.
+
+### D-08 — Custodiante inicial e bootstrap de CAP-22
+
+**Status: PENDENTE.**
+
+Proposta: designar formalmente um custodiante inicial e um substituto para a governança de grants, com procedimento de bootstrap controlado, conferido e auditável. O custodiante não pode se autoelevar, aprovar a própria concessão sensível nem delegar acima da autoridade recebida.
+
+Não presumir que owner, admin, operator, administrador técnico ou titular da empresa seja automaticamente custodiante. Sem designação e procedimento aprovados, não implementar concessão/revogação de grants.
+
+### D-09 — Dupla aprovação de CAP-08
+
+**Status: PENDENTE.**
+
+Decidir se a confirmação de quitação (`payment.confirm_balance`) exige duas pessoas distintas (solicitante/registrador e aprovador) ou uma única pessoa financeira formalmente designada, com trilha completa e reconciliação. A recomendação de independência é controle proposto, não regra aprovada. CAP-09 permanece system-only em qualquer cenário.
+
+### D-10 — Validade e revisão periódica de grants
+
+**Status: PENDENTE.**
+
+Definir prazo padrão por nível de risco, periodicidade de revisão, tratamento de grants sem data final, substituição de responsáveis e eventos que exigem suspensão/revisão imediata. Até aprovação, não inventar prazo nem conceder grants reais.
+
+**Referência:** `docs/PAINEL_CLIENTE_QA_AND_CAPABILITY_GOVERNANCE_PROPOSAL.md`, `docs/INTERNAL_CAPABILITY_CATALOG_GOVERNANCE.md` e `docs/INTERNAL_CAPABILITY_GRANT_LIFECYCLE.md`.
