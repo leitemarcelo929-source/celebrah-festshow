@@ -23,7 +23,7 @@
 |---|---|---|---|
 | Registrar sinal e autorizar produção | equipe com permissão comercial/financeira definida | pedido/evento coerentes; sinal efetivamente recebido; referência mínima | grava evento financeiro; autoriza produção; não concede quota |
 | Liberar tranche inicial | equipe de produção autorizada | sinal registrado; convite e painel efetivamente prontos; quota contratada >= 20 | concede exatamente 20 no ledger; marca etapa inicial |
-| Confirmar saldo e liberar restante | equipe com `payments.confirm_balance` | saldo efetivamente recebido; os 20 iniciais foram consumidos; pedido elegível | grava quitação e concede somente a diferença ainda não liberada |
+| Confirmar saldo do pedido inicial e liberar restante | equipe com `payments.confirm_balance` | saldo do pedido inicial recebido; os 20 iniciais consumidos conforme D-02; snapshot inicial elegível | grava quitação e concede somente os 100 contratados ainda não liberados do pedido inicial |\n| Confirmar pagamento de pedido adicional | equipe com permissão financeira específica | pagamento integral daquele pedido adicional recebido; snapshot adicional elegível | grava quitação vinculada ao pedido e concede somente sua `additional_quantity`; não repete o brinde |
 | Confirmar compartilhamento | **BLOQUEADO até D-02** | somente após aprovação do marco de consumo e do ator que confirma | não implementar nem ativar antes da decisão comercial |
 | Reenviar | **BLOQUEADO até D-02/D-05** | somente após aprovação da semântica de envio e reativação | não implementar nem ativar antes das decisões comerciais |
 
@@ -44,7 +44,7 @@ Se uma operação precisar bloquear mais de uma conta, adquirir os locks em orde
 
 - Sinal: chave única por pedido e marco `deposit_received`.
 - Brinde/liberação inicial: chave única por evento e origem `initial-20`; não pode ser criada novamente em pedido adicional.
-- Quitação: chave única por pedido e marco `balance_confirmed`; a liberação final considera o saldo agregado do evento, sem duplicar quantidades já liberadas.
+- Quitação do saldo inicial: chave única por pedido e marco `balance_confirmed`; libera somente a parcela pendente do snapshot inicial.\n- Pedido adicional: chave única por pedido e marco de pagamento integral; libera somente a quantidade adicional daquele snapshot. A conta do evento agrega o resultado, mas não autoriza liberar pedidos não pagos.
 - Consumo: chave idempotente por operação e restrição que impeça um segundo consumo inicial do mesmo convidado/grupo no mesmo evento.
 - Reenvio: evento próprio, sem criar novo consumo.
 - Repetição com a mesma chave e mesmo conteúdo retorna o resultado já registrado.
@@ -57,7 +57,7 @@ Se uma operação precisar bloquear mais de uma conta, adquirir os locks em orde
 ```text
 event_contracted_total = SUM(order_quota_snapshots.base_quantity\n                              + order_quota_snapshots.welcome_gift_quantity\n                              + order_quota_snapshots.additional_quantity)\n-- welcome_gift_quantity may be 20 only once for the event
 initial_release = 20
-final_release = contracted_total - released_total_before_confirmation
+initial_order_balance_release = initial_order_contracted_quantity - initial_order_released_quantity\nadditional_order_release = additional_order_quantity - additional_order_released_quantity
 available_to_send = released_total - consumed_total
 ```
 
@@ -66,10 +66,10 @@ Regras:
 - `welcome_gift_quantity = 20` somente uma vez na contratação inicial do evento; todos os pedidos adicionais do mesmo evento usam zero.
 - `additional_quantity` soma apenas blocos adicionais efetivamente contratados e autorizados (+30/+50/+100), inclusive quando registrados em novos pedidos para o mesmo evento. Não inferir nenhum componente de `order_items.item_name_snapshot`.
 - A tranche inicial de 20 só pode ser criada uma única vez por evento e se o total agregado elegível for >=20. A restrição de unicidade deve usar o escopo do evento, não apenas o pedido.
-- A liberação final nunca pode ser negativa e nunca pode ultrapassar `event_contracted_total`, agregado de todos os pedidos válidos do evento.
+- A liberação de cada pedido nunca pode ser negativa nem ultrapassar o respectivo snapshot; a soma de todas as liberações nunca pode ultrapassar o total contratado agregado do evento.
 - Rascunhos não entram em `consumed_total`.
 - Um grupo/família é um convite; `party_size` é número de pessoas e não multiplica o consumo.
-- A fonte contábil é o ledger. Projeções são caches/visões controladas, reconciliáveis com o histórico. A conta bloqueável e o cálculo do saldo são por evento, não por pedido isolado.
+- A fonte contábil é o ledger. Projeções são caches/visões controladas, reconciliáveis com o histórico. A conta bloqueável e a visão acumulada são por evento, mas a elegibilidade de cada liberação é validada por pedido/snapshot; quitar um pedido não libera outros pedidos ainda não pagos.
 
 ## 6. Autorização e RLS
 
