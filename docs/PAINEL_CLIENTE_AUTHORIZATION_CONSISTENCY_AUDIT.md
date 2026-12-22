@@ -169,3 +169,11 @@ A documentação já separa CAP-05 (produção) de CAP-06 (liberação), mas nã
 **Correção documental proposta:** criar CAP-23 `quality.verify_panel`, com escopo por evento/pedido e revisão identificada; aprovar formalmente independência entre produção, QA e liberação; designar custodiante inicial e substituto de CAP-22 e aprovar procedimento controlado/auditável de bootstrap. A proposta está em `docs/PAINEL_CLIENTE_QA_AND_CAPABILITY_GOVERNANCE_PROPOSAL.md`.
 
 **Estado:** aberto. CAP-23 não foi aprovada nem implementada. Não presumir que owner/admin/operator, administrador técnico ou titular da empresa possua autoridade QA ou CAP-22. Sem definição de autoridade e substituição, negar operações sensíveis. Não gerar migrations/grants até aprovação.
+
+## 15. CONS-12 — Ciclo de desligamento e ameaça de grant residual (22/12/2026)
+
+A revisão detalhada do ciclo de vida agora exige fluxo idempotente para mudança de função, afastamento e desligamento: suspender/revogar grants, desativar memberships internos, preservar histórico append-only, verificar sessões/RPCs preexistentes e impedir herança automática por substituto. O detalhamento está em `INTERNAL_CAPABILITY_GRANT_LIFECYCLE.md`, seção 15.
+
+Foi criado `PAINEL_CLIENTE_CAPABILITY_THREAT_MODEL.md` com 20 cenários de ameaça e testes negativos. A documentação cobre também autoelevação, escopo cruzado, JWT após revogação, concorrência, SECURITY DEFINER/search_path, privilégios de tabela, evidência QA obsoleta e liberação duplicada de 20 convites.
+
+**Estado:** documental. Não há prova de implementação nem de teste executável. Não gerar migrations/grants até governança e decisões pendentes serem aprovadas e o ambiente local descartável estar disponível.
