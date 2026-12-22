@@ -24,8 +24,8 @@ Preparar em ambiente descartável:
 - Evento/pedido B1 em tenant B, com contratante B1.
 - Usuário sem vínculo, usuário suspenso e operador interno com papel definido.
 - Pedido A1 confirmado, pedido A2 pendente e pedido B1 confirmado.
-- Pedido A1: quota contratada de 120 (100 base + Meta CELEBRAH +20), com apenas 20 liberados na etapa inicial; os 100 restantes permanecem contratados, mas bloqueados até quitação administrativa.
-- Pedido B1: quota contratada sintética independente, também com liberação inicial de 20; saldo e eventos nunca podem cruzar entre A1 e B1.
+- Pedido A1: contratação inicial do Evento A com 100 convites contratados +20 de brinde único =120; apenas 20 liberados na etapa inicial e os 100 restantes bloqueados até quitação administrativa. Pedido A1-add: compra adicional sintética de +100 para o mesmo Evento A, com brinde 0; o total acumulado passa a 220.
+- Pedido B1: contratação inicial sintética independente, também com um único brinde de 20; saldo e eventos nunca podem cruzar entre eventos.
 - Convidados de A1: grupo de 4 pessoas em rascunho, grupo de 1 pessoa em rascunho e grupo enviado para cenário de histórico.
 - Cotas e estados devem ser preparados por operações autorizadas de teste, nunca por payload do contratante.
 
@@ -48,7 +48,7 @@ Os identificadores concretos serão definidos quando o desenho SQL e os nomes fi
 | DB-23 | Integridade pedido/evento | Tentar criar vínculo/conta/ledger com order_id do evento A e event_id do evento B | FK/constraint recusa a combinação |
 | DB-24 | Vínculo do cliente imutável pelo browser | Contratante tenta inserir, alterar ou revogar o próprio `event_client_access` | Escrita negada; somente provisionamento confiável altera vínculo |
 | DB-25 | Pagamento append-only | Contratante tenta inserir/alterar/apagar evento financeiro | Escrita negada por grants/RLS |
-| DB-26 | Snapshot imutável | Tentar alterar quantidade contratada após provisionamento | Escrita negada; revisão comercial exige aditivo/evento auditável |
+| DB-26 | Snapshot imutável | Tentar alterar quantidade contratada após provisionamento | Escrita negada; revisão comercial exige aditivo/evento auditável |\n| DB-27 | Brinde único por evento | Criar pedido adicional separado para o mesmo evento com +100 | Pedido adicional registra brinde 0; total do evento aumenta somente +100 |\n| DB-28 | Brinde duplicado concorrente | Duas operações tentam conceder +20 ao mesmo evento | Restrição/idempotência por evento permite somente um brinde |
 | DB-05 | Cliente forja quantidade | Enviar campo de cota/total no payload | Valor é ignorado ou requisição recusada; ledger não muda |
 | DB-06 | Rascunho | Criar e editar grupo de 4 pessoas | Consumo zero; pessoas cadastradas aumentam em 4 |
 | DB-07 | Consumo (gate D-02) | Executar ação de compartilhamento somente após D-02 aprovada | Um consumo unitário no marco aprovado; antes da decisão, função e teste executável não existem |
