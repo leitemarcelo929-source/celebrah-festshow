@@ -1,0 +1,141 @@
+# Matriz de autorização por operação — Painel CELEBRAH
+
+**Data:** 22/12/2026  
+**Status:** matriz técnica proposta; não implementada.  
+**Documentos relacionados:** `PAINEL_CLIENTE_FUNCTIONS_AND_PERMISSIONS.md`, `INTERNAL_CAPABILITY_CATALOG_GOVERNANCE.md`, `INTERNAL_CAPABILITY_GRANT_LIFECYCLE.md`.
+
+## 1. Regra de leitura
+
+Esta matriz cruza funções previstas com a capability interna necessária. Ela não concede grants nem autoriza implementação. O vínculo do contratante com o evento, RLS, integridade referencial, regras comerciais e idempotência continuam obrigatórios.
+
+**Legenda:** “Permitido após implementação” significa que a regra já está especificada e pode ser implementada depois dos portões técnicos; não significa que exista hoje. “Bloqueado” significa que a decisão comercial ou governança ainda impede ativação.
+
+## 2. Matriz das funções F-01 a F-13
+
+| Função | Ator | Capability interna | Escopo exigido | Estado |
+|---|---|---|---|---|
+| F-01 `client_event_context()` | Contratante autenticado | Nenhuma capability interna; vínculo cliente-usuário-evento ativo | Eventos vinculados ao usuário | Especificada; Auth D-06 bloqueia onboarding real |
+| F-02 `client_get_event_dashboard()` | Contratante autenticado | Nenhuma capability interna; vínculo ativo | Evento/pedido exato | Especificada; dados mínimos e RLS obrigatórios |
+| F-03 `client_upsert_guest()` | Contratante | Nenhuma capability interna; vínculo ativo | Evento exato, convidado pertencente ao evento | Especificada; somente campos permitidos |
+| F-03 `client_upsert_guest()` | Equipe CELEBRAH | `guest.manage` | Evento atribuído | Capability proposta; requer inclusão no catálogo |
+| F-04 `client_archive_guest()` | Contratante | Nenhuma capability interna; vínculo ativo | Evento/convidado exatos | Especificada; apenas rascunho |
+| F-04 `client_archive_guest()` | Equipe CELEBRAH | `guest.manage` | Evento atribuído | Capability proposta; requer inclusão no catálogo |
+| F-05 `client_confirm_share()` | Contratante/equipe | Nenhuma capability interna para contratante; equipe precisaria `share.confirm` | Evento + convidado | **Bloqueada por D-02** |
+| F-06 `client_request_resend()` | Contratante/equipe | Nenhuma capability interna para contratante; equipe precisaria `share.resend` | Evento + convidado | **Bloqueada por D-02** |
+| F-07 `staff_revoke_share()` | Equipe CELEBRAH | `share.revoke` (CAP-11) | Evento + convidado | **Bloqueada por D-03/D-05** |
+| F-08 `staff_adjust_invite_quota()` | Equipe CELEBRAH | `quota.adjust` (CAP-10) | Evento + pedido + lançamento original | **Bloqueada por D-03/D-04** |
+| F-09 `staff_provision_event_access()` | Equipe CELEBRAH | `client_access.provision` (CAP-12) | Pedido + evento + usuário verificado | **Bloqueada por D-06** |
+| F-10 `staff_revoke_event_access()` | Equipe CELEBRAH | `client_access.revoke` (CAP-13) | Pedido + evento + usuário | Proposta; precisa política de revogação e fluxo aprovado |
+| F-11 `staff_record_deposit_and_authorize_production()` | Equipe financeira/comercial designada | `payment.record_deposit` (CAP-07) | Pedido | Proposta; grant explícito e auditoria obrigatórios |
+| F-12 `staff_release_initial_quota()` | Equipe de produção designada | `quota.release_initial` (CAP-06) | Evento + pedido inicial | Regra D-01 aprovada; implementação/testes ainda pendentes |
+| F-13 `staff_confirm_balance_payment_and_release_quota()` | Equipe financeira designada | `payment.confirm_balance` (CAP-08) + consequência `quota.release_paid_order` (CAP-09) | Pedido exato e snapshot imutável | **Restrita; governança financeira pendente** |
+
+### Observações essenciais
+
+1. CAP-08 autoriza a confirmação financeira; CAP-09 não deve ser uma ação manual separada. A liberação é consequência transacional da confirmação válida.
+2. CAP-06 não permite liberar a cota integral; libera exatamente 20, uma única vez, após sinal e prontidão verificados.
+3. F-05/F-06 não podem ser habilitadas só porque o usuário tem vínculo com evento: D-02 precisa definir o momento de consumo.
+4. F-07/F-08 não podem ser habilitadas por grants até D-03/D-05 e D-03/D-04, respectivamente.
+5. F-09/F-10 não devem usar membership tenant-wide para representar o contratante.
+6. F-01/F-02/F-03/F-04 exigem vínculo ativo do contratante; não exigem capability interna para o cliente.
+7. Toda ação da equipe exige membership interno ativo no tenant além da capability e escopo corretos.
+
+## 3. Matriz de operações administrativas e financeiras
+
+| Operação | Capability | Pré-condições adicionais | Efeito permitido | Negado |
+|---|---|---|---|---|
+| Criar/editar cliente | `client.read` não basta; capability mutável própria a definir | Tenant ativo e cliente no tenant | Dados cadastrais mínimos | Acesso entre tenants |
+| Criar/editar evento | `event.manage` (CAP-02) | Cliente do mesmo tenant; datas válidas | Campos operacionais | Alterar tenant/cliente de pedido confirmado |
+| Criar pedido draft | `order.manage_draft` (CAP-03) | Cliente/evento coerentes | Rascunho | Liberar quota ou marcar pagamento |
+| Confirmar pedido | `order.confirm` (CAP-04) | Snapshot validado e integridade pedido-evento-cliente | Congelar vínculo comercial | Mudar IDs após confirmação |
+| Administrar produção | `production.manage` (CAP-05) | Evento/pedido atribuído | Tarefas e prontidão | Confirmar quitação sem CAP-08 |
+| Registrar sinal | `payment.record_deposit` (CAP-07) | Pedido elegível, referência mínima, idempotência | Registrar recebimento do sinal e autorizar produção | Liberar 120 ou saldo integral |
+| Liberar 20 iniciais | `quota.release_initial` (CAP-06) | Sinal registrado; convite e painel prontos; quota elegível | Uma concessão de 20 por evento | Liberar parcela final ou duplicar bônus |
+| Confirmar saldo | `payment.confirm_balance` (CAP-08) | Pedido exato, evidência/referência mínima, estado válido | Registrar quitação | Autodeclaração do cliente; confiar só em status genérico |
+| Liberar quota do pedido quitado | `quota.release_paid_order` (CAP-09) | Decorre da confirmação CAP-08 na mesma transação | Diferença não liberada do snapshot daquele pedido | Liberar adicional não pago ou aceitar quantidade do browser |
+| Ajustar/restaurar quota | `quota.adjust` (CAP-10) | D-03/D-04 e governança aprovadas | Compensação append-only | Editar saldo ou apagar consumo |
+| Revogar compartilhamento | `share.revoke` (CAP-11) | D-03/D-05 aprovadas | Registrar revogação auditada | Restituir crédito automaticamente |
+| Provisionar acesso cliente | `client_access.provision` (CAP-12) | D-06, identidade verificada e canal seguro | Criar vínculo mínimo por evento | Membership tenant-wide ou senha em texto |
+| Revogar acesso cliente | `client_access.revoke` (CAP-13) | Motivo e vínculo exato | Bloquear acesso futuro | Apagar convidados, ledger ou histórico |
+| Consultar auditoria | `audit.read` (CAP-14) | Tenant/evento atribuído e finalidade | Leitura mínima | Expor dados pessoais/logs de outros eventos |
+| Gerir catálogo/preços | `catalog.manage` (CAP-16) | Aprovação comercial e auditoria | Alterar catálogo conforme política | Expor preço rascunho a operadores sem permissão |
+
+**Lacuna identificada:** o catálogo atual tem `client.read`, mas não separa leitura de escrita de cadastro de cliente. Antes da implementação, acrescentar uma capability mutável específica (por exemplo, `client.manage`) ou definir formalmente que `event.manage` não abrange clientes. Esta matriz recomenda `client.manage` separada.
+
+## 4. Verificações comuns a toda operação interna
+
+Antes de executar uma operação, o servidor deve verificar nesta ordem:
+
+1. Sessão autenticada e identidade derivada de `auth.uid()`.
+2. Membership interno ativo no tenant.
+3. Capability ativa, não expirada, não suspensa e não revogada.
+4. Escopo exato da capability (tenant/evento/pedido/recurso).
+5. Integridade dos vínculos tenant-cliente-evento-pedido.
+6. Pré-condições comerciais e estado atual.
+7. Chave idempotente quando houver efeitos financeiros, quota ou provisionamento.
+8. Lock transacional para operações concorrentes.
+9. Gravação de evento de auditoria append-only na mesma transação.
+10. Retorno mínimo, sem dados de outros tenants ou detalhes internos sensíveis.
+
+Se qualquer verificação falhar, negar a operação sem efeito parcial. Nunca usar role genérica como substituto da capability.
+
+## 5. Separação de funções e conflitos
+
+- Quem registra o sinal não recebe automaticamente CAP-08.
+- Quem marca a produção pronta não recebe automaticamente CAP-08.
+- A confirmação de saldo deve ser feita por pessoa explicitamente autorizada; dupla aprovação é recomendação ainda não aprovada.
+- O cliente não confirma pagamento, não altera quota, não concede acesso e não gerencia grants.
+- O administrador técnico não recebe autoridade comercial por operar infraestrutura.
+- A pessoa que solicita uma capability sensível não deve aprovar a própria solicitação.
+- Revogação de grant deve ser imediata no banco e não depender de expiração do JWT.
+- A falha de auditoria bloqueia a operação sensível.
+
+## 6. Testes de aceitação cruzados
+
+1. owner sem CAP-08 não confirma saldo.
+2. admin sem CAP-08 não confirma saldo.
+3. operator sem CAP-08 não confirma saldo.
+4. usuário com CAP-08 para pedido A não confirma pedido B.
+5. CAP-02 de evento A não edita evento B.
+6. grant expirado nega mesmo com sessão JWT válida.
+7. grant revogado bloqueia RPC direta e UI.
+8. cliente com vínculo no evento A não lê convidados do evento B.
+9. cliente não executa F-11, F-12 ou F-13.
+10. CAP-07 não libera quota.
+11. CAP-06 libera exatamente 20 e só uma vez.
+12. CAP-08 e CAP-09 em repetição não duplicam ledger.
+13. CAP-09 não libera adicional diferente do pedido quitado.
+14. F-05/F-06 permanecem negadas enquanto D-02 estiver pendente.
+15. F-07 permanece negada enquanto D-03/D-05 estiverem pendentes.
+16. F-08 permanece negada enquanto D-03/D-04 estiverem pendentes.
+17. F-09 permanece negada enquanto D-06 estiver pendente.
+18. operação com tenant/evento/pedido incompatível falha.
+19. falta de auditoria provoca rollback.
+20. concorrência de duas confirmações financeiras não duplica pagamento nem concessão.
+21. usuário desligado não executa operações com grant residual.
+22. tentativa de autoelevação é negada e auditada.
+
+## 7. Pendências que precisam de aprovação do negócio
+
+1. Quem concede/revoga capabilities e quem substitui o responsável.
+2. Quem pode receber CAP-08 e se exige dupla aprovação.
+3. Prazo padrão e revisão periódica de grants.
+4. Capability própria para cadastro/edição de clientes (`client.manage`).
+5. Se leitura de auditoria é separada de outras responsabilidades.
+6. Política de mídia sensível e dados de menores.
+7. Decisões D-02 a D-06 conforme Decision Register.
+
+## 8. Portão de implementação
+
+Esta matriz é documentação. Antes de qualquer SQL:
+- reconciliar nomes com schema real;
+- aprovar capabilities e governança;
+- aprovar decisões comerciais bloqueantes;
+- criar migrations apenas em banco local descartável;
+- implementar RLS, grants, funções e constraints;
+- executar testes adversariais e E2E;
+- fazer revisão de segurança independente.
+
+## 9. Limites
+
+Nenhuma capability/grant foi criado. Nenhuma role, policy, função, migration, Auth ou dado foi alterado. Nenhuma mudança foi feita no Supabase remoto. Não houve merge, deploy ou publicação.
