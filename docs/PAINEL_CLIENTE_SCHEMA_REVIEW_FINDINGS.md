@@ -30,6 +30,16 @@ O projeto Supabase identificado como **CELEBRAH FESTSHOW** está com status `ACT
 
 **Conclusão da conferência:** a lacuna identificada na revisão estática também existe no schema do projeto Supabase conectado. O próximo passo de implementação continua sendo uma migration aditiva criada pelo fluxo correto da CLI e validada primeiro em Supabase local/CI. Não aplicar DDL remoto como atalho.
 
+## 1B. Verificação de segurança do projeto — Supabase Advisors (22/12/2026)
+
+A consulta de issues do projeto foi concluída para segurança, performance e saúde.
+
+- **Aviso de segurança:** proteção contra senhas vazadas está desativada no Supabase Auth (`auth_leaked_password_protection`, severidade warning). Antes de permitir cadastro/primeiro acesso de clientes reais, revisar e habilitar essa proteção no Auth. A configuração não foi alterada nesta revisão.
+- **Índices sem uso:** o linter listou 13 índices sem uso observado. Como o projeto é recente e ainda tem pouca atividade, isso não justifica removê-los; manter e reavaliar depois de tráfego real.
+- Os checks de segurança, performance e saúde foram retornados como completos; isso não significa ausência de avisos, pois o alerta de proteção de senha permanece.
+
+Referência Supabase: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+
 ## 2. Lacunas críticas encontradas
 
 ### 2.1 Snapshot contratual de convites ausente
