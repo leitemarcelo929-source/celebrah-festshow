@@ -32,10 +32,10 @@ footer{text-align:center;padding:28px 16px;color:var(--muted);font-size:11px}
 </section>
 <section class="layout">
 <div class="panel">
-<div class="panel-head"><div><h2>Lista de convites</h2><p class="small">Somente convites marcados como enviados consomem a cota. Rascunhos não consomem.</p></div><button id="newBtn">+ Novo convite</button></div>
+<div class="panel-head"><div><h2>Lista de convites</h2><p class="small">Compartilhe cada convite pelo WhatsApp e confirme o compartilhamento. Rascunhos não consomem a cota.</p></div><button id="newBtn">+ Novo convite</button></div>
 <div style="overflow-x:auto"><table><thead><tr><th>Responsável / grupo</th><th>Telefone fictício</th><th>Pessoas</th><th>Envio</th><th>RSVP</th><th>Ações</th></tr></thead><tbody id="guestRows"></tbody></table></div>
 <div id="empty" class="empty" hidden>Nenhum convite cadastrado ainda.</div>
-<div class="notice">A cota é contada somente quando o convite é marcado como enviado. Uma família com 4 pessoas consome 1 convite enviado e aparece como 4 pessoas no total.</div>
+<div class="notice">A cota é contada quando o contratante confirma que compartilhou o convite. Uma família com 4 pessoas consome 1 convite enviado e aparece como 4 pessoas no total.</div>
 </div>
 <aside class="stack">
 <div class="panel"><h2 id="formTitle">Adicionar convite</h2><p class="small">Preencha os dados do convidado ou responsável pelo grupo.</p>
@@ -76,7 +76,7 @@ const yes=guests.filter(g=>g.delivery==="sent"&&g.rsvp==="yes").reduce((s,g)=>s+
 const pending=guests.filter(g=>g.delivery==="sent"&&g.rsvp==="pending").length;
 $("remaining").textContent=Math.max(0,QUOTA-used);$("quota").textContent=QUOTA;$("used").textContent=used;$("people").textContent=people;$("confirmed").textContent=yes;$("pendingText").textContent=pending+" convites aguardando resposta";$("bar").style.width=Math.min(100,used/QUOTA*100)+"%";$("usage").textContent=used+" de "+QUOTA+" convites enviados";
 $("newBtn").disabled=false;
-$("guestRows").innerHTML=guests.map(g=>'<tr><td><strong>'+esc(g.name)+'</strong></td><td>'+esc(g.phone||"—")+'</td><td>'+g.count+'</td><td><span class="status '+g.delivery+'">'+deliveryLabels[g.delivery]+'</span></td><td><span class="status '+g.rsvp+'">'+labels[g.rsvp]+'</span></td><td><div class="actions"><button class="linkbtn" onclick="editGuest('+g.id+')">Editar</button>'+(g.delivery==="draft"?'<button class="linkbtn" onclick="markSent('+g.id+')">Marcar enviado</button>':'<span class="small">Envio registrado</span>')+(g.delivery==="draft"?'<button class="linkbtn" onclick="deleteGuest('+g.id+')">Excluir</button>':'')+'</div></td></tr>').join("");
+$("guestRows").innerHTML=guests.map(g=>'<tr><td><strong>'+esc(g.name)+'</strong></td><td>'+esc(g.phone||"—")+'</td><td>'+g.count+'</td><td><span class="status '+g.delivery+'">'+deliveryLabels[g.delivery]+'</span></td><td><span class="status '+g.rsvp+'">'+labels[g.rsvp]+'</span></td><td><div class="actions"><button class="linkbtn" onclick="editGuest('+g.id+')">Editar</button>'+(g.delivery==="draft"?'<button class="linkbtn" onclick="shareGuest('+g.id+')">Compartilhar</button>':'<span class="small">Compartilhamento confirmado</span>')+(g.delivery==="draft"?'<button class="linkbtn" onclick="deleteGuest('+g.id+')">Excluir</button>':'')+'</div></td></tr>').join("");
 $("empty").hidden=guests.length>0;
 }
 function esc(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;")}
@@ -87,7 +87,7 @@ $("guestForm").onsubmit=e=>{e.preventDefault();const id=Number($("editId").value
 if(id){const g=guests.find(x=>x.id===id);if(g)Object.assign(g,{name,phone:$("phone").value.trim(),count,rsvp:$("rsvp").value})}
 else{guests.push({id:nextId++,name,phone:$("phone").value.trim(),count,rsvp:$("rsvp").value,delivery:"draft"})}
 save();resetForm()};
-window.markSent=id=>{const g=guests.find(x=>x.id===id);if(!g||g.delivery==="sent")return;if(guests.filter(x=>x.delivery==="sent").length>=QUOTA)return alert("A cota de convites enviados foi atingida. A ampliação depende de atualização do contrato pela CELEBRAH.");if(confirm("Confirma que este convite foi efetivamente enviado ao convidado?")){g.delivery="sent";save()}};
+window.shareGuest=id=>{const g=guests.find(x=>x.id===id);if(!g||g.delivery!=="draft")return;if(guests.filter(x=>x.delivery==="sent").length>=QUOTA)return alert("A cota de convites enviados foi atingida. A ampliação depende de atualização do contrato pela CELEBRAH.");const msg="Olá, "+g.name+"! Você está convidado(a) para nossa festa. Acesse o convite: [LINK DO CONVITE]";const popup=window.open("https://wa.me/"+(g.phone?g.phone.replace(/\\D/g,""):"")+"?text="+encodeURIComponent(msg),"_blank");if(!popup)return alert("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups e tente novamente.");popup.opener=null;if(confirm("Depois de compartilhar a mensagem no WhatsApp, confirme para registrar este convite como compartilhado. A confirmação não comprova entrega da mensagem.")){g.delivery="sent";save()}};
 
 window.editGuest=id=>{const g=guests.find(x=>x.id===id);if(!g)return;$("editId").value=id;$("guestName").value=g.name;$("phone").value=g.phone;$("count").value=g.count;$("rsvp").value=g.rsvp;$("formTitle").textContent="Editar convite";$("saveBtn").textContent="Salvar alterações";$("guestName").focus()};
 window.deleteGuest=id=>{const g=guests.find(x=>x.id===id);if(!g)return;if(g.delivery!=="draft"){alert("Convites já enviados não podem ser excluídos pelo contratante. A equipe CELEBRAH deverá tratar qualquer correção com registro e autorização.");return}if(confirm("Excluir este rascunho? Como ainda não foi enviado, ele não consome cota.")){guests=guests.filter(x=>x.id!==id);save();if(Number($("editId").value)===id)resetForm()}};
