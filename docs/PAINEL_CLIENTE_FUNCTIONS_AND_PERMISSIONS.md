@@ -107,7 +107,9 @@ A função não deve revelar se um ID de outro cliente existe. IDs não autoriza
 
 ### F-05 — `client_confirm_share(p_event_id, p_guest_id, p_idempotency_key)`
 
-**Finalidade:** registrar a confirmação explícita de que o contratante compartilhou o convite.
+**Status comercial: BLOQUEADO até decisão D-02.** O fluxo abaixo é proposta técnica, não regra aprovada. Não implementar nem ativar a função até definir quem confirma o compartilhamento e qual ação consome a cota.
+
+**Finalidade proposta:** registrar a confirmação explícita de que o contratante compartilhou o convite.
 
 - Entrada: evento, convidado, chave de idempotência gerada por operação.
 - Permissões: contratante autorizado; operador CELEBRAH autorizado.
@@ -129,7 +131,9 @@ A função não deve revelar se um ID de outro cliente existe. IDs não autoriza
 
 ### F-06 — `client_request_resend(p_event_id, p_guest_id, p_idempotency_key)`
 
-**Finalidade:** registrar uma solicitação de reenvio de convite já compartilhado.
+**Status comercial: BLOQUEADO até decisão D-02 e revisão do fluxo de envio.** Não ativar reenvio antes de fechar a semântica de compartilhamento.
+
+**Finalidade proposta:** registrar uma solicitação de reenvio de convite já compartilhado.
 
 - Entrada: evento, convidado e chave idempotente.
 - Permissões: contratante autorizado; operador autorizado.
@@ -141,7 +145,9 @@ A função não deve revelar se um ID de outro cliente existe. IDs não autoriza
 
 ### F-07 — `staff_revoke_share(p_event_id, p_guest_id, p_reason)`
 
-**Finalidade:** revogar o compartilhamento operacional de um convite.
+**Status comercial: BLOQUEADO até decisão D-03 e D-05.** A política de devolução de cota e reativação ainda não foi aprovada. Não implementar o comportamento abaixo como regra final.
+
+**Finalidade proposta:** revogar o compartilhamento operacional de um convite.
 
 - Permissões: papel interno CELEBRAH explicitamente autorizado; contratante não pode chamar.
 - Validação: motivo obrigatório; convidado/evento autorizados; compartilhamento anterior existente.
@@ -209,7 +215,7 @@ Fórmula conceitual:
 
 A unicidade de consumo por convidado e a unicidade de restituição por consumo devem ser garantidas por constraints/índices, além da validação na função.
 
-Concessões esperadas: pacote-base 100; bônus único CELEBRAH +20; blocos adicionais cumulativos de 30, 50 ou 100. A origem de cada concessão precisa ser identificável e idempotente. O banco deve impedir duplicação do bônus e de cada bloco contratado.
+Composição comercial contratada: pacote-base 100; bônus único CELEBRAH +20 quando elegível; blocos adicionais cumulativos de 30, 50 ou 100. **Isso define a quota contratada, não a quota imediatamente liberada.** Pela regra aprovada, a primeira concessão é exatamente 20 após convite e painel prontos; o restante é concedido somente após quitação administrativa. A origem de cada concessão precisa ser identificável e idempotente.
 
 **Regra comercial aprovada (22/12/2026):** o sinal autoriza produção, não a quota integral. A tranche inicial de 20 é liberada quando convite e painel estiverem prontos. Após o consumo dos 20, o compartilhamento fica bloqueado até confirmação administrativa da quitação do saldo. O backend calcula e libera o restante contratado. Não inferir a etapa somente de `orders.status = 'paid'`; registrar explicitamente os marcos e a auditoria.
 
