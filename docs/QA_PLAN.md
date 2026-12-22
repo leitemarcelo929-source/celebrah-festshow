@@ -93,3 +93,24 @@ supabase test db
 ```
 
 **Limite importante:** a suíte atual é um primeiro teste de contrato (estrutura e privilégios). A execução combinada também passou pelas suítes 002 e 003, que cobrem cenários comportamentais e constraints com fixtures sintéticas. Ainda não comprova Auth ponta a ponta, Storage, Edge Functions, RSVP público, integrações externas ou operação completa em produção; esses testes continuam obrigatórios.
+
+
+## Testes adicionais propostos — capabilities e desligamento (22/12/2026)
+
+O modelo de ameaças e o ciclo de vida de grants adicionam cenários que **não estão cobertos pelas 90 verificações históricas**. Não contar estes itens como executados nem como aprovados.
+
+| Grupo | Cenários adicionais | Estado |
+|---|---|---|
+| AUTHZ-01 | Grant ausente/expirado/suspenso/revogado; escopo cross-tenant/cross-event/cross-order | Pendente de implementação |
+| AUTHZ-02 | Autoelevação, autoaprovação e delegação acima da autoridade CAP-22 | Pendente de governança e implementação |
+| AUTHZ-03 | Mudança de função, afastamento e desligamento com sessão/JWT preexistente | Pendente de implementação |
+| AUTHZ-04 | Revogação concorrente com RPC sensível; idempotência de retries | Pendente de implementação |
+| AUTHZ-05 | Falha forçada na escrita de auditoria/ledger causa rollback | Pendente de implementação |
+| AUTHZ-06 | RPC direta, EXECUTE de PUBLIC/anon, SECURITY DEFINER e search_path | Pendente de implementação |
+| AUTHZ-07 | Evidência QA vinculada a revisão antiga não libera CAP-06 | Pendente de implementação |
+| AUTHZ-08 | Duas liberações iniciais concorrentes geram exatamente uma tranche de 20 | Pendente de implementação |
+| AUTHZ-09 | Revogação de vínculo cliente bloqueia novas leituras/downloads em Storage | Pendente de implementação |
+
+Referências: `docs/PAINEL_CLIENTE_CAPABILITY_THREAT_MODEL.md` e seção 15 de `docs/INTERNAL_CAPABILITY_GRANT_LIFECYCLE.md`.
+
+**Gate:** esses testes somente podem ser implementados/executados após governança CAP-22/CAP-23 e decisões comerciais aplicáveis, em banco local descartável. Não usar a execução histórica 90/90 como evidência para esses cenários novos.
