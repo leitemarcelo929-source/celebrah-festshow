@@ -1,8 +1,8 @@
 # Revisão cruzada do schema — Painel do Cliente
 
-**Status:** revisão estática concluída; migration ainda não criada.  
-**Base:** migrations reais da branch `feature/painel-cliente-mvp`, modelo físico, contrato transacional, permissões e plano de testes.  
-**Regra de segurança:** nenhum banco remoto foi consultado ou alterado nesta revisão.
+**Status:** revisão estática e conferência remota somente leitura concluídas; migration ainda não criada.  
+**Base:** migrations reais da branch `feature/painel-cliente-mvp`, modelo físico, contrato transacional, permissões, plano de testes e introspecção somente leitura do projeto Supabase CELEBRAH FESTSHOW em 22/12/2026.  
+**Regra de segurança:** nenhuma alteração foi feita no banco remoto; a consulta limitou-se à leitura de metadados de projeto, tabelas, colunas, constraints e histórico de migrations.
 
 ## 1. Estrutura existente confirmada
 
@@ -15,6 +15,18 @@ O núcleo atual já fornece `tenants`, `memberships`, `clients`, `events`, `orde
 - `memberships` representa a equipe no tenant. Não é um mecanismo seguro de acesso do contratante.
 - O core habilita RLS nas tabelas expostas e dá leitura operacional a membros do tenant. As policies de cliente/evento/pedido/convidado precisam receber policies adicionais e independentes para o contratante, sem ampliar as policies da equipe.
 - A migration de hardening separa INSERT/UPDATE/DELETE em várias tabelas, e a migration de privilégios restringe mutações de membership. A nova migration não pode reabrir esses grants.
+
+## 1A. Conferência do projeto Supabase conectado — somente leitura (22/12/2026)
+
+O projeto Supabase identificado como **CELEBRAH FESTSHOW** está com status `ACTIVE_HEALTHY`, região `sa-east-1`, PostgreSQL 17. A introspecção incluiu todos os schemas retornados pela ferramenta, além da estrutura detalhada de `public`.
+
+- O schema `public` contém o núcleo existente: `tenants`, `memberships`, `clients`, `events`, `service_packages`, `add_on_services`, `orders`, `order_items`, `invitations`, `guests`, `media_assets`, `reminder_jobs`, `activity_logs` e `production_tasks`; RLS aparece habilitada nessas tabelas.
+- O histórico remoto registra sete migrations aplicadas, correspondentes à fundação atual e ao módulo de tarefas/hardening já exercitados no CI.
+- Não foram encontrados, entre as tabelas retornadas, `event_client_access`, `invite_quota_contracts`, `invite_quota_accounts`, `invite_quota_ledger`, `invite_delivery_events` ou `order_payment_events`.
+- Portanto, a estrutura remota ainda não contém o backend específico do Painel do Cliente, nem o ledger de cota/pagamentos projetado neste documento.
+- Esta consulta não criou tabelas, não aplicou migrations, não alterou dados, não modificou políticas e não gerou custos adicionais.
+
+**Conclusão da conferência:** a lacuna identificada na revisão estática também existe no schema do projeto Supabase conectado. O próximo passo de implementação continua sendo uma migration aditiva criada pelo fluxo correto da CLI e validada primeiro em Supabase local/CI. Não aplicar DDL remoto como atalho.
 
 ## 2. Lacunas críticas encontradas
 
