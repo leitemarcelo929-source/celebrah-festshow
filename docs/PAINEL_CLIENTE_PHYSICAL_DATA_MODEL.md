@@ -52,7 +52,7 @@ Campos lógicos de projeção a contemplar em `invite_quota_accounts` (nomes fin
 
 A referência e os detalhes mínimos de cada pagamento pertencem à tabela append-only `order_payment_events` (seção 1C), que é a fonte histórica/autoritativa. Não duplicar `balance_payment_reference` na conta de quota.
 
-A confirmação administrativa deve ser transacional e idempotente: validar papel interno com permissão financeira; validar pedido/evento e estado; registrar operador, timestamp e referência; conceder no ledger a parcela restante contratada com chave única; liberar a quota na mesma transação. Clique repetido não duplica a liberação. O cliente pode consultar etapa e saldo liberado, mas nunca alterar pagamento, estágio ou concessões. A primeira tranche de 20 integra a quota total, não é adicional.
+A confirmação administrativa deve ser transacional e idempotente: validar papel interno com permissão financeira; validar pedido/evento e estado; registrar operador, timestamp e referência; conceder no ledger a parcela restante contratada com chave única; liberar a quota na mesma transação. Clique repetido não duplica a liberação. O cliente pode consultar etapa e saldo liberado, mas nunca alterar pagamento, estágio ou concessões. A cortesia de 20 é adicional aos 100 contratados na contratação inicial e integra o total de 120 do evento. Ela é concedida uma única vez por evento; pedidos posteriores de adicionais registram `welcome_gift_quantity = 0`.
 
 ## 2. Tabela proposta: `invite_quota_ledger`
 
@@ -78,22 +78,22 @@ Ledger append-only de concessões e compensações. Saldo de um evento/pedido = 
 - Proibir UPDATE/DELETE para papéis de cliente e equipe via grants/RLS; correções são novos lançamentos compensatórios.
 - A tranche inicial de 20 e a liberação final são concessões distintas, cada uma com chave idempotente única. O snapshot contratual preserva a composição 100 base +20 Meta + blocos; não criar créditos individuais de base/bônus/blocos antes do marco de liberação.
 
-**Regra de contratação:** 100 base +20 bônus somente quando a Meta CELEBRAH estiver incluída no pedido, além dos blocos adicionais efetivamente contratados. Essa composição representa a quota contratada, não a quota liberada. A concessão inicial no ledger continua sendo exatamente 20 após a prontidão; o restante somente após quitação administrativa.
+**Regra de contratação:** na contratação inicial do evento, 100 convites contratados +20 de brinde CELEBRAH =120. O brinde não se repete em cada pedido: é elegível uma única vez por evento. Pedidos adicionais do mesmo evento devem registrar base 0, brinde 0 e somente a quantidade adicional comprada. A composição representa a cota acumulada do evento, não a cota liberada. A concessão inicial no ledger continua sendo exatamente 20 após a prontidão; o restante somente após quitação administrativa.
 
 ## 3. Conta estável de quota: `invite_quota_accounts`
 
-Uma linha por combinação `tenant_id + order_id + event_id`, criada no provisionamento interno. Ela é o ponto estável de serialização para as operações que consomem ou ajustam créditos.
+Uma linha agregadora por combinação `tenant_id + event_id`, criada no provisionamento interno. Ela reúne os snapshots de todos os pedidos válidos daquele evento e é o ponto estável de serialização para operações que concedem, consomem ou ajustam créditos. Isso impede que uma compra adicional em novo pedido crie uma segunda cota independente ou um segundo brinde.
 
 Campos propostos:
 - `id` uuid PK;
 - `tenant_id`, `order_id`, `event_id` uuid NOT NULL;
-- `contract_id` FK para snapshot imutável `invite_quota_contracts`;
-- `contracted_total` projeção/snapshot de leitura, igual ao total do contrato e não editável pelo cliente;
+- relação auditável com todos os snapshots imutáveis `invite_quota_contracts` vinculados ao evento;
+- `contracted_total` projeção agregada de leitura, igual à soma das quantidades contratadas e do único brinde elegível em todos os pedidos do evento, não editável pelo cliente;
 - `released_total` projeção reconciliável com o ledger;
 - `status` (por exemplo `pending`, `active`, `suspended`, `closed`), sem conceder saldo por si só;
 - `created_at`, `updated_at`.
 
-Constraints: FK composta `(tenant_id, order_id, event_id)` para `orders(tenant_id, id, event_id)`; provisionamento exige `orders.event_id IS NOT NULL`; unicidade `(tenant_id, order_id, event_id)`. Índices por pedido/evento e tenant.
+Constraints: FK composta `(tenant_id, event_id)` para `events(tenant_id, id)`; provisionamento de cada snapshot exige `orders.event_id IS NOT NULL` e FK composta pedido/evento. Unicidade da conta `(tenant_id, event_id)`. Índices por evento e tenant.
 
 A linha não é fonte contábil do saldo. A função transacional bloqueia-a com `SELECT ... FOR UPDATE` antes de consultar o ledger e gravar consumo/compensação. Toda função que mexer em quota deve respeitar a mesma ordem de locks. O contratante não recebe INSERT/UPDATE/DELETE direto nesta tabela.
 
@@ -261,7 +261,7 @@ A revisão das migrations atuais confirma que o banco ainda não suporta o fluxo
 A inspeção das migrations reais confirmou que `order_items.item_name_snapshot` é texto livre e não pode ser interpretado para descobrir quantidade de convites. Antes da conta/ledger, criar `invite_quota_contracts`, uma linha imutável por pedido/evento, com no mínimo:
 
 - `tenant_id`, `order_id`, `event_id`;
-- `base_quantity`, `meta_bonus_quantity`, `additional_quantity`, `contracted_total`;
+- `base_quantity`, `welcome_gift_quantity`, `additional_quantity`, `contracted_total`;
 - `commercial_rule_version`, `source_order_revision`, `created_by`, `created_at`.
 
 Validar no servidor que `contracted_total = base_quantity + meta_bonus_quantity + additional_quantity`, que os componentes refletem o pedido realmente aprovado e que blocos adicionais foram contratados. O bônus Meta CELEBRAH é 0 ou 20; não inferir elegibilidade pelo nome do pacote. Alterações posteriores de contratação exigem aditivo/revisão auditável, não edição silenciosa do snapshot.
