@@ -139,3 +139,55 @@ Esta matriz é documentação. Antes de qualquer SQL:
 ## 9. Limites
 
 Nenhuma capability/grant foi criado. Nenhuma role, policy, função, migration, Auth ou dado foi alterado. Nenhuma mudança foi feita no Supabase remoto. Não houve merge, deploy ou publicação.
+
+
+## 10. Emenda de reconciliação com o catálogo — 22/12/2026
+
+Esta seção responde à auditoria `PAINEL_CLIENTE_AUTHORIZATION_CONSISTENCY_AUDIT.md` e à emenda do catálogo `INTERNAL_CAPABILITY_CATALOG_GOVERNANCE.md`. Em caso de conflito, usar os códigos e limites desta emenda e do catálogo atualizado. Todos os estados continuam documentais, não implementados.
+
+| Operação interna | Capability reconciliada | Escopo | Regra |
+|---|---|---|---|
+| Consultar cadastro do cliente | CAP-01 `client.read` | tenant/cliente atribuído | Somente leitura mínima |
+| Criar/editar cadastro do cliente | CAP-18 `client.manage` | tenant + cliente | Não herdada de `client.read` |
+| Criar/editar/arquivar convidado pela equipe | CAP-19 `guest.manage` | evento + convidado | Separar da função do contratante |
+| Confirmar compartilhamento/consumo | CAP-20 `share.confirm` | evento + convidado | Bloqueada por D-02 |
+| Reenviar convite | CAP-21 `share.resend` | evento + convidado | Bloqueada por D-02 |
+| Gerenciar grants internos | CAP-22 `capability.grant.manage` | tenant + capability + escopo delegável | Bloqueada até governança aprovada; sem autoelevação |
+| Liberar quota após quitação | CAP-09 `quota.release_paid_order` | pedido + snapshot | System-only; consequência da CAP-08, nunca grant humano |
+
+### 10.1 Separação de funções de cliente e equipe
+
+As operações de contratante devem usar funções `client_*` e validar vínculo ativo cliente-usuário-evento. As operações internas devem usar funções `staff_*` ou equivalente e validar membership interno ativo + capability específica + escopo. Não reutilizar uma função privilegiada comum que decida o ator por parâmetro enviado pelo navegador. Se uma implementação compartilhar lógica interna, a separação dos caminhos de autorização deve ser feita no servidor e testada independentemente.
+
+### 10.2 Marco verificável da liberação inicial (D-01)
+
+A regra comercial permanece: sinal recebido autoriza produção; quando convite e painel estiverem prontos, a equipe autorizada libera exatamente 20 convites uma única vez por evento. Antes de implementar CAP-06, o desenho técnico deve apontar para registros persistidos e auditáveis que comprovem:
+
+1. recebimento do sinal registrado por ator autorizado (CAP-07);
+2. prontidão do convite registrada pela função de produção autorizada (CAP-05);
+3. prontidão do painel confirmada por verificação técnica/QA registrada, não por parâmetro livre do navegador;
+4. inexistência de concessão inicial anterior para o evento;
+5. elegibilidade e quantidade calculadas no servidor sob transação/lock.
+
+Os nomes de campos/tabelas e a autoridade de QA ainda devem ser validados contra o schema real. Este texto não inventa estruturas existentes nem altera a decisão comercial.
+
+### 10.3 Regras financeiras
+
+CAP-07 registra sinal e não libera quota integral. CAP-08 confirma quitação do pedido específico com evidência/referência idempotente. CAP-09 libera, na mesma transação, somente a parcela elegível do snapshot daquele pedido. `orders.status='paid'` isoladamente não é evidência suficiente. Cancelamento, estorno e reembolso continuam fora do escopo até decisão formal.
+
+### 10.4 Testes cruzados adicionais
+
+1. CAP-01 não permite UPDATE em cadastro.
+2. CAP-18 não concede acesso a convidados, pagamento ou quota.
+3. CAP-19 não permite compartilhar enquanto D-02 estiver pendente.
+4. CAP-20/CAP-21 negadas por RPC direta e interface enquanto D-02 estiver pendente.
+5. CAP-22 não permite ao ator conceder-se a si próprio CAP-08 ou CAP-10.
+6. CAP-22 não permite delegar além da autoridade/escopo do concedente.
+7. CAP-09 não pode ser atribuída a pessoa nem invocada diretamente.
+8. CAP-06 falha se qualquer evidência de D-01 estiver ausente, duplicada ou inconsistente.
+9. CAP-08/CAP-09 falham integralmente se auditoria ou ledger não puderem ser gravados.
+10. funções de cliente e equipe não atravessam suas fronteiras de autorização por troca de parâmetros.
+
+### 10.5 Portão de implementação atualizado
+
+Não gerar migrations enquanto governança de CAP-22, atribuição financeira CAP-08, marcos técnicos de D-01, decisões D-02 a D-06 e políticas de cancelamento/reembolso não estiverem formalmente resolvidos. Depois disso, validar schema e constraints e executar testes adversariais somente em banco local descartável.
