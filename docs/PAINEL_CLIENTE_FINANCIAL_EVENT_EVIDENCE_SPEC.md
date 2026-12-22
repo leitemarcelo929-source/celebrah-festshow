@@ -69,7 +69,7 @@ A tabela `order_payment_events` já aparece como entidade proposta no modelo fí
 
 **Proposta de armazenamento monetário:** usar inteiro em unidade mínima da moeda (centavos para BRL), evitando aritmética de ponto flutuante. A moeda e a precisão devem ser explícitas no registro. O sistema deve validar a moeda permitida pela operação comercial; não aceitar conversão implícita.
 
-O valor esperado deve ser calculado no servidor a partir do snapshot/condições comerciais confirmadas. A confirmação não pode aceitar um valor arbitrário enviado pelo navegador como quitação integral. Se houver pagamento parcial, diferença, tarifa ou divergência, a operação deve falhar e ir para revisão humana; não criar regra automática de saldo parcial nesta especificação.
+O valor esperado deve ser calculado no servidor a partir do snapshot/condições comerciais confirmadas. A confirmação não pode aceitar um valor arbitrário enviado pelo navegador como quitação integral. Para cada recebimento confirmado, `amount_cents` e `currency_code` devem ser obrigatórios; o valor deve ser positivo. A referência externa pode ser nula quando houver observação operacional não vazia, mas pelo menos um dos campos `payment_reference` ou `notes` deve conter informação mínima após normalização. Essa regra concilia a exigência de D-01 por referência/observação mínima com o modelo físico, sem exigir um identificador de provedor ainda não definido. Se houver pagamento parcial, diferença, tarifa ou divergência, a operação deve falhar e ir para revisão humana; não criar regra automática de saldo parcial nesta especificação.
 
 ### 4.2 Referência do pagamento
 
@@ -201,3 +201,4 @@ Antes de qualquer implementação:
 ## 11. Estado desta entrega
 
 Documento proposto para revisão. Não houve alteração de schema, migration, função, policy, grant, Auth, Storage, dados ou configuração do Supabase remoto. Não houve merge, deploy ou publicação.
+\n\n## 12. Reconciliação com o modelo físico — 22/12/2026\n\nA entidade proposta `order_payment_events` deve registrar `amount_cents` positivo e `currency_code` explícito em todo recebimento confirmado. Pelo menos um entre `payment_reference` e `notes` deve ser não vazio; nenhum dos campos pode conter credenciais ou dados bancários sensíveis. O modelo físico deve refletir esses requisitos como constraints, após validação de schema. A capability CAP-08 usa o nome canônico `payment.confirm_balance`.\n
