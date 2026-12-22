@@ -278,3 +278,14 @@ Testes de transação devem tentar mudar cada um dos três campos após o pedido
 ## 12. Alinhamento do identificador da capability financeira — 22/12/2026
 
 O identificador canônico conforme o catálogo interno é `payment.confirm_balance` (CAP-08), no singular. A notação anterior da capability neste documento foi normalizada para evitar divergência entre matriz, catálogo e contrato transacional. O nome da capability não concede grants nem altera a governança pendente.
+
+
+## 13. Separação transacional de concessão, compensação e reconciliação — 22/12/2026
+
+- CAP-08/CAP-09: confirmação de quitação e concessão correspondente do snapshot daquele pedido permanecem uma única transação idempotente.
+- CAP-10 (proposta de renomeação para `quota.compensate_consumption`): se D-03/D-04 forem aprovadas, registra compensação append-only vinculada a consumo original. Não insere no ledger de concessões, não altera snapshots e não aumenta `released_total`.
+- Compra adicional/aditivo: pedido e snapshot próprios; liberação após quitação daquele pedido pela sequência CAP-08/CAP-09. Não utiliza CAP-10.
+- Correção de projeção: recalcular a partir das fontes históricas. Não cria quota, consumo ou concessão.
+- Correção de recebimento financeiro: evento financeiro tipado que referencia o evento corrigido; não é compensação de consumo nem ajuste de quota.
+
+A proposta não define schema final de compensação nem aprova D-03/D-04 ou CAP-10. Não criar migration/RPC até fechar decisões, entidades e governança.
