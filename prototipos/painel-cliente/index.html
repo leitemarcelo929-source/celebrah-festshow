@@ -79,7 +79,7 @@ $("newBtn").disabled=false;
 $("guestRows").innerHTML=guests.map(g=>'<tr><td><strong>'+esc(g.name)+'</strong></td><td>'+esc(g.phone||"—")+'</td><td>'+g.count+'</td><td><span class="status '+g.delivery+'">'+deliveryLabels[g.delivery]+'</span></td><td><span class="status '+g.rsvp+'">'+labels[g.rsvp]+'</span></td><td><div class="actions"><button class="linkbtn" onclick="editGuest('+g.id+')">Editar</button>'+(g.delivery==="draft"?'<button class="linkbtn" onclick="markSent('+g.id+')">Marcar enviado</button>':'<span class="small">Envio registrado</span>')+(g.delivery==="draft"?'<button class="linkbtn" onclick="deleteGuest('+g.id+')">Excluir</button>':'')</div></td></tr>').join("");
 $("empty").hidden=guests.length>0;
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function esc(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;")}
 function resetForm(){$("guestForm").reset();$("count").value=1;$("editId").value="";$("formTitle").textContent="Adicionar convite";$("saveBtn").textContent="Salvar convite";render()}
 $("newBtn").onclick=()=>{resetForm();$("guestName").focus()};
 $("cancelBtn").onclick=resetForm;
