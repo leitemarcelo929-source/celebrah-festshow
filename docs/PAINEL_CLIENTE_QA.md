@@ -36,6 +36,18 @@
 - Os testes de banco existentes validam o schema e contratos atuais; **não representam ainda** testes do novo acesso de contratante, RLS por evento, Auth real, concorrência de consumo ou integração real com WhatsApp.
 - Nenhum banco remoto foi alterado e nenhuma publicação foi realizada.
 
+## Casos pendentes — liberação faseada de quota
+
+Os testes abaixo ainda precisam ser implementados no backend e no painel administrativo; não são cobertos pelos 12 testes atuais do protótipo:
+
+- Sinal registrado autoriza produção, mas não libera quota completa.
+- Painel e convite prontos: equipe libera exatamente 20 convites iniciais, uma única vez.
+- Após consumir 20, bloquear novos compartilhamentos e preservar rascunhos.
+- Contratante e operador sem permissão financeira não conseguem registrar quitação.
+- Operador com permissão financeira registra quitação do saldo, com ator, data/hora e referência, e libera o restante na mesma transação.
+- Repetição da confirmação não duplica créditos.
+- Pacote-base total de 120: 20 iniciais + 100 após quitação; blocos contratados entram no saldo final.
+
 ## Observações para a homologação
 - A confirmação manual de enviado é apenas um recurso de demonstração; o produto final deve registrar o estado por operação confiável e auditável.
 - Convites enviados não podem ser revertidos para rascunho nem excluídos pelo contratante; correções e eventuais estornos exigem operação da equipe, motivo e auditoria.
