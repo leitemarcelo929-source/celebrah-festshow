@@ -175,7 +175,7 @@ O escopo do contratante não deve herdar permissões de `memberships`.
 
 ## 11. Decisões ainda abertas antes da implementação
 
-1. **Definição operacional de “enviado”:** no MVP será confirmação explícita de compartilhamento pelo cliente no painel, sem afirmar que o WhatsApp entregou a mensagem. Essa premissa precisa ser aceita no texto exibido ao contratante.
+1. **Definição operacional de “enviado”:** no MVP será confirmação explícita de compartilhamento pelo cliente no painel, sem afirmar que o WhatsApp entregou a mensagem.
 2. **Revogação e crédito:** proposta segura é não devolver cota automaticamente; somente equipe pode autorizar estorno auditado.
 3. **Acesso inicial:** proposta é conta provisionada pela CELEBRAH, sem cadastro público. Fluxo de convite e recuperação depende de configuração segura de Auth/e-mail.
 
