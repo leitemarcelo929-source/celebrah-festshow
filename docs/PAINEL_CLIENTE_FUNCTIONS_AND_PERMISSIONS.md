@@ -213,6 +213,22 @@ Concessões esperadas: pacote-base 100; bônus único CELEBRAH +20; blocos adici
 
 **Pendente comercial bloqueante:** confirmar se a quota fica disponível após pagamento integral, sinal/entrada ou outro marco contratual. Não inferir elegibilidade apenas de `orders.status = 'paid'` até a regra comercial ser formalmente definida.
 
+## 7A. Operação administrativa de confirmação do saldo e liberação final
+
+Adicionar função lógica administrativa específica, por exemplo `staff_confirm_balance_payment_and_release_quota(p_order_id, p_event_id, p_payment_reference, p_reason)`.
+
+- Disponível somente a papel CELEBRAH com permissão financeira explícita; não basta ser contratante nem operador comum.
+- Deve validar que a primeira tranche de 20 foi concedida e conferir o estado comercial do pedido.
+- Registra quem confirmou, quando, qual pedido/evento e referência mínima do pagamento; não armazenar dados bancários/cartão.
+- Na mesma transação, grava a quitação, concede o restante contratado no ledger com chave idempotente e muda o estágio de liberação.
+- Segunda chamada não duplica concessão; se já quitado, retorna estado confirmado sem novo crédito.
+- A quantidade restante é calculada no servidor a partir do pedido e dos blocos contratados; nunca aceita saldo livre informado pelo navegador.
+- Não liberar a quota completa só porque o cliente declarou pagamento ou porque o pedido recebeu status genérico.
+
+Na matriz de permissões: confirmar quitação e liberar quota restante = equipe CELEBRAH com permissão financeira específica; contratante e operador sem essa permissão = negado.
+
+Erros a prever: `BALANCE_PAYMENT_NOT_CONFIRMED`, `TRIAL_QUOTA_EXHAUSTED`, `QUOTA_RELEASE_PENDING`, `PAYMENT_ALREADY_CONFIRMED`.
+
 ## 8. Catálogo de erros estáveis
 
 As funções devem devolver erros previsíveis, sem SQL interno, nomes de tabelas, IDs de outros clientes ou detalhes que facilitem enumeração.
