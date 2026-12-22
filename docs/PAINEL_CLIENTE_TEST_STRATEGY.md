@@ -93,7 +93,7 @@ Critério de aprovação: repetir cada cenário concorrente pelo menos 20 vezes 
 
 | ID | Cenário | Resultado obrigatório |
 |---|---|---|
-| E2E-00 | Dois eventos no mesmo tenant (criar Lorenzo e Rafael como fixtures sintéticas distintas) | Cada contratante vê somente o evento/pedido autorizado; equipe interna mantém acesso conforme capability |
+| E2E-00 | Dois eventos no mesmo tenant (Evento A e Evento B com dados sintéticos) | Cada contratante vê somente o evento/pedido autorizado; equipe interna mantém acesso conforme capability |
 | E2E-01 | Usuário sem sessão abre rota privada | Redirecionado para autenticação; nenhum dado operacional exposto |
 | E2E-02 | Contratante A1 entra | Visualiza somente o evento/pedido A1 |
 | E2E-03 | Alterar ID do evento na URL | Acesso A2/B1 recusado, inclusive no backend |
