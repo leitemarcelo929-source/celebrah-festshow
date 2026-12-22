@@ -57,7 +57,7 @@ footer{text-align:center;padding:28px 16px;color:var(--muted);font-size:11px}
 </main>
 <footer>CELEBRAH FESTSHOW · Protótipo navegável para validação interna. Não utilizar com clientes nem inserir dados pessoais reais.</footer>
 <script>
-const EVENT_THEME="minecraft";\nconst EVENT_CONFIG={minecraft:{label:"TEMA DO EVENTO · MINECRAFT",name:"Festa Minecraft de Exemplo"}};\nconst activeTheme=EVENT_CONFIG[EVENT_THEME]||{label:"TEMA DO EVENTO",name:"Festa de Exemplo"};\ndocument.documentElement.dataset.theme=EVENT_THEME;\n$("themeLabel").textContent=activeTheme.label;\nconst eventName=document.querySelector(".welcome .small");if(eventName)eventName.textContent="Evento demonstrativo: "+activeTheme.name;\nconst BASE_CONTRACTED=100, WELCOME_GIFT=20, ADDITIONAL_PURCHASES=0, QUOTA=BASE_CONTRACTED+WELCOME_GIFT+ADDITIONAL_PURCHASES, INITIAL_RELEASE=20, RELEASED_QUOTA=Math.min(QUOTA,Math.max(0,Number(window.CELEBRAH_DEMO_RELEASED_QUOTA??INITIAL_RELEASE))), KEY="celebrah_painel_cliente_demo_v1";
+const EVENT_THEME="minecraft";\nconst EVENT_CONFIG={minecraft:{label:"TEMA DO EVENTO · MINECRAFT",name:"Festa Minecraft de Exemplo"}};\nconst activeTheme=EVENT_CONFIG[EVENT_THEME]||{label:"TEMA DO EVENTO",name:"Festa de Exemplo"};\ndocument.documentElement.dataset.theme=EVENT_THEME;\nconst BASE_CONTRACTED=100, WELCOME_GIFT=20, ADDITIONAL_PURCHASES=0, QUOTA=BASE_CONTRACTED+WELCOME_GIFT+ADDITIONAL_PURCHASES, INITIAL_RELEASE=20, RELEASED_QUOTA=Math.min(QUOTA,Math.max(0,Number(window.CELEBRAH_DEMO_RELEASED_QUOTA??INITIAL_RELEASE))), KEY="celebrah_painel_cliente_demo_v1";
 const seed=[
 {id:1,name:"Família Silva",phone:"(00) 00000-0001",count:4,rsvp:"yes",delivery:"sent"},
 {id:2,name:"Ana Exemplo",phone:"(00) 00000-0002",count:1,rsvp:"pending",delivery:"sent"},
@@ -67,7 +67,7 @@ const seed=[
 let guests;
 try{const stored=JSON.parse(localStorage.getItem(KEY));guests=Array.isArray(stored)?stored.map(g=>({...g,delivery:g.delivery||"sent"})):seed}catch{guests=seed}
 let nextId=Math.max(0,...guests.map(g=>g.id))+1;
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);\n$("themeLabel").textContent=activeTheme.label;\nconst eventName=document.querySelector(".welcome .small");if(eventName)eventName.textContent="Evento demonstrativo: "+activeTheme.name;
 const labels={pending:"Aguardando",yes:"Confirmado",no:"Não poderá ir"};
 const deliveryLabels={draft:"Rascunho",sent:"Enviado"};
 function save(){localStorage.setItem(KEY,JSON.stringify(guests));render()}
