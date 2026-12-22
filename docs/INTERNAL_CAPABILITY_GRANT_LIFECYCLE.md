@@ -187,3 +187,52 @@ A proposta complementar está em `docs/PAINEL_CLIENTE_QA_AND_CAPABILITY_GOVERNAN
 - Ausência de titular ou substituto não autoriza herança automática por owner/admin/operator nem administrador técnico; a operação sensível permanece bloqueada.
 
 CAP-23, custodiante/substituto, aprovador de grants, independência, validade e periodicidade de revisão seguem pendentes. Nenhuma capability ou grant foi criado.
+
+
+## 15. Procedimento operacional de mudança de função e desligamento — revisão 22/12/2026
+
+Esta seção detalha controles propostos; não cria automação nem define responsáveis reais.
+
+### 15.1 Mudança de função ou escopo
+
+1. Abrir solicitação administrativa com identidade do colaborador, tenant, função anterior/nova, motivo, solicitante e data efetiva.
+2. Suspender preventivamente grants cuja necessidade ou novo escopo ainda não esteja confirmado; não ampliar grants existentes para acompanhar a nova função.
+3. Revisar cada grant individualmente: capability, tenant, escopo, validade, justificativa e responsável pelo recurso.
+4. Revogar grants que deixaram de ser necessários. Para novas responsabilidades, criar novos grants com aprovação própria, escopo mínimo e nova justificativa.
+5. Registrar eventos append-only de suspensão, revogação e nova concessão, vinculados por correlation ID; não editar o histórico anterior.
+6. Revalidar membership interno e escopo de cada operação sensível no banco. A troca de cargo na interface não é fonte de autorização.
+
+### 15.2 Desligamento, afastamento ou suspeita de comprometimento
+
+1. Um fluxo administrativo autorizado deve registrar motivo/categoria, identidade alvo, tenant, ator e instante efetivo.
+2. Suspender imediatamente o acesso interno e revogar todos os grants ativos do colaborador em todos os tenants abrangidos pelo desligamento.
+3. Revogar memberships internos correspondentes, sem apagar usuário, eventos financeiros, tarefas ou histórico de auditoria.
+4. Invalidar sessões/refresh tokens conforme os recursos disponíveis do provedor Auth; como essa ação pode não invalidar instantaneamente todo JWT já emitido, cada RPC/policy sensível deve consultar membership/grant atual no banco.
+5. Revogar credenciais externas, tokens de integração e segredos individuais sob gestão da equipe, sem expor segredos em logs.
+6. Confirmar que chamadas com sessão preexistente falham após a revogação, por teste de integração.
+7. Emitir um relatório de conclusão sem incluir dados de outros colaboradores além do necessário.
+
+### 15.3 Atomicidade, idempotência e falha segura
+
+- A operação deve ser idempotente por colaborador + tenant + tipo de evento + identificador de solicitação.
+- A revogação de grants e a desativação de memberships devem ocorrer em transação única quando residirem no mesmo banco.
+- Se parte do processo depender do Auth ou de provedor externo, registrar estado de execução e retries controlados; não declarar desligamento concluído enquanto a etapa obrigatória de bloqueio de autorização no banco falhar.
+- Falha ao gravar trilha append-only deve impedir a confirmação da operação.
+- Não restaurar grants automaticamente se um retry falhar parcialmente; exigir reconciliação administrativa e novo evento explícito.
+
+### 15.4 Substituição de responsável
+
+A substituição não transfere grants por cópia. O novo responsável precisa de nova concessão, escopo, validade e justificativa. A revogação do responsável anterior permanece independente. Enquanto D-08 e a governança CAP-22 não forem aprovadas, não há custodiante ou substituto presumido e a concessão de grants permanece bloqueada.
+
+### 15.5 Casos de teste adicionais
+
+1. Mudança de função não amplia automaticamente capabilities.
+2. Grant fora da nova função é suspenso/revogado até revisão.
+3. Grant novo exige concessão própria e não herda validade/escopo anterior.
+4. Desligamento revoga grants em todos os tenants abrangidos.
+5. Membership interno inativo bloqueia operação mesmo que exista grant ativo.
+6. JWT já emitido não mantém autorização após revogação consultada no banco.
+7. Retry do mesmo evento de desligamento não duplica eventos nem restaura acesso.
+8. Falha na auditoria aborta o fechamento.
+9. Substituto não herda grants do titular anterior.
+10. Sessão ativa e RPC direta são negadas após o bloqueio.
