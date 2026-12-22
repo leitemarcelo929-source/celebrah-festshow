@@ -114,3 +114,13 @@ O modelo de ameaças e o ciclo de vida de grants adicionam cenários que **não 
 Referências: `docs/PAINEL_CLIENTE_CAPABILITY_THREAT_MODEL.md` e seção 15 de `docs/INTERNAL_CAPABILITY_GRANT_LIFECYCLE.md`.
 
 **Gate:** esses testes somente podem ser implementados/executados após governança CAP-22/CAP-23 e decisões comerciais aplicáveis, em banco local descartável. Não usar a execução histórica 90/90 como evidência para esses cenários novos.
+
+## Matriz adicional de QA — decisões D-02 a D-05 (22/12/2026)
+
+Foi criada `docs/PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md` com casos D02-01..09, D03-01..06, D04-01..05 e D05-01..06 (26 cenários propostos). Todos estão **pendentes de implementação e execução**.
+
+- D-02: cancelamento sem confirmação, confirmação explícita, consumo único, concorrência, última unidade, família/grupo, idempotência e rollback de auditoria.
+- D-03/D-04: revogação sem crédito automático, compensação excepcional referenciada, prevenção de duplicidade/excesso, capability e escopo, motivo/evidência e grants inválidos.
+- D-05: convite revogado não é reescrito, novo registro vinculado, proteção contra contorno de quota e distinção entre convite e acesso ao painel.
+
+**Não somar estes 26 cenários aos 90 testes históricos aprovados.** Não foram implementados nem executados. Consumo, compensação e reativação continuam bloqueados pelas decisões comerciais correspondentes.
