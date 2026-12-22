@@ -62,9 +62,9 @@ Ledger append-only de concessões e compensações. Saldo de um evento/pedido = 
 |---|---|---|
 | `id` | uuid PK | gerado no banco |
 | `tenant_id`, `order_id`, `event_id` | uuid NOT NULL | escopo composto |
-| `entry_type` | text/enum | `base`, `bonus`, `block`, `adjustment`, `refund` |
+| `entry_type` | text/enum | `initial_release`, `final_release`, `adjustment`, `refund` |
 | `quantity` | integer NOT NULL | quantidade positiva; compensação é entrada positiva referenciada |
-| `source_key` | text NOT NULL | origem determinística, p.ex. `base-v1`, `meta-plus20-v1`, `block-<id>` |
+| `source_key` | text NOT NULL | origem determinística, p.ex. `initial-20`, `final-balance-release`, `adjustment-<id>` |
 | `reference_id` | uuid nullable | pedido de compra/bloco ou lançamento original |
 | `reason` | text nullable | obrigatório para ajuste/refund |
 | `created_by` | uuid nullable | ator interno |
@@ -76,7 +76,7 @@ Ledger append-only de concessões e compensações. Saldo de um evento/pedido = 
 - Unicidade `(order_id, source_key)` para impedir bônus/base duplicados por mesma regra.
 - Índice `(tenant_id, event_id, created_at)`.
 - Proibir UPDATE/DELETE para papéis de cliente e equipe via grants/RLS; correções são novos lançamentos compensatórios.
-- O +20 é uma concessão única por pedido/regra. Blocos +30/+50/+100 precisam de referência de compra/autorizações e não podem ser criados pelo contratante apenas alterando payload.
+- A tranche inicial de 20 e a liberação final são concessões distintas, cada uma com chave idempotente única. O snapshot contratual preserva a composição 100 base +20 Meta + blocos; não criar créditos individuais de base/bônus/blocos antes do marco de liberação.
 
 **Regra de contratação:** 100 base +20 bônus somente quando a Meta CELEBRAH estiver incluída no pedido, além dos blocos adicionais efetivamente contratados. Essa composição representa a quota contratada, não a quota liberada. A concessão inicial no ledger continua sendo exatamente 20 após a prontidão; o restante somente após quitação administrativa.
 
@@ -87,6 +87,9 @@ Uma linha por combinação `tenant_id + order_id + event_id`, criada no provisio
 Campos propostos:
 - `id` uuid PK;
 - `tenant_id`, `order_id`, `event_id` uuid NOT NULL;
+- `contract_id` FK para snapshot imutável `invite_quota_contracts`;
+- `contracted_total` projeção/snapshot de leitura, igual ao total do contrato e não editável pelo cliente;
+- `released_total` projeção reconciliável com o ledger;
 - `status` (por exemplo `pending`, `active`, `suspended`, `closed`), sem conceder saldo por si só;
 - `created_at`, `updated_at`.
 
