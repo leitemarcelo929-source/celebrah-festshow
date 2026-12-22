@@ -364,3 +364,13 @@ Esta seção prevalece sobre qualquer matriz ou frase anterior que pareça liber
 ## 9. Alinhamento do identificador financeiro — 22/12/2026
 
 A permissão/capability canônica para confirmação de quitação é `payment.confirm_balance` (CAP-08), conforme catálogo interno. A notação anterior foi normalizada. A capability permanece proposta/restrita e não existe grant implementado.
+
+
+## 12. Separação entre compensação, adicional comercial e reconciliação — proposta documental
+
+- **Compensação de consumo:** operação excepcional futura, ligada a um evento de consumo original e capability própria `quota.compensate_consumption`; bloqueada por D-03/D-04.
+- **Adicional comercial:** novo pedido/snapshot, pagamento próprio e liberação CAP-08/CAP-09 do snapshot daquele pedido. Não utiliza F-08 nem capability de compensação.
+- **Correção de projeção:** rotina de reconciliação que recalcula a projeção a partir das fontes históricas; não concede quota nem altera consumo original. A necessidade de correção manual exige procedimento técnico auditado separado, ainda não especificado.
+- `invite_quota_ledger` fica reservado a concessões efetivamente liberadas. Não inserir nele `refund` ou `adjustment` genéricos.
+
+A separação não aprova D-03/D-04, não cria grants e não autoriza execução.
