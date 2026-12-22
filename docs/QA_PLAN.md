@@ -192,3 +192,28 @@ Os seguintes cenários PRODFLOW-01..20 foram propostos em `docs/PRODUCTION_LIFEC
 | PRODFLOW-20 | Cancelamento/reembolso com política pendente | Nenhum ajuste automático de quota |
 
 Os testes 01..20 são requisitos novos propostos, não evidência de que o fluxo já funciona. D-02..D-10 e demais gates permanecem aplicáveis.
+
+
+## Testes adicionais — Central de Projetos por Cliente (22/12/2026)
+
+Os cenários abaixo foram propostos em `docs/CENTRAL_CLIENT_PROJECTS_SPEC.md`. Todos estão pendentes de implementação e execução em ambiente local descartável. Não integram os resultados históricos nem os grupos de testes anteriores.
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| CP-01 | Mesmo cliente possui dois eventos | Briefing, arquivos, tarefas e versões permanecem separados |
+| CP-02 | Dois contratantes no mesmo tenant | Nenhum contratante acessa o projeto do outro |
+| CP-03 | Equipe de tenant diferente consulta projeto | Acesso negado |
+| CP-04 | Cliente tenta alterar tenant/event/order no payload | Servidor ignora/rejeita escopo forjado |
+| CP-05 | Upload sem registro autorizado em `media_assets` | Objeto não fica acessível |
+| CP-06 | Nova versão de artefato é criada | Versão anterior permanece íntegra e identificável |
+| CP-07 | Arquivo muda após aprovação | Aprovação antiga não vale para o novo digest |
+| CP-08 | Comentário interno é consultado no portal | Nunca aparece para contratante |
+| CP-09 | Tarefa genérica é concluída | Não altera QA, pagamento, quota ou entrega |
+| CP-10 | Entrega sem referência de versão | Não é registrada como entrega concluída |
+| CP-11 | Retry de criação de briefing/revisão/entrega | Não duplica registros |
+| CP-12 | Template central é atualizado | Projetos já iniciados preservam a versão aplicada |
+| CP-13 | Material pertence a outro evento do mesmo cliente | Não pode ser anexado/visualizado sem vínculo autorizado |
+| CP-14 | Cliente tenta consultar auditoria interna/financeiro bruto | Acesso negado |
+| CP-15 | Dado de briefing não foi fornecido | Campo permanece pendente, sem preenchimento presumido |
+
+Esses 15 cenários são critérios propostos, não evidência de execução ou aprovação. A implementação depende de fechamento do escopo pedido–evento–cliente, Storage privado, modelo de acesso do contratante e decisões aplicáveis.
