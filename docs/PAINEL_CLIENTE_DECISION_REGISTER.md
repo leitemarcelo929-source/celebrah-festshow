@@ -276,3 +276,21 @@ A inspeção da migration `20261220170000_production_tasks.sql` confirmou que `p
 Foram adicionados 20 cenários PRODFLOW-01..20 ao `docs/QA_PLAN.md`; todos estão pendentes de implementação e execução. Os estados de pedido, pagamento, produção, artefato, QA, quota e entrega devem permanecer separados.
 
 **Estado:** especificação de processo e diagnóstico documental. Não houve alteração de migration, RPC, RLS, grant, banco remoto ou interface. Nenhuma nova regra comercial foi aprovada. D-02..D-10 e demais decisões pendentes continuam pendentes.
+
+
+## 13. Integridade pedido–evento–cliente — decisão aprovada (22/12/2026)
+
+**Status: REGRAS APROVADAS; IMPLEMENTAÇÃO PENDENTE.**
+
+O responsável da CELEBRAH aprovou as quatro regras para a integridade comercial:
+
+1. Todo pedido associado a evento deve apontar para evento com `client_id` preenchido e igual ao `orders.client_id`.
+2. Pedidos sem evento permanecem permitidos para fluxos genéricos, mas não podem ser provisionados no Painel do Cliente nem receber quota por evento.
+3. A associação cliente/evento pode ser corrigida enquanto o pedido estiver em `draft`, respeitando as constraints.
+4. Depois que o pedido sair de `draft`, `tenant_id`, `client_id` e `event_id` não podem ser alterados por operação comum. Correção excepcional exige fluxo administrativo explícito, capability apropriada e auditoria.
+
+**Implementação técnica prevista:** FK composta declarativa entre pedido, evento e cliente; proteção de imutabilidade no ciclo de vida do pedido; pré-verificação de divergências; testes pgTAP positivos, negativos e de transição de estado.
+
+**Bloqueio de execução:** não há checkout local, Docker ou Supabase CLI disponíveis no ambiente de trabalho desta sessão. O runner de CI demonstrou que consegue executar migrations existentes, mas não substitui a criação revisada da migration. A implementação só deve prosseguir em ambiente local descartável com CLI/Docker, seguida de CI no commit exato.
+
+A aprovação dessas quatro regras não resolve D-02 a D-10, não aprova o modelo completo de quota, não autoriza correção automática de dados, nem autoriza alteração de banco remoto, deploy ou merge. Divergências encontradas em dados existentes devem ser reportadas para decisão humana.
