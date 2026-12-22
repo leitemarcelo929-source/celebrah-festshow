@@ -13,8 +13,6 @@
 7. [Provisionamento reutilizável de projetos de festa](CLIENT_EVENT_PROVISIONING_SPEC.md) — fluxo repetível para criar um painel independente por pedido/evento sem reconstruir a plataforma.
 8. [Desenho transacional de pagamentos e quota](PAINEL_CLIENTE_PAYMENT_QUOTA_TRANSACTION_DESIGN.md) — locks, idempotência, ledger, liberação inicial de 20 e liberação final após quitação.
 9. [Especificação financeira do painel interno](PAINEL_INTERNO_FINANCE_QUOTA_SPEC.md) — capacidades administrativas, histórico financeiro e controles de liberação.
-10. [Desenho transacional de pagamentos e quota](PAINEL_CLIENTE_PAYMENT_QUOTA_TRANSACTION_DESIGN.md) — locks, idempotência, ledger, liberação inicial de 20 e liberação final após quitação.
-11. [Especificação financeira do painel interno](PAINEL_INTERNO_FINANCE_QUOTA_SPEC.md) — capacidades administrativas, histórico financeiro e controles de liberação.
 
 ## Correção de continuidade
 
