@@ -143,7 +143,7 @@ A tabela `guests` já guarda nome, telefone, RSVP e `party_size`. Duas opções:
 | `client_upsert_guest(...)` | cria/edita nome, telefone, party_size no evento autorizado | authenticated via validação de vínculo |
 | `client_confirm_share(...)` | valida vínculo, idempotência, cota; grava evento e projeção atomicamente | authenticated via função restrita |
 | `client_request_resend(...)` | grava nova tentativa sem novo consumo | authenticated via validação de vínculo |
-| `staff_revoke_share(...)` | revoga com motivo, sem reembolso automático | papel interno autorizado |
+| `staff_revoke_share(...)` | operação proposta; efeitos sobre cota e reativação bloqueados até aprovação de D-03/D-05 | papel interno autorizado, conforme matriz final |
 | `staff_adjust_invite_quota(...)` | concede bloco/compensação com referência e motivo | owner/admin, conforme matriz final |
 
 As funções que usarem `SECURITY DEFINER` devem ter `search_path` fixo, owner não-login, grants explícitos e validação interna de identidade/escopo. Não conceder execução ampla por padrão.
@@ -151,10 +151,10 @@ As funções que usarem `SECURITY DEFINER` devem ter `search_path` fixo, owner n
 ## 7. Cálculo e concorrência
 
 - `granted = SUM(invite_quota_ledger.quantity)`.
-- `consumed =` quantidade de convidados/grupos com primeira operação `share_confirmed` válida e ainda não compensada por estorno autorizado.
+- `consumed =` quantidade de convidados/grupos com primeira operação `share_confirmed` válida e ainda não compensada por estorno autorizado; **esta fórmula só pode ser ativada após D-02 aprovar o marco de consumo**.
 - `remaining = granted - consumed`.
 - Rascunhos não entram em `consumed`.
-- Uma família com `party_size=4` consome 1 convite e representa 4 pessoas.
+- Uma família com `party_size=4` representa 4 pessoas. A regra proposta de consumir 1 convite por grupo só pode ser ativada se for aprovada em D-02.
 - A função de confirmação deve bloquear a linha estável de `invite_quota_accounts` dentro da transação antes de calcular saldo e registrar consumo. Se usar somente agregação de ledger, definir um mecanismo de lock estável por evento para evitar duas sessões consumirem a última unidade.
 - Chave de idempotência e unicidade do primeiro consumo impedem duplo clique/retentativa de criar segundo consumo.
 - Falha ao gravar auditoria deve reverter consumo e atualização de projeção.
