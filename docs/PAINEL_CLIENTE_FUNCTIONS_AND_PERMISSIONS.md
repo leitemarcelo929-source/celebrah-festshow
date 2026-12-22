@@ -317,3 +317,19 @@ A ação de confirmação de quitação do saldo deve ser adicionada à matriz d
 ### F-13 — staff_confirm_balance_payment_and_release_quota(...)
 
 É a função da seção 7A e deve depender de confirmação financeira explícita, não apenas de orders.status. Ela libera somente a diferença entre quota total contratada e quota já liberada, sem aceitar valor livre do frontend.
+
+
+## 7B. Regra de precedência para consumo e liberação
+
+A função `client_confirm_share` deve validar o saldo **liberado**, não apenas o total contratado nem a soma de concessões futuras previstas no pedido. A condição de autorização é `released_total - consumed_total > 0`, calculada sob lock da conta estável.
+
+A operação administrativa que marca convite e painel como prontos deve conceder somente a tranche inicial de 20, uma única vez. A função `staff_confirm_balance_payment_and_release_quota` concede somente `contracted_total - 20`, calculado pelo servidor, após validar a quitação. Nenhuma concessão da parcela final pode existir como crédito consumível antes da confirmação financeira.
+
+Se o pedido tiver total contratado inferior a 20, a concessão inicial é recusada e o caso volta para validação comercial. A confirmação de pagamento repetida ou concorrente retorna o estado já confirmado sem duplicar ledger, auditoria de concessão ou saldo.
+
+A matriz de permissões deve separar:
+- marcar produção pronta e liberar tranche inicial: operador CELEBRAH autorizado para produção;
+- registrar quitação e liberar parcela final: operador com permissão financeira específica;
+- consultar estágio e saldo resumido: contratante do evento, somente leitura;
+- editar pagamento, estágio, ledger ou quota: nunca pelo contratante.
+
