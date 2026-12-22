@@ -96,6 +96,17 @@ Exibir separadamente:
 
 Não somar rascunhos no total de enviados nem confundir convites com pessoas.
 
+## 6A. Liberação comercial em duas etapas (decisão aprovada em 22/12/2026)
+
+- O sinal autoriza o início da produção; não libera a quota completa do painel.
+- Quando o convite e o painel estiverem prontos, a CELEBRAH libera 20 convites iniciais.
+- Ao consumir os 20, novos compartilhamentos ficam bloqueados automaticamente. Rascunhos e dados são preservados.
+- A CELEBRAH registra a quitação do saldo em ação administrativa restrita. O registro guarda operador, data/hora, pedido/evento e referência mínima do pagamento, com auditoria.
+- Somente após essa confirmação administrativa o sistema concede e libera o restante da quota contratada.
+- O cliente não pode registrar quitação nem alterar saldo.
+- Os 20 iniciais fazem parte da quota total. No pacote-base de 120, a primeira etapa libera 20 e a quitação libera os 100 restantes. Blocos adicionais contratados integram a parcela final, salvo regra específica no pedido.
+- Sem saldo liberado, o sistema bloqueia compartilhamentos com aviso claro, sem apagar rascunhos, convidados ou histórico.
+
 ## 7. Estruturas lógicas a implementar (nomes consolidados para a próxima revisão SQL)
 
 Não criar ainda; os nomes e normalização serão definidos no desenho SQL:
