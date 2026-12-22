@@ -198,12 +198,12 @@ A regra faseada exige separar três conceitos: **valor recebido**, **quota contr
 | `id` | uuid PK | Gerado no banco |
 | `tenant_id`, `order_id` | uuid NOT NULL | FK composta para o pedido |
 | `payment_stage` | enum/text | `deposit_received` ou `balance_confirmed` |
-| `amount_cents` | integer nullable | Valor recebido quando aplicável; não aceitar negativo |
-| `payment_reference` | text nullable | Referência mínima, sem credenciais ou dados completos de cartão/conta |
+| `amount_cents` | integer NOT NULL | Valor efetivamente recebido, em unidade mínima da moeda; deve ser maior que zero |
+| `currency_code` | char(3) NOT NULL | Código ISO 4217 explícito; sem conversão implícita ou moeda presumida pelo payload |\n| `payment_reference` | text nullable | Referência mínima, sem credenciais ou dados completos de cartão/conta |
 | `recorded_by` | uuid NOT NULL | Identidade interna autenticada e autorizada |
 | `recorded_at` | timestamptz NOT NULL | Timestamp gerado pelo banco |
 | `idempotency_key` | text NOT NULL | Única por pedido e marco de pagamento |
-| `notes` | text nullable | Observação operacional limitada e sem dados sensíveis |
+| `notes` | text nullable | Observação operacional limitada e sem dados sensíveis |\n\n**Constraint proposta:** exigir `amount_cents > 0`, código de moeda válido e pelo menos um dos campos `payment_reference` ou `notes` preenchido após normalização (não vazio/espaços). Assim, a referência textual não é obrigatória isoladamente, mas sempre existe uma referência/observação mínima, conforme D-01. Os valores monetários não podem ser enviados como autoridade pelo navegador; o servidor compara o valor confirmado com o esperado para o marco/pedido. A definição de pagamento parcial/divergente continua pendente de política comercial.
 
 Não permitir UPDATE/DELETE por papéis de aplicação. Correção deve ser novo evento compensatório com motivo, referência ao evento corrigido e autorização financeira. A confirmação de saldo não pode ser registrada pelo contratante.
 
@@ -402,3 +402,4 @@ A revisão das migrations `20261128190000_guard_order_items.sql` e do schema ini
 6. cancelamento/refund não reabre a possibilidade de mover o pedido.
 
 Esta proteção complementa, mas não substitui, a FK composta pedido/evento/cliente da seção 12.2.
+\n\n## 1G. Reconciliação de campos financeiros — 22/12/2026\n\nA especificação `PAINEL_CLIENTE_FINANCIAL_EVENT_EVIDENCE_SPEC.md` detalha os campos lógicos desta entidade. Para manter o modelo coerente: valor e moeda são obrigatórios em todo evento de recebimento confirmado; a referência externa pode ser nula se houver observação operacional não vazia, mas ao menos um dos dois deve estar presente; `amount_cents` deve ser positivo. A moeda é registrada explicitamente em código ISO 4217, sem presumir provedor nem conversão. Estes são requisitos propostos para revisão, não colunas existentes no banco.\n
