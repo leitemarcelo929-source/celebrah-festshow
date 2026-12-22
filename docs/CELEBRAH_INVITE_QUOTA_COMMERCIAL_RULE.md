@@ -15,14 +15,14 @@ O brinde é adicional aos 100 contratados. Portanto, a apresentação comercial 
 
 ## 2. Compras adicionais para o mesmo evento
 
-Uma compra posterior de convites para o mesmo evento acrescenta somente a quantidade comprada. Não gera novo brinde.
+Uma compra posterior de convites para o mesmo evento acrescenta somente a quantidade comprada. Os blocos adicionais padrão são de **30, 50 ou 100 convites**, escolhidos conforme a necessidade do cliente. Não gera novo brinde.
 
 Exemplo:
 - contratação inicial: 100 contratados +20 de brinde = 120;
 - compra adicional posterior: +100 contratados, +0 brinde;
 - novo total acumulado do evento: 220.
 
-A regra vale independentemente de quantos blocos adicionais o cliente comprar. A cortesia não se repete por pedido, parcela, aditivo ou compra adicional do mesmo evento.
+A regra vale independentemente de quantos blocos adicionais o cliente comprar. A cortesia não se repete por pedido, parcela, aditivo ou compra adicional do mesmo evento. Se o cliente precisar de uma quantidade muito grande ou de uma composição fora dos blocos padrão, a equipe deve conversar com ele e negociar um valor justo em uma proposta personalizada. Não aplicar preço automático nem presumir desconto sem aprovação comercial.
 
 ## 3. Identidade do benefício
 
@@ -73,7 +73,7 @@ Compras adicionais feitas depois da contratação inicial não recriam o direito
 | Inicial + adicionais de 30 e 50 | 100 | 20 | 80 | 200 |
 | Inicial + três compras adicionais de 100 | 100 | 20 | 300 | 420 |
 
-**Regra de ouro:** um único brinde de 20 por evento; toda compra adicional aumenta apenas a quantidade efetivamente comprada.
+**Regra de ouro:** um único brinde de 20 por evento; toda compra adicional aumenta apenas a quantidade efetivamente comprada. Os adicionais padrão são 30, 50 e 100; volumes maiores ou necessidades especiais passam por negociação personalizada para chegar a um valor justo.
 
 ## 7. Segurança e auditoria
 
