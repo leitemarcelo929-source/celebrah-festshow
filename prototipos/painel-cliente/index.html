@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CELEBRAH | Painel do Cliente — Tema Minecraft (Demonstração)</title>
 <style>
-:root{--ink:#24213a;--muted:#77758a;--line:#eceaf2;--bg:#f7f6fa;--purple:#6552a3;--purple2:#eeeafd;--green:#237a59;--amber:#a66a13;--red:#a63e4b}\n:root[data-theme="minecraft"]{--ink:#1e3023;--muted:#586b5b;--line:#d2e0cd;--bg:#edf4e9;--purple:#356b3f;--purple2:#e0eedc;--green:#276b3d;--amber:#8a5a18;--red:#a63e4b}\n:root[data-theme="minecraft"] .card,:root[data-theme="minecraft"] .panel{border-radius:9px;border-bottom:3px solid #c2d6b9;box-shadow:0 4px 0 #dce8d6}\n:root[data-theme="minecraft"] header{border-bottom:3px solid #c2d6b9}\n.theme-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:7px;background:var(--purple2);color:var(--purple);font-size:11px;font-weight:800;letter-spacing:.06em}\n.release-status{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}\n.release-status h2{font-size:16px;margin:0}\n.release-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}\n.release-item{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px}\n.release-item strong{display:block;font-size:24px;line-height:1.2}\n.release-item span{font-size:11px;color:var(--muted)}\n.release-item.blocked strong{color:var(--amber)}\n@media(max-width:800px){.release-grid{grid-template-columns:repeat(2,1fr)}}
+:root{--ink:#24213a;--muted:#77758a;--line:#eceaf2;--bg:#f7f6fa;--purple:#6552a3;--purple2:#eeeafd;--green:#237a59;--amber:#a66a13;--red:#a63e4b}
+:root[data-theme="minecraft"]{--ink:#1e3023;--muted:#586b5b;--line:#d2e0cd;--bg:#edf4e9;--purple:#356b3f;--purple2:#e0eedc;--green:#276b3d;--amber:#8a5a18;--red:#a63e4b}
+:root[data-theme="minecraft"] .card,:root[data-theme="minecraft"] .panel{border-radius:9px;border-bottom:3px solid #c2d6b9;box-shadow:0 4px 0 #dce8d6}
+:root[data-theme="minecraft"] header{border-bottom:3px solid #c2d6b9}
+.theme-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:7px;background:var(--purple2);color:var(--purple);font-size:11px;font-weight:800;letter-spacing:.06em}
+.release-status{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.release-status h2{font-size:16px;margin:0}
+.release-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.release-item{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px}
+.release-item strong{display:block;font-size:24px;line-height:1.2}
+.release-item span{font-size:11px;color:var(--muted)}
+.release-item.blocked strong{color:var(--amber)}
+@media(max-width:800px){.release-grid{grid-template-columns:repeat(2,1fr)}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 header{background:#fff;border-bottom:1px solid var(--line);padding:18px max(22px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px}
 .brand{font-weight:850;letter-spacing:.11em;color:var(--purple);font-size:19px}.tag{font-size:11px;letter-spacing:.08em;color:var(--amber);font-weight:800}
@@ -31,7 +43,8 @@ footer{text-align:center;padding:28px 16px;color:var(--muted);font-size:11px}
 <div class="card"><div class="metric-label">Presenças confirmadas</div><div class="metric" id="confirmed">—</div><div class="small" id="pendingText">—</div></div>
 </section>
 <div class="notice" id="quotaGate" role="status">Carregando situação da liberação de convites…</div>
-<section class="release-status" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Liberação e uso da cota</h2><p class="small">Acompanhe separadamente o que está liberado agora e o que aguarda quitação.</p><div class="release-grid"><div class="release-item"><strong id="releasedQuota">20</strong><span>Convites liberados pela equipe</span></div><div class="release-item"><strong id="releasedUsed">3</strong><span>Convites liberados já enviados</span></div><div class="release-item"><strong id="availableNow">17</strong><span>Disponíveis para enviar agora</span></div><div class="release-item blocked"><strong id="blockedQuota">100</strong><span>Bloqueados até quitação do saldo</span></div></div></section>\n<section class="panel quota-breakdown" aria-labelledby="quotaTitle"><div class="panel-head"><div><h2 id="quotaTitle">Minha cota de convites</h2><p class="small">Veja o que foi contratado, o benefício recebido e as compras adicionais deste evento.</p></div><span class="status yes">Brinde único por evento</span></div><div class="quota-lines"><div class="quota-line"><div class="metric-label">Contratação inicial</div><strong id="baseContracted">100</strong><span class="small">convites contratados</span></div><div class="quota-line"><div class="metric-label gift-label">Brinde CELEBRAH</div><strong class="gift-label" id="welcomeGift">+20</strong><span class="small">uma única vez na contratação inicial</span></div><div class="quota-line"><div class="metric-label">Compras adicionais</div><strong id="additionalBought">0</strong><span class="small">convites comprados depois</span></div><div class="quota-line"><div class="metric-label">Total do evento</div><strong id="eventTotal">120</strong><span class="small">contratados + brinde + adicionais</span></div></div><div class="quota-foot">Adicionais padrão: +30, +50 ou +100 convites. Para quantidades muito grandes ou fora desses blocos, nossa equipe conversa com você para negociar um valor justo. Em qualquer compra adicional deste evento, o brinde de 20 não é concedido novamente.</div></section>
+<section class="release-status" aria-labelledby="releaseTitle"><h2 id="releaseTitle">Liberação e uso da cota</h2><p class="small">Acompanhe separadamente o que está liberado agora e o que aguarda quitação.</p><div class="release-grid"><div class="release-item"><strong id="releasedQuota">20</strong><span>Convites liberados pela equipe</span></div><div class="release-item"><strong id="releasedUsed">3</strong><span>Convites liberados já enviados</span></div><div class="release-item"><strong id="availableNow">17</strong><span>Disponíveis para enviar agora</span></div><div class="release-item blocked"><strong id="blockedQuota">100</strong><span>Bloqueados até quitação do saldo</span></div></div></section>
+<section class="panel quota-breakdown" aria-labelledby="quotaTitle"><div class="panel-head"><div><h2 id="quotaTitle">Minha cota de convites</h2><p class="small">Veja o que foi contratado, o benefício recebido e as compras adicionais deste evento.</p></div><span class="status yes">Brinde único por evento</span></div><div class="quota-lines"><div class="quota-line"><div class="metric-label">Contratação inicial</div><strong id="baseContracted">100</strong><span class="small">convites contratados</span></div><div class="quota-line"><div class="metric-label gift-label">Brinde CELEBRAH</div><strong class="gift-label" id="welcomeGift">+20</strong><span class="small">uma única vez na contratação inicial</span></div><div class="quota-line"><div class="metric-label">Compras adicionais</div><strong id="additionalBought">0</strong><span class="small">convites comprados depois</span></div><div class="quota-line"><div class="metric-label">Total do evento</div><strong id="eventTotal">120</strong><span class="small">contratados + brinde + adicionais</span></div></div><div class="quota-foot">Adicionais padrão: +30, +50 ou +100 convites. Para quantidades muito grandes ou fora desses blocos, nossa equipe conversa com você para negociar um valor justo. Em qualquer compra adicional deste evento, o brinde de 20 não é concedido novamente.</div></section>
 <section class="layout">
 <div class="panel">
 <div class="panel-head"><div><h2>Lista de convites</h2><p class="small">Compartilhe cada convite pelo WhatsApp e confirme o compartilhamento. Rascunhos não consomem a cota.</p></div><button id="newBtn">+ Novo convite</button></div>
@@ -57,7 +70,11 @@ footer{text-align:center;padding:28px 16px;color:var(--muted);font-size:11px}
 </main>
 <footer>CELEBRAH FESTSHOW · Protótipo navegável para validação interna. Não utilizar com clientes nem inserir dados pessoais reais.</footer>
 <script>
-const EVENT_THEME="minecraft";\nconst EVENT_CONFIG={minecraft:{label:"TEMA DO EVENTO · MINECRAFT",name:"Festa Minecraft de Exemplo"}};\nconst activeTheme=EVENT_CONFIG[EVENT_THEME]||{label:"TEMA DO EVENTO",name:"Festa de Exemplo"};\ndocument.documentElement.dataset.theme=EVENT_THEME;\nconst BASE_CONTRACTED=100, WELCOME_GIFT=20, ADDITIONAL_PURCHASES=0, QUOTA=BASE_CONTRACTED+WELCOME_GIFT+ADDITIONAL_PURCHASES, INITIAL_RELEASE=20, RELEASED_QUOTA=Math.min(QUOTA,Math.max(0,Number(window.CELEBRAH_DEMO_RELEASED_QUOTA??INITIAL_RELEASE))), KEY="celebrah_painel_cliente_demo_v1";
+const EVENT_THEME="minecraft";
+const EVENT_CONFIG={minecraft:{label:"TEMA DO EVENTO · MINECRAFT",name:"Festa Minecraft de Exemplo"}};
+const activeTheme=EVENT_CONFIG[EVENT_THEME]||{label:"TEMA DO EVENTO",name:"Festa de Exemplo"};
+document.documentElement.dataset.theme=EVENT_THEME;
+const BASE_CONTRACTED=100, WELCOME_GIFT=20, ADDITIONAL_PURCHASES=0, QUOTA=BASE_CONTRACTED+WELCOME_GIFT+ADDITIONAL_PURCHASES, INITIAL_RELEASE=20, RELEASED_QUOTA=Math.min(QUOTA,Math.max(0,Number(window.CELEBRAH_DEMO_RELEASED_QUOTA??INITIAL_RELEASE))), KEY="celebrah_painel_cliente_demo_v1";
 const seed=[
 {id:1,name:"Família Silva",phone:"(00) 00000-0001",count:4,rsvp:"yes",delivery:"sent"},
 {id:2,name:"Ana Exemplo",phone:"(00) 00000-0002",count:1,rsvp:"pending",delivery:"sent"},
@@ -67,7 +84,9 @@ const seed=[
 let guests;
 try{const stored=JSON.parse(localStorage.getItem(KEY));guests=Array.isArray(stored)?stored.map(g=>({...g,delivery:g.delivery||"sent"})):seed}catch{guests=seed}
 let nextId=Math.max(0,...guests.map(g=>g.id))+1;
-const $=id=>document.getElementById(id);\n$("themeLabel").textContent=activeTheme.label;\nconst eventName=document.querySelector(".welcome .small");if(eventName)eventName.textContent="Evento demonstrativo: "+activeTheme.name;
+const $=id=>document.getElementById(id);
+$("themeLabel").textContent=activeTheme.label;
+const eventName=document.querySelector(".welcome .small");if(eventName)eventName.textContent="Evento demonstrativo: "+activeTheme.name;
 const labels={pending:"Aguardando",yes:"Confirmado",no:"Não poderá ir"};
 const deliveryLabels={draft:"Rascunho",sent:"Enviado"};
 function save(){localStorage.setItem(KEY,JSON.stringify(guests));render()}
