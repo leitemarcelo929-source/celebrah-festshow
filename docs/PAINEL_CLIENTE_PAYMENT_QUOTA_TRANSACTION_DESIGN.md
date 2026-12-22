@@ -273,4 +273,8 @@ O pré-requisito de qualquer operação financeira ou de quota é que o pedido m
 Em draft, alteração só é permitida se as FKs compostas e as regras comerciais forem satisfeitas. Depois da confirmação, correção de cliente/evento deve ocorrer por fluxo auditável de cancelamento/aditivo e novo pedido, não por edição do escopo original.
 
 Testes de transação devem tentar mudar cada um dos três campos após o pedido sair de draft e confirmar rejeição, inclusive em chamadas concorrentes com a mudança de estado.
-\n\n## 12. Alinhamento do identificador da capability financeira — 22/12/2026\n\nO identificador canônico conforme o catálogo interno é `payment.confirm_balance` (CAP-08), no singular. Referências anteriores a `payments.confirm_balance` neste documento foram corrigidas para evitar divergência entre matriz, catálogo e contrato transacional. O nome da capability não concede grants nem altera a governança pendente.\n
+
+
+## 12. Alinhamento do identificador da capability financeira — 22/12/2026
+
+O identificador canônico conforme o catálogo interno é `payment.confirm_balance` (CAP-08), no singular. A notação anterior da capability neste documento foi normalizada para evitar divergência entre matriz, catálogo e contrato transacional. O nome da capability não concede grants nem altera a governança pendente.
