@@ -38,7 +38,11 @@ test('rascunho familiar não consome cota; marcar enviado consome um convite', a
   await expect(page.locator('#people')).toHaveText('13');
   const row = page.locator('tr').filter({ hasText: 'Família Teste QA' });
   await expect(row).toContainText('Rascunho');
-  await row.getByRole('button', { name: 'Marcar enviado' }).click();
+  await page.evaluate(() => {
+    window.open = () => ({ opener: null });
+    window.confirm = () => true;
+  });
+  await row.getByRole('button', { name: 'Compartilhar' }).click();
   await expect(page.locator('#used')).toHaveText('4');
   await expect(page.locator('#remaining')).toHaveText('116');
   await expect(row).toContainText('Enviado');
@@ -80,7 +84,7 @@ test('cota esgotada impede novo envio, mas mantém o rascunho', async ({ page })
   await page.getByRole('button', { name: 'Salvar convite' }).click();
 
   const row = page.locator('tr').filter({ hasText: 'Família Sem Cota' });
-  await row.getByRole('button', { name: 'Marcar enviado' }).click();
+  await row.getByRole('button', { name: 'Compartilhar' }).click();
   await expect(row).toContainText('Rascunho');
   await expect(page.locator('#used')).toHaveText('120');
   await expect(page.locator('#remaining')).toHaveText('0');
@@ -133,4 +137,17 @@ test('compartilhamento abre WhatsApp com a mensagem codificada', async ({ page }
   const opened = await page.evaluate(() => window.__openedShareUrl);
   expect(opened).toContain('https://wa.me/?text=');
   expect(opened).toContain(encodeURIComponent('Olá! Convite da CELEBRAH: https://exemplo.invalid/festa'));
+});
+
+test('abrir WhatsApp sem confirmar o compartilhamento mantém o rascunho', async ({ page }) => {
+  const row = page.locator('tr').filter({ hasText: 'Pedro Demonstração' });
+  await page.evaluate(() => {
+    window.open = () => ({ opener: null });
+    window.confirm = () => false;
+  });
+  await row.getByRole('button', { name: 'Compartilhar' }).click();
+
+  await expect(row).toContainText('Rascunho');
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('117');
 });
