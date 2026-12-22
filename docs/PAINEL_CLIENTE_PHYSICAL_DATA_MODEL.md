@@ -280,3 +280,18 @@ Para garantir que um pedido e evento não sejam combinados incorretamente, a mig
 - Reativação permanece bloqueada até D-05.
 - Convite de Auth e comunicação de primeiro acesso permanecem bloqueados até D-06.
 - Nenhum dado do cliente deve ser inferido ou preenchido automaticamente; só usar informação fornecida ou confirmada.
+
+
+## 12. Precedência das decisões e itens ainda não aprovados — revisão 22/12/2026
+
+A regra D-01 da seção 1B é **aprovada e vigente**. Ela substitui qualquer formulação anterior que trate o marco de liberação como indefinido: sinal autoriza produção; prontidão do convite e painel libera exatamente 20; após o consumo dos 20, o compartilhamento bloqueia até confirmação administrativa da quitação; a quitação libera somente a parcela restante do pedido correspondente. Pedido adicional libera apenas sua própria quantidade após quitação própria. O brinde +20 é único por evento.
+
+Os itens abaixo continuam como propostas, não decisões aprovadas:
+
+1. A Opção A da seção 5 (projeção de estado em guests) é apenas recomendação de desenho. Não criar colunas de estado de compartilhamento nem rotinas de projeção até decisão técnica registrada; o histórico append-only será a trilha de auditoria caso o fluxo seja aprovado.
+2. A unidade de consumo por destinatário/grupo e o tratamento de reenvio precisam ser aplicados conforme o registro de decisões. Não criar função, trigger, policy ou grant de consumo enquanto D-02 não estiver aprovada.
+3. Revogação, compensação de quota e reativação ficam bloqueadas até D-03, D-04 e D-05, respectivamente.
+4. A tabela de capacidades internas e seu fluxo de concessão/revogação não estão aprovados. Não inferir permissões a partir de owner, admin ou operator; manter operações financeiras, liberação de quota, ajuste e provisionamento fechadas por padrão.
+5. O primeiro acesso real do cliente permanece bloqueado até D-06, verificação de identidade, configuração segura do Auth e revisão do alerta de proteção contra senhas vazadas.
+
+Em caso de conflito entre trechos deste documento e o registro de decisões, prevalecem D-01 aprovada e os bloqueios explícitos acima. Este texto não autoriza migration, alteração remota ou ativação de cliente real.
