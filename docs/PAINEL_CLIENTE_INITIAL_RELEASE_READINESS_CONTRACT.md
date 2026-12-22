@@ -147,7 +147,7 @@ Não armazenar um booleano editável `ready=true`. O servidor deriva o gate:
 
 ### 8.2 Vínculo com o ledger
 
-A proposta `release_evidence_id` do ledger deve ser substituída por referência tipada `readiness_evidence_id` para a evidência que fecha o gate de liberação inicial, ou por uma entidade de decisão de liberação que referencie separadamente os dois registros (convite e painel). **Preferência técnica:** criar `quota_release_decisions` append-only como registro da decisão CAP-06, com FKs para a evidência de convite, evidência QA do painel, evento de sinal e snapshot inicial. O ledger aponta para essa decisão por FK tipada. Isso preserva as duas evidências independentes sem escolher uma delas como representante única.
+A referência genérica `release_evidence_id` deve ser substituída por `quota_release_decision_id` no ledger de concessões para `initial_release`. A entidade `quota_release_decisions` append-only registra a decisão CAP-06 e referencia separadamente as evidências de convite e painel, o evento de sinal e o snapshot inicial. Esta é a opção técnica escolhida para a proposta documental; a adoção final ainda depende de revisão do schema e aprovação de governança.
 
 A entidade `quota_release_decisions` é proposta e ainda não é schema aprovado. Deve conter ator CAP-06, timestamp do banco, evento/pedido/snapshot, referências exatas às duas evidências, chave idempotente e resultado. A inserção da decisão, concessão de 20, projeções e auditoria deve ser atômica.
 
