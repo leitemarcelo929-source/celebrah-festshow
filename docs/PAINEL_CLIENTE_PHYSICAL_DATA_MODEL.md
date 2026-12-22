@@ -56,29 +56,32 @@ A confirmação administrativa deve ser transacional e idempotente: validar pape
 
 ## 2. Tabela proposta: `invite_quota_ledger`
 
-Ledger append-only somente de concessões efetivamente liberadas e compensações autorizadas. A reconciliação principal é por evento; cada concessão mantém referência ao pedido/snapshot que a originou. Quantidades contratadas ainda bloqueadas não entram no ledger.
+Ledger append-only **exclusivo de concessões de quota efetivamente liberadas**. Não registrar nele consumo, compensação de consumo, reembolso financeiro ou correção de projeção. A reconciliação principal é por evento; cada concessão aponta para o snapshot contratual imutável que a originou. Quantidades contratadas ainda bloqueadas não entram no ledger.
 
 | Campo | Tipo proposto | Regra |
 |---|---|---|
 | `id` | uuid PK | gerado no banco |
-| `tenant_id`, `order_id`, `event_id` | uuid NOT NULL | escopo composto |
-| `entry_type` | text/enum | `initial_release`, `final_release`, `adjustment`, `refund` |
-| `quantity` | integer NOT NULL | quantidade positiva; compensação é entrada positiva referenciada |
-| `source_key` | text NOT NULL | origem determinística, p.ex. `initial-20`, `final-balance-release`, `adjustment-<id>` |
-| `reference_id` | uuid nullable | pedido de compra/bloco ou lançamento original |
-| `reason` | text nullable | obrigatório para ajuste/refund |
-| `created_by` | uuid nullable | ator interno |
-| `created_at` | timestamptz | imutável |
+| `tenant_id`, `order_id`, `event_id` | uuid NOT NULL | escopo composto e coerente |
+| `quota_contract_id` | uuid NOT NULL | FK tipada para snapshot do mesmo pedido/evento |
+| `entry_type` | text/enum | somente `initial_release` ou `final_release` no escopo desta tabela |
+| `quantity` | integer NOT NULL | quantidade positiva efetivamente liberada |
+| `source_key` | text NOT NULL | origem determinística, única por evento/snapshot/marco |
+| `payment_event_id` | uuid nullable | obrigatório para liberação final/adicional; deve apontar para quitação válida do mesmo pedido |
+| `release_evidence_id` | uuid/text lógico | evidência interna de prontidão/sinal para tranche inicial; entidade/FK final pendente de especificação |
+| `created_by` | uuid nullable | ator interno responsável pela operação; identidade técnica não substitui o ator humano |
+| `created_at` | timestamptz | timestamp do banco, imutável |
 
-**Constraints e índices:**
-- FK composta `(tenant_id, order_id, event_id)` para `orders(tenant_id, id, event_id)`; provisionamento exige pedido associado ao evento.
+**Constraints e índices propostos:**
+- FK composta para snapshot: `(tenant_id, order_id, event_id, quota_contract_id)` deve validar o mesmo pedido/evento/tenant.
 - `quantity > 0`.
-- Unicidade `(tenant_id, event_id, source_key)` para impedir brinde/liberação duplicada no mesmo evento, mesmo quando houver vários pedidos.
-- Índice `(tenant_id, event_id, created_at)`.
-- Proibir UPDATE/DELETE para papéis de cliente e equipe via grants/RLS; correções são novos lançamentos compensatórios.
-- A tranche inicial de 20 e a liberação final são concessões distintas, cada uma com chave idempotente única. Os snapshots dos pedidos preservam 100 da contratação inicial +20 de brinde único + blocos adicionais; pedidos adicionais no mesmo evento têm brinde zero. Não criar créditos consumíveis antes dos marcos de liberação.
+- Unicidade por evento e origem/marco para impedir concessão duplicada; a chave também deve ser vinculada ao snapshot correto.
+- Para `final_release`, exigir `payment_event_id` de quitação confirmada para o mesmo pedido e snapshot elegível.
+- Para `initial_release`, exigir evidência interna de sinal e prontidão válida; não inventar FK até a entidade de evidência ser definida.
+- Proibir UPDATE/DELETE para papéis de aplicação; correções de concessão não são realizadas por edição manual.
 
-**Regra de contratação:** na contratação inicial do evento, 100 convites contratados +20 de brinde CELEBRAH =120. O brinde não se repete em cada pedido: é elegível uma única vez por evento. Pedidos adicionais do mesmo evento devem registrar base 0, brinde 0 e somente a quantidade adicional comprada. A composição representa a cota acumulada do evento, não a cota liberada. A concessão inicial no ledger é exatamente 20 após a prontidão. A quitação do pedido inicial libera os 100 restantes; cada pedido adicional libera somente sua própria quantidade após confirmação do pagamento daquele pedido.
+**Fora do ledger de concessões:** compensação de consumo terá registro tipado próprio ligado ao evento de consumo original, caso D-03/D-04 sejam aprovadas. Ajuste comercial/adicional nasce de novo snapshot/pedido e usa o fluxo normal de quitação/liberação. Correção de projeção não cria quota nem lançamento de concessão.
+
+A tranche inicial de 20 e a liberação final do pedido inicial são concessões distintas apontando para o snapshot inicial. Cada adicional aponta somente para seu próprio snapshot. O brinde único de 20 integra o snapshot inicial, mas não é uma concessão separada além da tranche inicial: a regra de liberação inicial permanece exatamente 20, e o saldo contratado do pacote inicial é liberado após quitação conforme D-01/D-02.
 
 ## 3. Conta estável de quota: `invite_quota_accounts`
 
@@ -422,3 +425,17 @@ A proposta D-05 registrada em `docs/PAINEL_CLIENTE_DECISOES_D02_D05_PROPOSTAS.md
 - A matriz de testes e distinções está em `docs/PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md`.
 
 Esta seção harmoniza a terminologia e não aprova a política de D-05 nem libera implementação.
+
+
+## 13. Harmonização semântica do ledger — 22/12/2026
+
+Esta seção resolve a divergência entre a definição inicial da seção 2 e a regra de origem contratual da seção 12.3:
+
+1. `invite_quota_ledger` registra somente concessões efetivamente liberadas e nunca usa `reference_id` polimórfico.
+2. Toda concessão contratual aponta por `quota_contract_id` ao snapshot imutável correto.
+3. A evidência financeira de liberação final/adicional é tipada por `payment_event_id`; a tranche inicial exige evidência interna de sinal/prontidão, mas a entidade dessa evidência ainda precisa ser especificada.
+4. Compensação de consumo não é `adjustment` nem `refund` dentro do ledger de concessões. Se aprovada, terá entidade/histórico próprio referenciando o evento de consumo original.
+5. Compra adicional/aditivo comercial cria snapshot contratual próprio e segue quitação/liberação do pedido. Não é compensação.
+6. Correção de projeção não cria entitlement, snapshot, concessão nem saldo novo.
+
+Esta harmonização é documental. O desenho final das constraints/FKs depende da validação do schema completo e da definição da entidade de evidência de prontidão. D-03/D-04 e governança das capabilities permanecem pendentes.
