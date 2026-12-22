@@ -38,7 +38,7 @@ Os identificadores concretos serão definidos quando o desenho SQL e os nomes fi
 | DB-01 | Pedido sem sinal/produção não autorizada | Tentar liberar a tranche inicial | Nenhuma cota fica disponível |
 | DB-02 | Liberação inicial após prontidão | Equipe marca convite e painel prontos para pedido elegível com quota contratada de 120 | Ledger recebe exatamente 20; 100 permanecem contratados, mas bloqueados |
 | DB-03 | Idempotência da tranche inicial | Repetir a operação de liberação inicial, inclusive em paralelo | Apenas uma concessão inicial de 20 para o pedido/evento |
-| DB-04 | Quitação administrativa do saldo | Ator com capability financeira confirma saldo após consumo dos 20 | Liberação final = quota contratada menos quota já liberada; no exemplo, +100, sem duplicação |
+| DB-04 | Quitação administrativa do saldo | Ator com capability financeira confirma saldo após esgotamento dos 20 iniciais | Liberação final = quota contratada menos quota já liberada; no exemplo, +100, sem duplicação |
 | DB-04A | Confirmação de saldo não autorizada | Cliente ou funcionário sem capability financeira tenta confirmar | Operação recusada; pagamento, ledger e projeções permanecem inalterados |
 | DB-04B | Confirmação repetida/concorrrente | Repetir confirmação administrativa com a mesma chave ou em paralelo | Uma confirmação financeira e uma única liberação final |
 | DB-04C | Pedido com quota inferior a 20 | Tentar provisionar tranche inicial | Operação bloqueada para revisão comercial; não conceder mais que o contratado |
