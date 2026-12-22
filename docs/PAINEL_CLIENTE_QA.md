@@ -24,6 +24,7 @@
 | CRUD-03 | Editar convite enviado | Dados editáveis são atualizados sem reverter envio nem alterar consumo |
 | RSVP-03 | Alterar RSVP de rascunho | Indicadores de convites enviados permanecem inalterados |
 | WA-02 | Abrir WhatsApp com mensagem personalizada | URL recebe a mensagem codificada; isso não comprova entrega |
+| WA-03 | Abrir WhatsApp e não confirmar compartilhamento | Registro permanece como rascunho e cota não é consumida |
 | WA-01 | Abrir compartilhamento | WhatsApp abre com a mensagem preenchida; o protótipo não comprova entrega |
 | SEC-01 | Tentar usar o protótipo como cliente real | Não permitido; não há login nem backend |
 
@@ -38,4 +39,6 @@
 - CRUD-03 verifica que a edição de um convite enviado preserva seu estado e o consumo da cota.
 - RSVP-03 verifica que a resposta de um rascunho não entra nos indicadores de convites enviados.
 - WA-02 valida a URL de compartilhamento com mensagem codificada, sem abrir nem enviar mensagem real.
+- WA-03 verifica que abrir o fluxo sem confirmar o compartilhamento não altera o estado nem consome cota.
+- O botão por convidado abre uma mensagem personalizada com o nome e o telefone informado; a confirmação posterior registra a declaração do contratante, não a entrega técnica pelo WhatsApp.
 - Não inserir nomes, telefones ou qualquer dado pessoal real.
