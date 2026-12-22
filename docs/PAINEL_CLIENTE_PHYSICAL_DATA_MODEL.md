@@ -87,7 +87,8 @@ Uma linha agregadora por combinação `tenant_id + event_id`, criada no provisio
 Campos propostos:
 - `id` uuid PK;
 - `tenant_id`, `event_id` uuid NOT NULL;
-- relação auditável com todos os snapshots imutáveis `invite_quota_contracts` vinculados ao evento;\n- não possui `order_id`, pois a conta agrega vários pedidos; cada snapshot e cada lançamento do ledger preserva seu próprio pedido;
+- relação auditável com todos os snapshots imutáveis `invite_quota_contracts` vinculados ao evento;
+- não possui `order_id`, pois a conta agrega vários pedidos; cada snapshot e cada lançamento do ledger preserva seu próprio pedido;
 - `contracted_total` projeção agregada de leitura, igual à soma das quantidades contratadas e do único brinde elegível em todos os pedidos do evento, não editável pelo cliente;
 - `released_total` projeção reconciliável com o ledger;
 - `status` (por exemplo `pending`, `active`, `suspended`, `closed`), sem conceder saldo por si só;
@@ -219,7 +220,7 @@ Esses campos são projeções para leitura/serialização; o ledger append-only 
 
 ### Transação de confirmação do saldo
 
-A rotina interna deve, na mesma transação: (a) bloquear a conta estável do evento; (b) verificar vínculo do pedido/evento e papel financeiro do ator; (c) validar a quitação do pedido específico; (d) inserir o evento financeiro com idempotência; (e) lançar no ledger somente a parcela ainda não liberada daquele snapshot, com chave única; (f) atualizar projeção de estágio/quantidades; (g) registrar auditoria mínima. Quitar o pedido inicial libera seus 100 restantes após o gate dos 20; quitar pedido adicional libera somente a quantidade daquele pedido. Qualquer falha reverte todos os passos. Qualquer falha reverte todos os passos. Uma repetição válida retorna o estado já confirmado, sem novo crédito.
+A rotina interna deve, na mesma transação: (a) bloquear a conta estável do evento; (b) verificar vínculo do pedido/evento e papel financeiro do ator; (c) validar a quitação do pedido específico; (d) inserir o evento financeiro com idempotência; (e) lançar no ledger somente a parcela ainda não liberada daquele snapshot, com chave única; (f) atualizar projeção de estágio/quantidades; (g) registrar auditoria mínima. Quitar o pedido inicial libera seus 100 restantes após o gate dos 20; quitar pedido adicional libera somente a quantidade daquele pedido. Qualquer falha reverte todos os passos. Uma repetição válida retorna o estado já confirmado, sem novo crédito.
 
 ### Observação sobre o schema existente
 
@@ -233,7 +234,8 @@ Esta seção prevalece sobre qualquer trecho anterior que possa sugerir concess�
 - **Quota acumulada do evento** é a soma dos snapshots válidos de todos os pedidos: 100 contratados na contratação inicial +20 de brinde único por evento + blocos adicionais efetivamente contratados; pedidos adicionais não recebem novo brinde.
 - **Quota liberada** é a parcela que o cliente pode consumir naquele estágio. Não é sinônimo de quota contratada.
 - Na etapa inicial, o ledger recebe uma concessão de exatamente **20** com origem própria e chave idempotente, somente depois de a equipe marcar convite e painel como prontos.
-- A parcela restante do pedido inicial é calculada no servidor a partir do snapshot inicial menos as concessões já liberadas para esse pedido; no pacote padrão, restam 100 após a tranche inicial de 20.\n- Cada pedido adicional tem condição de pagamento própria: somente a quitação confirmada daquele pedido libera sua `additional_quantity`. Não incluir automaticamente compras adicionais ainda não pagas na liberação do pedido inicial.
+- A parcela restante do pedido inicial é calculada no servidor a partir do snapshot inicial menos as concessões já liberadas para esse pedido; no pacote padrão, restam 100 após a tranche inicial de 20.
+- Cada pedido adicional tem condição de pagamento própria: somente a quitação confirmada daquele pedido libera sua `additional_quantity`. Não incluir automaticamente compras adicionais ainda não pagas na liberação do pedido inicial.
 - A projeção de saldo deve distinguir `contracted_total`, `released_total`, `consumed_total` e `available_to_send`. A fonte contábil continua sendo o ledger; projeções não podem ser editadas pelo cliente.
 - Se o total contratado for menor que 20, bloquear a liberação inicial e exigir validação comercial; não conceder mais que o contratado.
 - A função de consumo bloqueia quando `available_to_send = 0`, mesmo que exista quota contratada ainda não liberada.
