@@ -18,13 +18,18 @@
 | RSVP-01 | Alterar RSVP para confirmado | Total de presenças confirmadas reflete pessoas do grupo, não número de convites |
 | RSVP-02 | Alterar RSVP de convite em rascunho | Não entra nos indicadores de respostas dos convites enviados |
 | CRUD-01 | Editar nome/telefone | Tabela reflete os dados editados |
-| CRUD-02 | Excluir rascunho | Registro desaparece sem alterar a cota |\n| SEC-02 | Tentar excluir convite enviado | A ação não é oferecida ao contratante; o histórico/consumo permanece protegido |
+| CRUD-02 | Excluir rascunho | Registro desaparece sem alterar a cota |
+| SEC-02 | Tentar excluir convite enviado | A ação não é oferecida ao contratante; o histórico/consumo permanece protegido |
+| SEC-03 | Informar texto contendo marcação HTML no nome | O conteúdo aparece como texto; nenhum elemento HTML é criado ou executado |
 | WA-01 | Abrir compartilhamento | WhatsApp abre com a mensagem preenchida; o protótipo não comprova entrega |
 | SEC-01 | Tentar usar o protótipo como cliente real | Não permitido; não há login nem backend |
 
 ## Observações para a homologação
-- A confirmação manual de enviado é apenas um recurso de demonstração; o produto final deve registrar o estado por operação confiável e auditável.\n- Convites enviados não podem ser revertidos para rascunho nem excluídos pelo contratante; correções e eventuais estornos exigem operação da equipe, motivo e auditoria.
+- A confirmação manual de enviado é apenas um recurso de demonstração; o produto final deve registrar o estado por operação confiável e auditável.
+- Convites enviados não podem ser revertidos para rascunho nem excluídos pelo contratante; correções e eventuais estornos exigem operação da equipe, motivo e auditoria.
 - O link [LINK DO CONVITE] é placeholder. Não existe URL real de convite nesta versão.
 - A cota de 120 é fixture de demonstração. No produto final, a quantidade deve ser lida do pedido confirmado no backend e jamais definida pelo navegador.
 - A versão atual usa localStorage, portanto os dados ficam somente naquele navegador/dispositivo.
+- O teste de cota esgotada usa 120 registros fictícios enviados e confirma que o novo rascunho permanece como rascunho.
+- O teste SEC-03 usa uma marcação HTML fictícia e verifica que ela não é interpretada como elemento da página.
 - Não inserir nomes, telefones ou qualquer dado pessoal real.
