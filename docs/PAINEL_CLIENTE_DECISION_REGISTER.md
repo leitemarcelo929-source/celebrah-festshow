@@ -37,15 +37,11 @@ Sinal recebido = autorização para iniciar produção; não significa quitaçã
 
 ## 2. Pontos ainda não aprovados
 
-### D-01 — Quando o pedido passa a gerar direito à cota?
+### D-01 — Marco comercial e liberação faseada da cota — RESOLVIDA
 
-**Recomendação técnica/comercial para avaliação:** conceder a cota quando o pedido atingir um estado comercial explícito de elegibilidade, definido pela CELEBRAH, e não inferir isso apenas de `orders.status = 'paid'` ou de um pagamento parcial.
+Regra aprovada em 22/12/2026: o sinal autoriza iniciar a produção, mas não libera a cota completa. Quando convite e painel estiverem prontos, a CELEBRAH libera 20 convites iniciais. Depois que esses 20 forem consumidos, o painel bloqueia novos compartilhamentos até que a equipe CELEBRAH registre a quitação do saldo em ação administrativa auditável. A confirmação libera o restante da cota contratada. O contratante não pode confirmar o próprio pagamento.
 
-**Por que bloqueia:** a regra de sinal, pagamento parcelado, cancelamento e inadimplência precisa estar alinhada com os contratos e a operação real.
-
-**Alternativas a decidir:** pagamento integral; sinal mínimo confirmado; autorização manual da equipe; regra por pacote/contrato.
-
-**Padrão técnico seguro enquanto não decidido:** não conceder automaticamente. O entitlement permanece pendente até uma ação administrativa auditada.
+Os 20 iniciais são considerados parte da cota total (não adicionais): no pacote-base de 120, 20 são liberados na primeira etapa e os 100 restantes após a quitação. Ver seção 1A para os detalhes operacionais e técnicos.
 
 ### D-02 — O que significa “convite enviado” para consumir uma unidade?
 
