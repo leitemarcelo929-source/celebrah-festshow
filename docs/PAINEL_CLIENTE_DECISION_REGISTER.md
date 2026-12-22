@@ -209,3 +209,32 @@ Ordem de deliberação sugerida: D-02; D-03 e D-04 em conjunto; D-05 por último
 - Preparados 26 cenários de QA (D02-01..09, D03-01..06, D04-01..05, D05-01..06), todos pendentes de implementação e execução.
 - INT-04 (semântica de compensação no ledger) permanece aberto: referência tipada, limite por consumo elegível e prevenção de compensação duplicada precisam de fechamento técnico.
 - D-02 a D-05 continuam pendentes de aprovação. Nenhuma implementação de consumo, compensação, revogação com efeito de quota ou reativação foi autorizada.
+
+
+## 9. Revisão do ledger, compensações e idempotência — 22/12/2026
+
+Foi criado `docs/PAINEL_CLIENTE_LEDGER_COMPENSATION_IDEMPOTENCY_REVIEW.md` para fechar os riscos INT-04/INT-05 sem transformar propostas em decisões aprovadas.
+
+Achados:
+- A definição inicial de `invite_quota_ledger.reference_id` é genérica e opcional, mas a seção 12.3 do modelo físico exige vínculo tipado `quota_contract_id NOT NULL` para concessões contratuais.
+- Os tipos `adjustment` e `refund` não têm semântica suficientemente definida; não podem ser implementados como rótulos genéricos.
+- Compensação de consumo, aditivo/compra adicional e correção de projeção são operações distintas e não devem compartilhar uma capability genérica.
+- Idempotência ainda precisa definir payload canônico/hash, escopo completo e comportamento após timeout.
+
+**Recomendações técnicas condicionais:**
+1. Concessões contratuais devem apontar por FK tipada ao snapshot imutável; a liberação final/adicional deve também apontar ao evento financeiro que a justifica.
+2. Compensação deve referenciar o evento de consumo original, preservar ambos os registros e nunca aumentar `released_total`.
+3. Se D-03/D-04 permitirem compensação parcial, controlar parcelas e soma acumulada sob lock; uma unicidade simples por origem só serve para compensação integral única.
+4. Compra/aditivo deve criar snapshot contratual próprio; não usar compensação.
+5. Correção de projeção não cria quota.
+6. Idempotência deve comparar escopo e hash canônico calculado no servidor; mesma chave com conteúdo divergente retorna conflito.
+
+| Tema | Estado |
+|---|---|
+| INT-04 — semântica de ledger/compensação | ABERTO; depende de harmonização e decisão sobre compensação parcial |
+| INT-05 — idempotência financeira | ABERTO; falta fechar cardinalidade de recebimentos e contrato de hash |
+| D-03/D-04 | PENDENTES; compensação não autorizada |
+| Capabilities separadas | PENDENTES de governança; não criar grants |
+| Novos testes LEDGER/IDEMP/RECON | Propostos; pendentes de implementação e execução |
+
+A matriz complementar foi adicionada à seção 7 de `PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md`. Nenhum dos testes novos está aprovado ou executado.
