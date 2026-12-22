@@ -8,7 +8,7 @@
 
 1. Sinal recebido autoriza produção; não libera convites.
 2. Depois de convite e painel prontos, uma pessoa da equipe CELEBRAH autorizada libera uma única tranche de 20 convites.
-3. Os 20 são parte da quota total contratada. Não são bônus adicional.
+3. A contratação inicial é de 100 convites contratados +20 de brinde único por evento =120. O brinde é adicional aos 100 e integra o total do evento; compras adicionais não repetem a cortesia.
 4. Ao consumir a tranche liberada, o compartilhamento bloqueia; rascunhos e convidados permanecem acessíveis.
 5. Somente a confirmação administrativa da quitação do saldo libera a diferença entre quota contratada e quota já liberada.
 6. O backend calcula quantidades. Nenhum total, saldo, ator, papel, pedido ou evento enviado pelo navegador é fonte de autoridade.
@@ -55,18 +55,18 @@ Se uma operação precisar bloquear mais de uma conta, adquirir os locks em orde
 ## 5. Fórmulas de quota
 
 ```text
-contracted_total = immutable_order_quota_snapshot.base_quantity\n                + immutable_order_quota_snapshot.meta_bonus_quantity\n                + immutable_order_quota_snapshot.additional_quantity
+event_contracted_total = SUM(order_quota_snapshots.base_quantity\n                              + order_quota_snapshots.welcome_gift_quantity\n                              + order_quota_snapshots.additional_quantity)\n-- welcome_gift_quantity may be 20 only once for the event
 initial_release = 20
 final_release = contracted_total - released_total_before_confirmation
 available_to_send = released_total - consumed_total
 ```
 
 Regras:
-- `base_quantity = 100` somente quando esse pacote/serviço estiver efetivamente contratado; o snapshot do pedido é a fonte estruturada.
-- `meta_bonus_quantity = 20` somente quando a Meta CELEBRAH estiver expressamente incluída/elegível no pedido; caso contrário, zero.
-- `additional_quantity` soma apenas blocos adicionais efetivamente contratados e autorizados (+30/+50/+100). Não inferir nenhum componente de `order_items.item_name_snapshot`.
-- A tranche inicial de 20 só pode ser criada se `contracted_total >= 20`.
-- A liberação final nunca pode ser negativa e nunca pode ultrapassar `contracted_total`.
+- `base_quantity = 100` somente no pedido de contratação inicial do evento; pedidos posteriores de adicionais usam base zero.
+- `welcome_gift_quantity = 20` somente uma vez na contratação inicial do evento; todos os pedidos adicionais do mesmo evento usam zero.
+- `additional_quantity` soma apenas blocos adicionais efetivamente contratados e autorizados (+30/+50/+100), inclusive quando registrados em novos pedidos para o mesmo evento. Não inferir nenhum componente de `order_items.item_name_snapshot`.
+- A tranche inicial de 20 só pode ser criada uma única vez por evento e se o total agregado elegível for >=20. A restrição de unicidade deve usar o escopo do evento, não apenas o pedido.
+- A liberação final nunca pode ser negativa e nunca pode ultrapassar `event_contracted_total`, agregado de todos os pedidos válidos do evento.
 - Rascunhos não entram em `consumed_total`.
 - Um grupo/família é um convite; `party_size` é número de pessoas e não multiplica o consumo.
 - A fonte contábil é o ledger. Projeções são caches/visões controladas, reconciliáveis com o histórico.
