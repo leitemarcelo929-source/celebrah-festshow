@@ -13,7 +13,7 @@
 4. A fonte de verdade do consumo é um histórico append-only de operações; o estado atual do convidado pode ser uma projeção controlada.
 5. Cada grupo/destinatário enviado consome uma unidade; `guests.party_size` conta pessoas, não convites.
 6. Operações de consumo e ajustes são feitas por funções server-side autorizadas. O cliente não recebe INSERT/UPDATE/DELETE direto nas tabelas de ledger.
-7. A elegibilidade do pedido e o significado operacional de “enviado” ainda exigem decisão de produto antes da migration.
+7. O marco comercial da liberação faseada está aprovado e descrito na seção 1B. O significado operacional de “enviado” e as demais decisões listadas na seção 11 ainda exigem fechamento antes da migration.
 
 ## 1A. Tabela proposta: `event_client_access`
 
