@@ -131,3 +131,7 @@ Os testes do protótipo e pgTAP do schema atual não comprovam isolamento do fut
 ## 7. Limites
 
 Nenhuma policy, grant, função, view, bucket, Auth ou dado foi alterado. Nenhuma migration foi criada ou aplicada. Nenhuma alteração no Supabase remoto, merge, deploy ou publicação foi realizada.
+
+## 5. Complemento — ameaças do ciclo de vida de capabilities (22/12/2026)
+
+O modelo de ameaças consolidado está em `docs/PAINEL_CLIENTE_CAPABILITY_THREAT_MODEL.md`. Ele adiciona cenários para autoelevação, grant residual após desligamento, JWT preexistente, concorrência de concessão/revogação, search_path de SECURITY DEFINER, privilégios diretos de tabela, evidência QA de versão antiga, duplicidade da tranche inicial e Storage após revogação. Os controles permanecem requisitos propostos até implementação e testes locais descartáveis. D-07 a D-10 e D-02 a D-06 permanecem pendentes; nenhuma autorização é criada por esta seção.
