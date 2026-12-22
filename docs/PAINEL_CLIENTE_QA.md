@@ -78,3 +78,12 @@ Os testes abaixo ainda precisam ser implementados no backend e no painel adminis
 | PAY-17 | Um evento tem blocos adicionais contratados | Parcela final inclui exatamente os blocos autorizados no pedido | A implementar |
 | PAY-18 | Dois pedidos/eventos diferentes usam o mesmo fluxo | Saldos, pagamentos e auditoria permanecem isolados | A implementar |
 
+### PAY-19 — Integridade da concessão faseada
+
+| ID | Cenário | Resultado esperado | Estado |
+|---|---|---|---|
+| PAY-19 | Pedido com total contratado inferior a 20 | Sistema não libera mais que o contratado; operação inicial é recusada e encaminhada à validação comercial | A implementar |
+| PAY-20 | Duas confirmações administrativas simultâneas | Uma única concessão final; ambas recebem estado consistente; ledger não duplica | A implementar |
+| PAY-21 | Confirmar pagamento com pedido/evento incompatível | Operação recusada; nenhum ledger ou auditoria é gravado | A implementar |
+| PAY-22 | Consultar painel após bloqueio | Cliente vê motivo/etapa e saldo liberado, sem poder editar dados financeiros | A implementar |
+| PAY-23 | Pedido cancelado ou estornado antes da liberação final | Concessão final não ocorre; caso exige regra comercial/operacional e auditoria | Pendente de decisão |
