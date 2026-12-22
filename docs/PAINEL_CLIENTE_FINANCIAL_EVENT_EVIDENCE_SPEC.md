@@ -201,4 +201,8 @@ Antes de qualquer implementação:
 ## 11. Estado desta entrega
 
 Documento proposto para revisão. Não houve alteração de schema, migration, função, policy, grant, Auth, Storage, dados ou configuração do Supabase remoto. Não houve merge, deploy ou publicação.
-\n\n## 12. Reconciliação com o modelo físico — 22/12/2026\n\nA entidade proposta `order_payment_events` deve registrar `amount_cents` positivo e `currency_code` explícito em todo recebimento confirmado. Pelo menos um entre `payment_reference` e `notes` deve ser não vazio; nenhum dos campos pode conter credenciais ou dados bancários sensíveis. O modelo físico deve refletir esses requisitos como constraints, após validação de schema. A capability CAP-08 usa o nome canônico `payment.confirm_balance`.\n
+
+
+## 12. Reconciliação com o modelo físico — 22/12/2026
+
+A entidade proposta `order_payment_events` deve registrar `amount_cents` positivo e `currency_code` explícito em todo recebimento confirmado. Pelo menos um entre `payment_reference` e `notes` deve ser não vazio; nenhum dos campos pode conter credenciais ou dados bancários sensíveis. O modelo físico deve refletir esses requisitos como constraints, após validação de schema. A capability CAP-08 usa o nome canônico `payment.confirm_balance`.
