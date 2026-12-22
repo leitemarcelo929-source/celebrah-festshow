@@ -318,12 +318,14 @@ A ação de confirmação de quitação do saldo deve ser adicionada à matriz d
 
 ### F-12 — staff_release_initial_quota(p_order_id, p_event_id, p_idempotency_key)
 
-- Permissão: equipe CELEBRAH autorizada a confirmar prontidão do convite e do painel.
-- Pré-condição: sinal registrado, produção concluída para esse marco e convite/painel prontos; o estado deve ser verificado no servidor, não aceito como booleano enviado pelo cliente.
-- Concede exatamente 20 convites iniciais uma única vez, como parte da quota total contratada.
-- Atualiza o estágio da conta e o ledger atomicamente, com operador, timestamp e chave idempotente.
-- Não libera o restante; ao consumir os 20, novos compartilhamentos são bloqueados, mas rascunhos continuam preservados.
-- Se a quota total contratada não comportar 20 convites, rejeitar a liberação e encaminhar para correção comercial; não ajustar silenciosamente.
+- **Permissão de execução:** CAP-06 `quota.release_initial` por ator designado, com grant vigente e escopo exato. CAP-05 e CAP-23 registram evidências, mas não substituem CAP-06.
+- **Pré-condições verificadas no servidor:** evento financeiro `deposit_received` confirmado para o pedido inicial; snapshot inicial elegível; evidência `invitation_ready` aprovada/vigente sob CAP-05; evidência `client_panel_ready` aprovada/vigente sob autoridade QA aprovada (CAP-23 proposta); ausência de decisão/concessão inicial anterior.
+- **Vínculos:** as duas evidências devem corresponder ao mesmo tenant, evento, pedido e snapshot inicial. Revisão/digest devem corresponder aos artefatos efetivamente avaliados. Para QA do painel, suíte/versão, resultado e ambiente são obrigatórios.
+- **Persistência proposta:** criar `quota_release_decisions` append-only com FKs para evento de sinal, evidência de convite, evidência QA e snapshot. Inserir decisão, concessão exata de 20 no ledger, projeções e auditoria na mesma transação.
+- **Concorrência/idempotência:** bloquear a conta estável do evento; uma única decisão e concessão inicial por evento. Mesma chave/conteúdo retorna resultado original; chave repetida com conteúdo divergente retorna conflito.
+- **Não aceitar:** `ready=true`, quantidade, ator, revisão, digest, status de QA ou identidade enviados pelo navegador como autoridade. Não usar tarefa genérica concluída como evidência.
+- **Limites:** CAP-06 não libera o restante do pacote; não permite autoaprovação QA nem fabricação/edição das evidências. QA de protótipo não comprova produção real.
+- **Estado:** proposta documental, não implementada. CAP-23/D-07, governança CAP-22/CAP-06, independência de atores, digest/revisão, suíte mínima e ambientes elegíveis permanecem pendentes. Não criar RPC/grant/migration antes das aprovações.
 
 ### F-13 — staff_confirm_balance_payment_and_release_quota(...)
 
