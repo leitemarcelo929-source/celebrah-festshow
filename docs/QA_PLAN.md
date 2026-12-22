@@ -137,3 +137,19 @@ A revisão `docs/PAINEL_CLIENTE_LEDGER_COMPENSATION_IDEMPOTENCY_REVIEW.md` prop�
 - Reconciliação deve comparar snapshots, concessões, consumos, compensações e projeções.
 
 Os cenários de compensação dependem de D-03/D-04; não autorizam implementação ou ativação. INT-04 e INT-05 permanecem abertos.
+
+
+## Testes adicionais de separação de domínios — 22/12/2026
+
+Propostos, ainda pendentes de implementação e execução; não integram os 90 históricos, 26 D-02/D-05 nem os 19 testes LEDGER/IDEMP/RECON:
+
+- DOMAIN-01: tentativa de inserir `adjustment` ou `refund` no ledger de concessões é rejeitada.
+- DOMAIN-02: concessão sem `quota_contract_id` tipado é rejeitada.
+- DOMAIN-03: liberação final sem evento financeiro do mesmo pedido/snapshot é rejeitada.
+- DOMAIN-04: compensação de consumo não aumenta `released_total` nem altera snapshot contratado.
+- DOMAIN-05: adicional comercial exige snapshot/pedido próprio e não pode usar a rota de compensação.
+- DOMAIN-06: correção de projeção não cria ledger, snapshot ou quota.
+- DOMAIN-07: CAP-10 não autoriza compensação sem referência ao consumo original e sem D-03/D-04 aprovadas.
+- DOMAIN-08: CAP-10 não pode ser usada para corrigir recebimento financeiro; correção financeira tem trilha própria.
+
+Esses oito cenários são gates documentais e não autorizam implementação. A renomeação CAP-10 continua proposta.
