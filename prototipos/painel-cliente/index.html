@@ -30,6 +30,7 @@ footer{text-align:center;padding:28px 16px;color:var(--muted);font-size:11px}
 <div class="card"><div class="metric-label">Pessoas nos grupos</div><div class="metric" id="people">—</div><div class="small">Pessoas, não convites</div></div>
 <div class="card"><div class="metric-label">Presenças confirmadas</div><div class="metric" id="confirmed">—</div><div class="small" id="pendingText">—</div></div>
 </section>
+<div class="notice" id="quotaGate" role="status">Carregando situação da liberação de convites…</div>
 <section class="layout">
 <div class="panel">
 <div class="panel-head"><div><h2>Lista de convites</h2><p class="small">Compartilhe cada convite pelo WhatsApp e confirme o compartilhamento. Rascunhos não consomem a cota.</p></div><button id="newBtn">+ Novo convite</button></div>
@@ -55,7 +56,7 @@ footer{text-align:center;padding:28px 16px;color:var(--muted);font-size:11px}
 </main>
 <footer>CELEBRAH FESTSHOW · Protótipo navegável para validação interna. Não utilizar com clientes nem inserir dados pessoais reais.</footer>
 <script>
-const QUOTA=120, KEY="celebrah_painel_cliente_demo_v1";
+const QUOTA=120, INITIAL_RELEASE=20, RELEASED_QUOTA=Math.min(QUOTA,Math.max(0,Number(window.CELEBRAH_DEMO_RELEASED_QUOTA??INITIAL_RELEASE))), KEY="celebrah_painel_cliente_demo_v1";
 const seed=[
 {id:1,name:"Família Silva",phone:"(00) 00000-0001",count:4,rsvp:"yes",delivery:"sent"},
 {id:2,name:"Ana Exemplo",phone:"(00) 00000-0002",count:1,rsvp:"pending",delivery:"sent"},
@@ -74,7 +75,7 @@ const used=guests.filter(g=>g.delivery==="sent").length;
 const people=guests.reduce((s,g)=>s+Number(g.count),0);
 const yes=guests.filter(g=>g.delivery==="sent"&&g.rsvp==="yes").reduce((s,g)=>s+Number(g.count),0);
 const pending=guests.filter(g=>g.delivery==="sent"&&g.rsvp==="pending").length;
-$("remaining").textContent=Math.max(0,QUOTA-used);$("quota").textContent=QUOTA;$("used").textContent=used;$("people").textContent=people;$("confirmed").textContent=yes;$("pendingText").textContent=pending+" convites aguardando resposta";$("bar").style.width=Math.min(100,used/QUOTA*100)+"%";$("usage").textContent=used+" de "+QUOTA+" convites enviados";
+$("remaining").textContent=Math.max(0,RELEASED_QUOTA-used);$("quota").textContent=QUOTA;$("used").textContent=used;$("people").textContent=people;$("confirmed").textContent=yes;$("pendingText").textContent=pending+" convites aguardando resposta";$("bar").style.width=Math.min(100,used/Math.max(1,RELEASED_QUOTA)*100)+"%";$("usage").textContent=used+" de "+RELEASED_QUOTA+" convites liberados utilizados";$("quotaGate").textContent=RELEASED_QUOTA===QUOTA?"Quota completa liberada pela equipe CELEBRAH. Você pode compartilhar os convites disponíveis.":(used>=RELEASED_QUOTA?"Os 20 convites iniciais foram utilizados. Novos compartilhamentos aguardam a confirmação do saldo pela equipe CELEBRAH. Seus rascunhos e convidados continuam preservados.":"Você tem 20 convites iniciais liberados. Após utilizá-los, novos compartilhamentos ficarão bloqueados até a equipe CELEBRAH confirmar a quitação do saldo.");
 $("newBtn").disabled=false;
 $("guestRows").innerHTML=guests.map(g=>'<tr><td><strong>'+esc(g.name)+'</strong></td><td>'+esc(g.phone||"—")+'</td><td>'+g.count+'</td><td><span class="status '+g.delivery+'">'+deliveryLabels[g.delivery]+'</span></td><td><span class="status '+g.rsvp+'">'+labels[g.rsvp]+'</span></td><td><div class="actions"><button class="linkbtn" onclick="editGuest('+g.id+')">Editar</button>'+(g.delivery==="draft"?'<button class="linkbtn" onclick="shareGuest('+g.id+')">Compartilhar</button>':'<span class="small">Compartilhamento confirmado</span>')+(g.delivery==="draft"?'<button class="linkbtn" onclick="deleteGuest('+g.id+')">Excluir</button>':'')+'</div></td></tr>').join("");
 $("empty").hidden=guests.length>0;
@@ -87,7 +88,7 @@ $("guestForm").onsubmit=e=>{e.preventDefault();const id=Number($("editId").value
 if(id){const g=guests.find(x=>x.id===id);if(g)Object.assign(g,{name,phone:$("phone").value.trim(),count,rsvp:$("rsvp").value})}
 else{guests.push({id:nextId++,name,phone:$("phone").value.trim(),count,rsvp:$("rsvp").value,delivery:"draft"})}
 save();resetForm()};
-window.shareGuest=id=>{const g=guests.find(x=>x.id===id);if(!g||g.delivery!=="draft")return;if(guests.filter(x=>x.delivery==="sent").length>=QUOTA)return alert("A cota de convites enviados foi atingida. A ampliação depende de atualização do contrato pela CELEBRAH.");const msg="Olá, "+g.name+"! Você está convidado(a) para nossa festa. Acesse o convite: [LINK DO CONVITE]";const digits=g.phone?g.phone.replace(/\D/g,""):"";const waPhone=(digits.length===10||digits.length===11)?"55"+digits:digits;const popup=window.open("https://wa.me/"+waPhone+"?text="+encodeURIComponent(msg),"_blank");if(!popup)return alert("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups e tente novamente.");popup.opener=null;if(confirm("Depois de compartilhar a mensagem no WhatsApp, confirme para registrar este convite como compartilhado. A confirmação não comprova entrega da mensagem.")){g.delivery="sent";save()}};
+window.shareGuest=id=>{const g=guests.find(x=>x.id===id);if(!g||g.delivery!=="draft")return;if(guests.filter(x=>x.delivery==="sent").length>=RELEASED_QUOTA)return alert(RELEASED_QUOTA<QUOTA?"Os 20 convites iniciais foram utilizados. Aguarde a confirmação do saldo pela equipe CELEBRAH. Seu rascunho foi preservado.":"A quota total contratada foi utilizada. Entre em contato com a CELEBRAH para avaliar uma ampliação autorizada.");const msg="Olá, "+g.name+"! Você está convidado(a) para nossa festa. Acesse o convite: [LINK DO CONVITE]";const digits=g.phone?g.phone.replace(/\D/g,""):"";const waPhone=(digits.length===10||digits.length===11)?"55"+digits:digits;const popup=window.open("https://wa.me/"+waPhone+"?text="+encodeURIComponent(msg),"_blank");if(!popup)return alert("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups e tente novamente.");popup.opener=null;if(confirm("Depois de compartilhar a mensagem no WhatsApp, confirme para registrar este convite como compartilhado. A confirmação não comprova entrega da mensagem.")){g.delivery="sent";save()}};
 
 window.editGuest=id=>{const g=guests.find(x=>x.id===id);if(!g)return;$("editId").value=id;$("guestName").value=g.name;$("phone").value=g.phone;$("count").value=g.count;$("rsvp").value=g.rsvp;$("formTitle").textContent="Editar convite";$("saveBtn").textContent="Salvar alterações";$("guestName").focus()};
 window.deleteGuest=id=>{const g=guests.find(x=>x.id===id);if(!g)return;if(g.delivery!=="draft"){alert("Convites já enviados não podem ser excluídos pelo contratante. A equipe CELEBRAH deverá tratar qualquer correção com registro e autorização.");return}if(confirm("Excluir este rascunho? Como ainda não foi enviado, ele não consome cota.")){guests=guests.filter(x=>x.id!==id);save();if(Number($("editId").value)===id)resetForm()}};
