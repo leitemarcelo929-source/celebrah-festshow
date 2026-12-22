@@ -43,8 +43,8 @@ Se uma operação precisar bloquear mais de uma conta, adquirir os locks em orde
 ## 4. Idempotência e unicidade
 
 - Sinal: chave única por pedido e marco `deposit_received`.
-- Tranche inicial: chave única por pedido/evento e origem `initial-20`.
-- Quitação: chave única por pedido e marco `balance_confirmed`; a concessão final usa origem `final-balance-release`.
+- Brinde/liberação inicial: chave única por evento e origem `initial-20`; não pode ser criada novamente em pedido adicional.
+- Quitação: chave única por pedido e marco `balance_confirmed`; a liberação final considera o saldo agregado do evento, sem duplicar quantidades já liberadas.
 - Consumo: chave idempotente por operação e restrição que impeça um segundo consumo inicial do mesmo convidado/grupo no mesmo evento.
 - Reenvio: evento próprio, sem criar novo consumo.
 - Repetição com a mesma chave e mesmo conteúdo retorna o resultado já registrado.
@@ -69,7 +69,7 @@ Regras:
 - A liberação final nunca pode ser negativa e nunca pode ultrapassar `event_contracted_total`, agregado de todos os pedidos válidos do evento.
 - Rascunhos não entram em `consumed_total`.
 - Um grupo/família é um convite; `party_size` é número de pessoas e não multiplica o consumo.
-- A fonte contábil é o ledger. Projeções são caches/visões controladas, reconciliáveis com o histórico.
+- A fonte contábil é o ledger. Projeções são caches/visões controladas, reconciliáveis com o histórico. A conta bloqueável e o cálculo do saldo são por evento, não por pedido isolado.
 
 ## 6. Autorização e RLS
 
@@ -162,7 +162,7 @@ A tabela de operações acima não autoriza implementar consumo/reenvio agora. D
 - não ativar reenvio ou revogação com efeitos de quota;
 - manter o protótipo identificado como demonstração, sem alegar persistência real.
 
-A fundação de contrato, pagamento, conta de lock, ledger de concessões e vínculo de acesso pode ser construída separadamente, com testes de RLS e privilégios.
+A fundação de contratos por pedido, pagamentos, conta de lock agregada por evento, ledger de concessões e vínculo de acesso pode ser construída separadamente, com testes de RLS e privilégios.
 
 
 **Pré-condição de quitação final:** os 20 convites iniciais devem estar totalmente consumidos, conforme o marco que vier a ser aprovado em D-02. Enquanto D-02 não estiver aprovada e implementada, a confirmação de saldo não pode ser ativada.
