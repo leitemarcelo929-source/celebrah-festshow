@@ -104,10 +104,10 @@ Na contratação inicial, os 20 de brinde são adicionais aos 100 contratados, f
 
 Para evitar sinais ambíguos no ledger:
 
-- Concessões: quantidades positivas, com origem identificada: contratação inicial (+100), brinde único do evento (+20) e compras adicionais (+30/+50/+100); o brinde tem unicidade por evento.
+- Contratação: registrar em `invite_quota_contracts` o que foi comprado em cada pedido, separando base, brinde e adicionais.\n- Ledger: registrar somente concessões efetivamente liberadas, nunca quantidades apenas contratadas ou ainda bloqueadas. A tranche inicial é +20 uma única vez por evento; a quitação do pedido inicial libera os 100 restantes; cada pedido adicional libera somente sua quantidade após confirmação do pagamento daquele próprio pedido.
 - Consumo: evento de consumo de uma unidade, separado das concessões.
 - Compensação: lançamento positivo de crédito, sempre referenciando um consumo anterior e exigindo autorização.
-- Saldo disponível = soma das concessões válidas + compensações válidas − quantidade de consumos válidos não compensados.
+- Saldo disponível = soma das concessões efetivamente liberadas + compensações válidas − quantidade de consumos válidos não compensados. A conta de leitura/lock é agregada por evento, mas pagamentos e concessões mantêm vínculo ao pedido de origem.
 
 Cada evento deve ter origem, ator, timestamp, pedido/evento e chave idempotente. A compensação não apaga nem altera o consumo original.
 
