@@ -269,7 +269,7 @@ As funções devem devolver erros previsíveis, sem SQL interno, nomes de tabela
 
 A implementação SQL deve aguardar a definição formal destes pontos:
 
-1. **Marco comercial para liberar quota:** pagamento integral, sinal/entrada ou outro evento contratual.
+1. **Marco comercial para liberar quota:** resolvido em 22/12/2026. Sinal autoriza produção; 20 convites iniciais após convite e painel prontos; o restante somente após confirmação administrativa da quitação do saldo. A função administrativa está especificada na seção 7A.
 2. **Ação que consome:** recomendação técnica é confirmação explícita de compartilhamento pelo cliente/operador após abrir o WhatsApp; não é confirmação de entrega.
 3. **Restituição:** recomendação é não devolver automaticamente em revogação; somente ajuste administrativo auditado.
 4. **Conta de acesso:** recomendação é provisionamento pela CELEBRAH após validar identidade, sem cadastro público aberto.
