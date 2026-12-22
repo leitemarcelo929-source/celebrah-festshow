@@ -112,8 +112,8 @@ Não somar rascunhos no total de enviados nem confundir convites com pessoas.
 
 Não criar ainda; os nomes e normalização serão definidos no desenho SQL:
 - **event_client_access**: identidade autenticada, pedido, evento, estado do acesso e datas.
-- **invite_quota_ledger**: ledger append-only de concessões (base, bônus, blocos) e compensações autorizadas, com origem/ator/referência idempotente.
-- **invite_quota_accounts**: uma linha estável por evento (tenant + event) para agregar todos os pedidos e serializar consumo e ajustes concorrentes; não é fonte contábil do saldo.
+- **invite_quota_contracts**: snapshot imutável da quantidade contratada em cada pedido/evento, separando base, brinde único e adicionais.\n- **invite_quota_ledger**: ledger append-only somente de concessões efetivamente liberadas e compensações autorizadas; cada lançamento preserva o pedido/evento de origem e chave idempotente.
+- **invite_quota_accounts**: uma linha estável por evento (tenant + event), sem `order_id`, para agregar todos os pedidos e serializar operações concorrentes; não é fonte contábil do saldo. Elegibilidade de liberação é verificada por pedido.
 - **invite_delivery_events**: histórico append-only de envio, reenvio, revogação e correção, com ator, motivo, idempotência.
 - **guest delivery projection**: estado atual do destinatário/grupo, associado ao evento e ao entitlement.
 
@@ -208,6 +208,6 @@ Para evitar que a cota total seja interpretada como saldo imediatamente utilizá
 - `consumed_total`: convites com compartilhamento inicial confirmado e consumo válido.
 - `available_to_send`: `released_total - consumed_total`, nunca negativo.
 
-A primeira concessão é exatamente 20 quando a equipe confirma que convite e painel estão prontos. A parcela final é `contracted_total - 20` e só é liberada após a equipe com permissão financeira registrar a quitação do saldo. O frontend recebe os valores de leitura; não envia valores para conceder ou alterar quota.
+A primeira concessão é exatamente 20 quando a equipe confirma que convite e painel estão prontos. A parcela final do pedido inicial é calculada a partir do snapshot inicial menos o que já foi liberado (no pacote padrão, 100 restantes após a tranche de 20). Cada pedido adicional só libera sua própria quantidade quando o pagamento daquele pedido for confirmado pela equipe; quitar o pedido inicial não libera adicionais ainda não pagos. O frontend recebe os valores de leitura; não envia valores para conceder ou alterar quota.
 
 **Precedência:** este contrato substitui qualquer leitura dos trechos anteriores que pudesse sugerir que base, bônus e blocos ficam integralmente disponíveis antes da confirmação administrativa do saldo. O total contratado pode ser exibido como informação, mas o indicador de saldo utilizável deve refletir apenas `available_to_send`.
