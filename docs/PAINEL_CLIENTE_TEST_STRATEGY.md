@@ -24,7 +24,8 @@ Preparar em ambiente descartável:
 - Evento/pedido B1 em tenant B, com contratante B1.
 - Usuário sem vínculo, usuário suspenso e operador interno com papel definido.
 - Pedido A1 confirmado, pedido A2 pendente e pedido B1 confirmado.
-- Entitlement A1: 100 base + 20 bônus único; entitlement B1 com 100 base.
+- Pedido A1: quota contratada de 120 (100 base + Meta CELEBRAH +20), com apenas 20 liberados na etapa inicial; os 100 restantes permanecem contratados, mas bloqueados até quitação administrativa.
+- Pedido B1: quota contratada sintética independente, também com liberação inicial de 20; saldo e eventos nunca podem cruzar entre A1 e B1.
 - Convidados de A1: grupo de 4 pessoas em rascunho, grupo de 1 pessoa em rascunho e grupo enviado para cenário de histórico.
 - Cotas e estados devem ser preparados por operações autorizadas de teste, nunca por payload do contratante.
 
@@ -34,10 +35,14 @@ Os identificadores concretos serão definidos quando o desenho SQL e os nomes fi
 
 | ID | Cenário | Preparação / ação | Resultado obrigatório |
 |---|---|---|---|
-| DB-01 | Pedido pendente | Tentar liberar entitlement para pedido não confirmado | Nenhuma cota fica disponível |
-| DB-02 | Cota base | Confirmar pedido elegível | Uma concessão base de 100, vinculada ao pedido/evento |
-| DB-03 | Bônus único | Processar elegibilidade duas vezes | Apenas uma concessão +20 para o mesmo pedido |
-| DB-04 | Blocos adicionais | Conceder +30, +50 e +100 por ator autorizado | Saldo soma os blocos; cada concessão tem origem e ator |
+| DB-01 | Pedido sem sinal/produção não autorizada | Tentar liberar a tranche inicial | Nenhuma cota fica disponível |
+| DB-02 | Liberação inicial após prontidão | Equipe marca convite e painel prontos para pedido elegível com quota contratada de 120 | Ledger recebe exatamente 20; 100 permanecem contratados, mas bloqueados |
+| DB-03 | Idempotência da tranche inicial | Repetir a operação de liberação inicial, inclusive em paralelo | Apenas uma concessão inicial de 20 para o pedido/evento |
+| DB-04 | Quitação administrativa do saldo | Ator com capability financeira confirma saldo após consumo dos 20 | Liberação final = quota contratada menos quota já liberada; no exemplo, +100, sem duplicação |
+| DB-04A | Confirmação de saldo não autorizada | Cliente ou funcionário sem capability financeira tenta confirmar | Operação recusada; pagamento, ledger e projeções permanecem inalterados |
+| DB-04B | Confirmação repetida/concorrrente | Repetir confirmação administrativa com a mesma chave ou em paralelo | Uma confirmação financeira e uma única liberação final |
+| DB-04C | Pedido com quota inferior a 20 | Tentar provisionar tranche inicial | Operação bloqueada para revisão comercial; não conceder mais que o contratado |
+| DB-04D | Blocos adicionais contratados | Incluir +30, +50 ou +100 no total contratado e quitar saldo | Blocos entram no cálculo final somente se efetivamente contratados e autorizados |
 | DB-05 | Cliente forja quantidade | Enviar campo de cota/total no payload | Valor é ignorado ou requisição recusada; ledger não muda |
 | DB-06 | Rascunho | Criar e editar grupo de 4 pessoas | Consumo zero; pessoas cadastradas aumentam em 4 |
 | DB-07 | Envio | Confirmar envio de um grupo | Um consumo; saldo reduz em 1 |
@@ -107,7 +112,7 @@ Critério de aprovação: repetir cada cenário concorrente pelo menos 20 vezes 
 O repositório atual possui entidades centrais como `orders`, `events` e `guests`, além de RLS multi-tenant, mas ainda não possui o contrato físico aprovado para:
 
 - vínculo autenticado contratante ↔ pedido/evento;
-- concessões e estornos de cota;
+- concessões, liberação faseada (20 iniciais + saldo após quitação) e estornos de cota;
 - eventos de envio/reenvio/revogação;
 - função transacional e idempotente de confirmação;
 - definição final de “enviado” no fluxo do cliente.
