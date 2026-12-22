@@ -63,3 +63,18 @@ Os testes abaixo ainda precisam ser implementados no backend e no painel adminis
 - O botão por convidado abre uma mensagem personalizada com o nome e o telefone informado; a confirmação posterior registra a declaração do contratante, não a entrega técnica pelo WhatsApp.
 - WA-04 verifica que números brasileiros locais com 10 ou 11 dígitos recebem o código de país 55; números já internacionais permanecem sem prefixo adicional.
 - Não inserir nomes, telefones ou qualquer dado pessoal real.
+
+
+### Casos complementares da regra faseada
+
+| ID | Cenário | Resultado esperado | Estado |
+|---|---|---|---|
+| PAY-11 | Registrar sinal recebido | Autoriza produção; saldo liberado ao cliente permanece zero | A implementar |
+| PAY-12 | Equipe marca convite e painel prontos | Concede 20 convites iniciais uma única vez | A implementar |
+| PAY-13 | Contratante tenta editar pagamento ou estágio | Acesso negado; nenhuma concessão criada | A implementar |
+| PAY-14 | Após bloqueio, cliente abre/edita rascunho | Rascunho e dados são preservados; compartilhamento continua bloqueado | A implementar |
+| PAY-15 | Operador financeiro confirma quitação duas vezes | Restante é liberado uma única vez; segunda chamada é idempotente | A implementar |
+| PAY-16 | Duas sessões tentam consumir o 20º crédito | Apenas uma confirmação vence; saldo não fica negativo | A implementar |
+| PAY-17 | Um evento tem blocos adicionais contratados | Parcela final inclui exatamente os blocos autorizados no pedido | A implementar |
+| PAY-18 | Dois pedidos/eventos diferentes usam o mesmo fluxo | Saldos, pagamentos e auditoria permanecem isolados | A implementar |
+
