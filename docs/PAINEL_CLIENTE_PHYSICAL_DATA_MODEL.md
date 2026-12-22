@@ -67,7 +67,7 @@ Ledger append-only **exclusivo de concessões de quota efetivamente liberadas**.
 | `quantity` | integer NOT NULL | quantidade positiva efetivamente liberada |
 | `source_key` | text NOT NULL | origem determinística, única por evento/snapshot/marco |
 | `payment_event_id` | uuid nullable | obrigatório para liberação final/adicional; deve apontar para quitação válida do mesmo pedido |
-| `release_evidence_id` | uuid/text lógico | evidência interna de prontidão/sinal para tranche inicial; entidade/FK final pendente de especificação |
+| `quota_release_decision_id` | uuid NOT NULL para `initial_release` | FK tipada para decisão CAP-06 que referencia sinal e ambas as evidências de prontidão; não usar uma evidência isolada como prova do gate completo |
 | `created_by` | uuid nullable | ator interno responsável pela operação; identidade técnica não substitui o ator humano |
 | `created_at` | timestamptz | timestamp do banco, imutável |
 
@@ -439,3 +439,35 @@ Esta seção resolve a divergência entre a definição inicial da seção 2 e a
 6. Correção de projeção não cria entitlement, snapshot, concessão nem saldo novo.
 
 Esta harmonização é documental. O desenho final das constraints/FKs depende da validação do schema completo e da definição da entidade de evidência de prontidão. D-03/D-04 e governança das capabilities permanecem pendentes.
+
+
+## 14. Entidades propostas para evidência de prontidão e decisão CAP-06 — 22/12/2026
+
+A especificação detalhada está em `docs/PAINEL_CLIENTE_INITIAL_RELEASE_READINESS_CONTRACT.md`. O modelo físico passa a distinguir duas entidades lógicas:
+
+### 14.1 `event_readiness_evidence` — histórico append-only
+
+Registra uma avaliação individual, com:
+- escopo composto tenant/evento/pedido/snapshot;
+- `milestone_code` restrito a `invitation_ready` ou `client_panel_ready`;
+- resultado aprovado/reprovado;
+- revisão e digest verificável do artefato;
+- ambiente explicitamente identificado;
+- para QA do painel, suíte/versão e referência do resultado;
+- ator e capability derivados/validados no servidor;
+- timestamp de banco, idempotência e correlação.
+
+CAP-05 registra prontidão do convite; CAP-23 (proposta, ainda pendente D-07) registra QA do painel. Não aceitar `ready=true` como prova e não usar `production_tasks` isoladamente.
+
+### 14.2 `quota_release_decisions` — decisão append-only da tranche inicial
+
+Registra a decisão CAP-06 e referencia, por FKs tipadas:
+- evento financeiro `deposit_received` do pedido inicial;
+- evidência aprovada/vigente de convite;
+- evidência QA aprovada/vigente do painel;
+- snapshot inicial;
+- ator CAP-06, timestamp, quantidade fixa 20 e chave idempotente.
+
+A decisão e a concessão de 20 no ledger, projeções e auditoria devem ser atômicas. O ledger de concessões referencia a decisão por `quota_release_decision_id` para `initial_release`. A parcela final após quitação continua apontando para o snapshot e evento financeiro correspondentes.
+
+**Pendências:** confirmar a escolha destas entidades e suas constraints; definir digest/revisão, suíte de testes e ambientes aceitos; aprovar D-07/CAP-23 e governança CAP-22/CAP-06. Não é schema aprovado e não autoriza migrations ou grants.
