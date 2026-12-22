@@ -40,6 +40,19 @@ Vincula uma identidade autenticada ao pedido e ao evento que ela pode administra
 
 **Autorização:** políticas de leitura devem exigir `auth.uid() = user_id` e status ativo. Toda consulta/mutação ainda valida o vínculo dentro do banco/função. Não criar policy que permita acesso a todos os registros do tenant.
 
+## 1B. Liberação faseada da quota e confirmação administrativa de pagamento
+
+A conta de quota deve distinguir o estágio comercial e a quantidade liberada. O sinal autoriza a produção, mas não libera a quota completa. Depois que convite e painel estiverem prontos, a equipe CELEBRAH provisiona a primeira tranche de 20. Ao consumir a tranche, o envio é bloqueado até a equipe registrar a quitação do saldo.
+
+Campos lógicos a contemplar no modelo (nomes finais sujeitos à revisão SQL):
+- `release_stage`: `production_authorized`, `trial_20_available`, `trial_exhausted`, `balance_paid`, `full_quota_available`;
+- `trial_quota`: 20, concedida uma única vez por pedido/evento;
+- `balance_payment_confirmed_at`, `balance_payment_confirmed_by`: somente por ação administrativa autorizada;
+- `balance_payment_reference`: identificador/observação mínima, sem dados bancários sensíveis;
+- `full_quota_released_at`, `full_quota_released_by`: auditoria da liberação final.
+
+A confirmação administrativa deve ser transacional e idempotente: validar papel interno com permissão financeira; validar pedido/evento e estado; registrar operador, timestamp e referência; conceder no ledger a parcela restante contratada com chave única; liberar a quota na mesma transação. Clique repetido não duplica a liberação. O cliente pode consultar etapa e saldo liberado, mas nunca alterar pagamento, estágio ou concessões. A primeira tranche de 20 integra a quota total, não é adicional.
+
 ## 2. Tabela proposta: `invite_quota_ledger`
 
 Ledger append-only de concessões e compensações. Saldo de um evento/pedido = soma das quantidades válidas de suas entradas.
