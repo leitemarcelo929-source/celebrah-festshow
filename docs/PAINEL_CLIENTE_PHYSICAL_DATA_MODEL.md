@@ -220,3 +220,20 @@ A rotina interna deve, na mesma transação: (a) bloquear a conta estável; (b) 
 ### Observação sobre o schema existente
 
 O enum atual `public.order_status` não representa sinal recebido e saldo pendente como marcos distintos. Não alterar ou reinterpretar os estados existentes por conveniência. A migration futura deverá adicionar o registro financeiro e as projeções necessárias de forma compatível, com revisão de transições, RLS, grants, funções privilegiadas e testes negativos.
+
+
+## 1D. Precedência obrigatória da liberação faseada (consolidação)
+
+Esta seção prevalece sobre qualquer trecho anterior que possa sugerir concessão imediata da base de 100, do bônus +20 ou dos blocos adicionais.
+
+- **Quota contratada** é o total calculado do pedido: 100 base + bônus Meta CELEBRAH +20 quando elegível + blocos adicionais efetivamente contratados.
+- **Quota liberada** é a parcela que o cliente pode consumir naquele estágio. Não é sinônimo de quota contratada.
+- Na etapa inicial, o ledger recebe uma concessão de exatamente **20** com origem própria e chave idempotente, somente depois de a equipe marcar convite e painel como prontos.
+- A parcela restante é calculada no servidor como `quota_contratada - 20` e só é concedida após confirmação administrativa da quitação do saldo. Não inserir antecipadamente concessões de base, bônus ou blocos que tornem essa parcela consumível antes da confirmação.
+- A projeção de saldo deve distinguir `contracted_total`, `released_total`, `consumed_total` e `available_to_send`. A fonte contábil continua sendo o ledger; projeções não podem ser editadas pelo cliente.
+- Se o total contratado for menor que 20, bloquear a liberação inicial e exigir validação comercial; não conceder mais que o contratado.
+- A função de consumo bloqueia quando `available_to_send = 0`, mesmo que exista quota contratada ainda não liberada.
+- A confirmação do saldo não pode conceder duas vezes a parcela final, inclusive sob chamadas concorrentes. A concessão inicial e a final usam origens/chaves distintas e únicas por pedido/evento.
+- O estado do pedido em `orders.status` não substitui os marcos financeiros e operacionais explícitos.
+
+Este ajuste é de especificação. Nenhuma migration ou alteração de banco foi criada/aplicada por esta consolidação.
