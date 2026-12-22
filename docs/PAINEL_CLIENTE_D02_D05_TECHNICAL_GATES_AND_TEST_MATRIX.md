@@ -132,3 +132,19 @@ Todos os casos abaixo são **propostos, pendentes de implementação e execuçã
 | RECON-02 | Divergência ou saldo negativo | Bloqueia nova operação mutável e gera alerta auditável | QA |
 
 **Gates preservados:** LEDGER-04 a LEDGER-10 dependem de D-03/D-04. Nenhum cenário autoriza compensação, ajuste de quota ou consumo real. A política de compensação parcial ainda precisa de decisão comercial.
+
+
+## 8. Testes de separação de domínios — 22/12/2026
+
+Propostos, pendentes de implementação e execução. Não integram os 90 testes históricos, os 26 cenários D-02/D-05 ou os 19 cenários LEDGER/IDEMP/RECON.
+
+- DOMAIN-01: `adjustment` ou `refund` genérico não pode ser inserido no ledger de concessões.
+- DOMAIN-02: concessão sem `quota_contract_id` tipado é rejeitada.
+- DOMAIN-03: liberação final sem evento financeiro do mesmo pedido/snapshot é rejeitada.
+- DOMAIN-04: compensação de consumo não aumenta `released_total` nem altera snapshot contratado.
+- DOMAIN-05: adicional comercial exige pedido/snapshot próprio e não pode usar a rota de compensação.
+- DOMAIN-06: correção de projeção não cria ledger, snapshot ou quota.
+- DOMAIN-07: CAP-10 não autoriza compensação sem consumo original referenciado e sem D-03/D-04 aprovadas.
+- DOMAIN-08: CAP-10 não pode corrigir recebimento financeiro; correção financeira segue trilha própria.
+
+A proposta de renomeação CAP-10 para `quota.compensate_consumption` permanece pendente de aprovação. Nenhum cenário autoriza implementação.
