@@ -10,8 +10,11 @@
 4. [Funções e permissões](PAINEL_CLIENTE_FUNCTIONS_AND_PERMISSIONS.md) — define contratos de funções, autorização, grants, RLS e operações internas.
 5. [Plano de testes do portal](PAINEL_CLIENTE_TEST_STRATEGY.md) e [QA do portal](PAINEL_CLIENTE_QA.md) — cenários de isolamento, idempotência, concorrência e fluxos completos.
 6. [Especificação de provisionamento](PROVISIONING_SPEC.md) — regras de criação segura de contas e memberships da equipe.
-7. [Desenho transacional de pagamentos e quota](PAINEL_CLIENTE_PAYMENT_QUOTA_TRANSACTION_DESIGN.md) — locks, idempotência, ledger, liberação inicial de 20 e liberação final após quitação.
-8. [Especificação financeira do painel interno](PAINEL_INTERNO_FINANCE_QUOTA_SPEC.md) — capacidades administrativas, histórico financeiro e controles de liberação.
+7. [Provisionamento reutilizável de projetos de festa](CLIENT_EVENT_PROVISIONING_SPEC.md) — fluxo repetível para criar um painel independente por pedido/evento sem reconstruir a plataforma.
+8. [Desenho transacional de pagamentos e quota](PAINEL_CLIENTE_PAYMENT_QUOTA_TRANSACTION_DESIGN.md) — locks, idempotência, ledger, liberação inicial de 20 e liberação final após quitação.
+9. [Especificação financeira do painel interno](PAINEL_INTERNO_FINANCE_QUOTA_SPEC.md) — capacidades administrativas, histórico financeiro e controles de liberação.
+10. [Desenho transacional de pagamentos e quota](PAINEL_CLIENTE_PAYMENT_QUOTA_TRANSACTION_DESIGN.md) — locks, idempotência, ledger, liberação inicial de 20 e liberação final após quitação.
+11. [Especificação financeira do painel interno](PAINEL_INTERNO_FINANCE_QUOTA_SPEC.md) — capacidades administrativas, histórico financeiro e controles de liberação.
 
 ## Correção de continuidade
 
