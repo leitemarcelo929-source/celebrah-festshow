@@ -75,6 +75,30 @@ Compras adicionais feitas depois da contratação inicial não recriam o direito
 
 **Regra de ouro:** um único brinde de 20 por evento; toda compra adicional aumenta apenas a quantidade efetivamente comprada. Os adicionais padrão são 30, 50 e 100; volumes maiores ou necessidades especiais passam por negociação personalizada para chegar a um valor justo.
 
+## 6A. Formação do preço dos convites adicionais — regra aprovada em 22/12/2026
+
+O preço de cada adicional parte do valor do pacote inicial contratado para aquele evento, dividido por **100 convites contratados**. Os 20 convites de brinde não entram no divisor nem reduzem o valor unitário.
+
+**Valor unitário de referência:** preço do pacote inicial ÷ 100.
+
+Aplicar o fator correspondente ao bloco adicional sobre o valor bruto calculado:
+
+| Bloco adicional | Fator aplicado ao valor unitário | Desconto efetivo |
+|---|---:|---:|
+| +30 convites | 100% | 0% |
+| +50 convites | 85% | 15% |
+| +100 convites | 70% | 30% |
+
+**Fórmula:** preço adicional = (preço do pacote inicial ÷ 100) × quantidade adicional × fator do bloco.
+
+Exemplo ilustrativo com pacote inicial de R$ 139,90:
+- Valor unitário: R$ 139,90 ÷ 100 = R$ 1,399.
+- +30: R$ 1,399 × 30 × 100% = **R$ 41,97**.
+- +50: R$ 1,399 × 50 × 85% = **R$ 59,46**.
+- +100: R$ 1,399 × 100 × 70% = **R$ 97,93**.
+
+Calcular com a precisão decimal disponível e arredondar o total final para centavos. O fator é aplicado ao bloco comprado; não é desconto acumulado por compras anteriores. Cada bloco adicional contratado é somado à cota do evento, sem novo brinde. Para volumes muito grandes ou fora dos blocos padrão, elaborar proposta personalizada e negociar valor justo, sem aplicar automaticamente a tabela.
+
 ## 7. Segurança e auditoria
 
 O cliente pode consultar a composição e o saldo, mas não pode alterar quantidades, inserir brindes, confirmar pagamentos ou liberar créditos. O servidor calcula e grava os valores; o ledger é append-only; ajustes exigem autorização e motivo. Testes devem incluir compras adicionais em pedidos separados para o mesmo evento e chamadas concorrentes tentando conceder o brinde mais de uma vez.
