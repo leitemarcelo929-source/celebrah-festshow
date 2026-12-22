@@ -23,7 +23,7 @@ Esta matriz cruza funções previstas com a capability interna necessária. Ela 
 | F-05 `client_confirm_share()` | Contratante/equipe | Nenhuma capability interna para contratante; equipe precisaria `share.confirm` | Evento + convidado | **Bloqueada por D-02** |
 | F-06 `client_request_resend()` | Contratante/equipe | Nenhuma capability interna para contratante; equipe precisaria `share.resend` | Evento + convidado | **Bloqueada por D-02** |
 | F-07 `staff_revoke_share()` | Equipe CELEBRAH | `share.revoke` (CAP-11) | Evento + convidado | **Bloqueada por D-03/D-05** |
-| F-08 `staff_adjust_invite_quota()` | Equipe CELEBRAH | `quota.adjust` (CAP-10) | Evento + pedido + lançamento original | **Bloqueada por D-03/D-04** |
+| F-08 `staff_adjust_invite_quota()` | Equipe CELEBRAH | `quota.compensate_consumption` (CAP-10, proposta de renomeação) | Evento + pedido + lançamento original | **Bloqueada por D-03/D-04** |
 | F-09 `staff_provision_event_access()` | Equipe CELEBRAH | `client_access.provision` (CAP-12) | Pedido + evento + usuário verificado | **Bloqueada por D-06** |
 | F-10 `staff_revoke_event_access()` | Equipe CELEBRAH | `client_access.revoke` (CAP-13) | Pedido + evento + usuário | Proposta; precisa política de revogação e fluxo aprovado |
 | F-11 `staff_record_deposit_and_authorize_production()` | Equipe financeira/comercial designada | `payment.record_deposit` (CAP-07) | Pedido | Proposta; grant explícito e auditoria obrigatórios |
@@ -53,7 +53,7 @@ Esta matriz cruza funções previstas com a capability interna necessária. Ela 
 | Liberar 20 iniciais | `quota.release_initial` (CAP-06) | Sinal registrado; convite e painel prontos; quota elegível | Uma concessão de 20 por evento | Liberar parcela final ou duplicar bônus |
 | Confirmar saldo | `payment.confirm_balance` (CAP-08) | Pedido exato, evidência/referência mínima, estado válido | Registrar quitação | Autodeclaração do cliente; confiar só em status genérico |
 | Liberar quota do pedido quitado | `quota.release_paid_order` (CAP-09) | Decorre da confirmação CAP-08 na mesma transação | Diferença não liberada do snapshot daquele pedido | Liberar adicional não pago ou aceitar quantidade do browser |
-| Ajustar/restaurar quota | `quota.adjust` (CAP-10) | D-03/D-04 e governança aprovadas | Compensação append-only | Editar saldo ou apagar consumo |
+| Compensar consumo | `quota.compensate_consumption` (CAP-10, proposta) | D-03/D-04 e governança aprovadas; consumo original tipado | Compensação append-only fora do ledger de concessões | Aumentar `released_total`, criar quota nova ou apagar consumo |
 | Revogar compartilhamento | `share.revoke` (CAP-11) | D-03/D-05 aprovadas | Registrar revogação auditada | Restituir crédito automaticamente |
 | Provisionar acesso cliente | `client_access.provision` (CAP-12) | D-06, identidade verificada e canal seguro | Criar vínculo mínimo por evento | Membership tenant-wide ou senha em texto |
 | Revogar acesso cliente | `client_access.revoke` (CAP-13) | Motivo e vínculo exato | Bloquear acesso futuro | Apagar convidados, ledger ou histórico |
@@ -219,3 +219,13 @@ Recomenda-se separação de atores entre autor da evidência de produção, apro
 Mudança de função não amplia grants automaticamente. Desligamento/afastamento/suspeita de comprometimento deve bloquear membership e grants no banco, preservar trilha append-only e testar chamadas com sessão/JWT preexistente. Substituto recebe nova concessão, nunca cópia automática. Ver `INTERNAL_CAPABILITY_GRANT_LIFECYCLE.md`, seção 15.
 
 O modelo de ameaças `PAINEL_CLIENTE_CAPABILITY_THREAT_MODEL.md` exige testes negativos para escopo cruzado, autoelevação, grant expirado/revogado, concorrência, auditoria/ledger, RPC direta, SECURITY DEFINER/search_path e Storage. São requisitos documentais, não controles já implementados.
+
+
+## 11. Distinção de operações de quota — proposta documental
+
+- CAP-10 deixa de ser descrita como ajuste genérico e passa a ser proposta para `quota.compensate_consumption`, exclusivamente para compensar consumo original elegível, caso D-03/D-04 sejam aprovadas.
+- Compra adicional/aditivo não usa CAP-10: cria pedido/snapshot próprio e percorre CAP-08/CAP-09.
+- Reconciliação de projeção não é uma capability de concessão e não pode criar quota. Qualquer correção excepcional de dados precisa de procedimento técnico auditado próprio, ainda não especificado.
+- `quota.release_paid_order` (CAP-09) permanece system-only e consequência transacional de CAP-08, não uma permissão humana.
+
+A renomeação de CAP-10 é proposta para revisão, não aprovação de governança ou grant.
