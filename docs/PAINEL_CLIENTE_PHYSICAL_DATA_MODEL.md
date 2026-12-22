@@ -46,7 +46,7 @@ A conta de quota deve distinguir o estágio comercial e a quantidade liberada. O
 
 Campos lógicos de projeção a contemplar em `invite_quota_accounts` (nomes finais sujeitos à revisão SQL):
 - `release_stage`: `production_authorized`, `trial_20_available`, `trial_exhausted`, `balance_paid`, `full_quota_available`;
-- `trial_quota`: 20, concedida uma única vez por pedido/evento;
+- `trial_quota`: 20, concedida uma única vez por evento;
 - `balance_payment_confirmed_at` e `balance_payment_confirmed_by`: projeções derivadas do evento financeiro confirmado, nunca campos editáveis diretamente;
 - `full_quota_released_at` e `full_quota_released_by`: projeções de auditoria da liberação final.
 
@@ -73,10 +73,10 @@ Ledger append-only de concessões e compensações. Saldo de um evento/pedido = 
 **Constraints e índices:**
 - FK composta `(tenant_id, order_id, event_id)` para `orders(tenant_id, id, event_id)`; provisionamento exige pedido associado ao evento.
 - `quantity > 0`.
-- Unicidade `(order_id, source_key)` para impedir bônus/base duplicados por mesma regra.
+- Unicidade `(tenant_id, event_id, source_key)` para impedir brinde/liberação duplicada no mesmo evento, mesmo quando houver vários pedidos.
 - Índice `(tenant_id, event_id, created_at)`.
 - Proibir UPDATE/DELETE para papéis de cliente e equipe via grants/RLS; correções são novos lançamentos compensatórios.
-- A tranche inicial de 20 e a liberação final são concessões distintas, cada uma com chave idempotente única. O snapshot contratual preserva a composição 100 base +20 Meta + blocos; não criar créditos individuais de base/bônus/blocos antes do marco de liberação.
+- A tranche inicial de 20 e a liberação final são concessões distintas, cada uma com chave idempotente única. Os snapshots dos pedidos preservam 100 da contratação inicial +20 de brinde único + blocos adicionais; pedidos adicionais no mesmo evento têm brinde zero. Não criar créditos consumíveis antes dos marcos de liberação.
 
 **Regra de contratação:** na contratação inicial do evento, 100 convites contratados +20 de brinde CELEBRAH =120. O brinde não se repete em cada pedido: é elegível uma única vez por evento. Pedidos adicionais do mesmo evento devem registrar base 0, brinde 0 e somente a quantidade adicional comprada. A composição representa a cota acumulada do evento, não a cota liberada. A concessão inicial no ledger continua sendo exatamente 20 após a prontidão; o restante somente após quitação administrativa.
 
@@ -209,7 +209,7 @@ Não permitir UPDATE/DELETE por papéis de aplicação. Correção deve ser novo
 ### Projeção de liberação na conta estável de quota
 
 A linha `invite_quota_accounts` deverá expor projeções controladas pelo servidor, ao menos:
-- quota total contratada, calculada dos itens do pedido (100 base + Meta CELEBRAH +20 elegível + blocos adicionais autorizados);
+- quota total contratada/acumulada do evento, somando os snapshots de todos os pedidos válidos: 100 da contratação inicial +20 de brinde único + adicionais efetivamente comprados;
 - quota liberada até o momento;
 - quota consumida e saldo liberado;
 - estágio: `awaiting_production`, `production_authorized`, `initial_20_available`, `initial_20_exhausted`, `balance_confirmed`, `full_quota_available`;
@@ -228,16 +228,16 @@ O enum atual `public.order_status` não representa sinal recebido e saldo penden
 
 ## 1D. Precedência obrigatória da liberação faseada (consolidação)
 
-Esta seção prevalece sobre qualquer trecho anterior que possa sugerir concessão imediata da base de 100, do bônus +20 ou dos blocos adicionais.
+Esta seção prevalece sobre qualquer trecho anterior que possa sugerir concessão imediata dos 100 contratados, do brinde único de 20 ou dos blocos adicionais.
 
-- **Quota contratada** é o total calculado do pedido: 100 base + bônus Meta CELEBRAH +20 quando elegível + blocos adicionais efetivamente contratados.
+- **Quota acumulada do evento** é a soma dos snapshots válidos de todos os pedidos: 100 contratados na contratação inicial +20 de brinde único por evento + blocos adicionais efetivamente contratados; pedidos adicionais não recebem novo brinde.
 - **Quota liberada** é a parcela que o cliente pode consumir naquele estágio. Não é sinônimo de quota contratada.
 - Na etapa inicial, o ledger recebe uma concessão de exatamente **20** com origem própria e chave idempotente, somente depois de a equipe marcar convite e painel como prontos.
-- A parcela restante é calculada no servidor como `quota_contratada - quota_ja_liberada` e só é concedida após confirmação administrativa da quitação do saldo. No fluxo normal, com somente 20 já liberados, equivale a `quota_contratada - 20`. Não inserir antecipadamente concessões de base, bônus ou blocos que tornem essa parcela consumível antes da confirmação.
+- A parcela restante é calculada no servidor como `event_contracted_total - event_released_total` e só é concedida após confirmação administrativa da quitação do saldo. No fluxo inicial padrão, com somente 20 já liberados, equivale a `120 - 20 = 100`, acrescida de adicionais efetivamente contratados conforme seus próprios registros de pagamento. Não inserir antecipadamente concessões que tornem a parcela bloqueada consumível.
 - A projeção de saldo deve distinguir `contracted_total`, `released_total`, `consumed_total` e `available_to_send`. A fonte contábil continua sendo o ledger; projeções não podem ser editadas pelo cliente.
 - Se o total contratado for menor que 20, bloquear a liberação inicial e exigir validação comercial; não conceder mais que o contratado.
 - A função de consumo bloqueia quando `available_to_send = 0`, mesmo que exista quota contratada ainda não liberada.
-- A confirmação do saldo não pode conceder duas vezes a parcela final, inclusive sob chamadas concorrentes. A concessão inicial e a final usam origens/chaves distintas e únicas por pedido/evento.
+- A confirmação do saldo não pode conceder duas vezes a parcela final, inclusive sob chamadas concorrentes. A concessão do brinde e a liberação inicial usam origem/chave única por evento; compras adicionais têm chaves próprias e brinde zero.
 - O estado do pedido em `orders.status` não substitui os marcos financeiros e operacionais explícitos.
 
 Este ajuste é de especificação. Nenhuma migration ou alteração de banco foi criada/aplicada por esta consolidação.
@@ -264,7 +264,7 @@ A inspeção das migrations reais confirmou que `order_items.item_name_snapshot`
 - `base_quantity`, `welcome_gift_quantity`, `additional_quantity`, `contracted_total`;
 - `commercial_rule_version`, `source_order_revision`, `created_by`, `created_at`.
 
-Validar no servidor que `contracted_total = base_quantity + meta_bonus_quantity + additional_quantity`, que os componentes refletem o pedido realmente aprovado e que blocos adicionais foram contratados. O bônus Meta CELEBRAH é 0 ou 20; não inferir elegibilidade pelo nome do pacote. Alterações posteriores de contratação exigem aditivo/revisão auditável, não edição silenciosa do snapshot.
+Validar no servidor que `contracted_total = base_quantity + welcome_gift_quantity + additional_quantity`, que os componentes refletem o pedido realmente aprovado e que blocos adicionais foram contratados. `welcome_gift_quantity` só pode ser 20 no primeiro pedido elegível do evento e deve ser zero em todos os pedidos adicionais; a unicidade é garantida no escopo do evento. Alterações posteriores de contratação exigem aditivo/revisão auditável, não edição silenciosa do snapshot.
 
 A conta estável `invite_quota_accounts` deve referenciar esse snapshot e guardar somente projeções/estado de liberação necessários ao lock e à leitura. O ledger contém apenas concessões efetivamente liberadas e ajustes autorizados. Não lançar 100 base, +20 e blocos como crédito consumível antes da quitação.
 
