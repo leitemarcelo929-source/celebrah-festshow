@@ -65,7 +65,7 @@ test('convite enviado não pode voltar a rascunho nem ser excluído pelo contrat
   await expect(row.getByRole('button', { name: 'Voltar a rascunho' })).toHaveCount(0);
   await expect(row.getByRole('button', { name: 'Excluir' })).toHaveCount(0);
   await expect(page.locator('#used')).toHaveText('3');
-  await expect(page.locator('#remaining')).toHaveText('117');
+  await expect(page.locator('#remaining')).toHaveText('17');
 });
 
 test('rascunho pode ser excluído sem alterar o consumo da cota', async ({ page }) => {
@@ -73,7 +73,7 @@ test('rascunho pode ser excluído sem alterar o consumo da cota', async ({ page 
   await row.getByRole('button', { name: 'Excluir' }).click();
   await expect(row).toHaveCount(0);
   await expect(page.locator('#used')).toHaveText('3');
-  await expect(page.locator('#remaining')).toHaveText('117');
+  await expect(page.locator('#remaining')).toHaveText('17');
 });
 
 
@@ -114,7 +114,7 @@ test('editar convite enviado preserva o estado e o consumo da cota', async ({ pa
   await expect(updated).toContainText('Enviado');
   await expect(updated.getByRole('button', { name: 'Excluir' })).toHaveCount(0);
   await expect(page.locator('#used')).toHaveText('3');
-  await expect(page.locator('#remaining')).toHaveText('117');
+  await expect(page.locator('#remaining')).toHaveText('17');
 });
 
 test('RSVP de rascunho não altera os indicadores de convites enviados', async ({ page }) => {
@@ -151,7 +151,7 @@ test('abrir WhatsApp sem confirmar o compartilhamento mantém o rascunho', async
 
   await expect(row).toContainText('Rascunho');
   await expect(page.locator('#used')).toHaveText('3');
-  await expect(page.locator('#remaining')).toHaveText('117');
+  await expect(page.locator('#remaining')).toHaveText('17');
 });
 
 test('telefone brasileiro é normalizado para link direto do WhatsApp', async ({ page }) => {
@@ -172,4 +172,22 @@ test('telefone brasileiro é normalizado para link direto do WhatsApp', async ({
   expect(opened).toContain('https://wa.me/5521999990002?text=');
   await expect(row).toContainText('Rascunho');
   await expect(page.locator('#used')).toHaveText('3');
+});
+
+
+test('tranche inicial de 20 esgotada bloqueia compartilhamento e preserva rascunho', async ({ page }) => {
+  await expect(page.locator('#quota')).toHaveText('120');
+  await expect(page.locator('#used')).toHaveText('20');
+  await expect(page.locator('#remaining')).toHaveText('0');
+  await page.getByRole('button', { name: '+ Novo convite' }).click();
+  await page.locator('#guestName').fill('Família Aguardando Saldo');
+  await page.locator('#count').fill('2');
+  await page.getByRole('button', { name: 'Salvar convite' }).click();
+
+  const row = page.locator('tr').filter({ hasText: 'Família Aguardando Saldo' });
+  await row.getByRole('button', { name: 'Compartilhar' }).click();
+  await expect(row).toContainText('Rascunho');
+  await expect(page.locator('#used')).toHaveText('20');
+  await expect(page.locator('#remaining')).toHaveText('0');
+  await expect(page.locator('#quotaGate')).toContainText('aguardam a confirmação do saldo');
 });
