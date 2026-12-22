@@ -36,7 +36,7 @@ Uma capability é uma autorização explícita para uma ação, dentro de um esc
 | CAP-07 | `payment.record_deposit` | Registrar recebimento de sinal | pedido | Proposta |
 | CAP-08 | `payment.confirm_balance` | Confirmar quitação do saldo | pedido | Restrita; governança pendente |
 | CAP-09 | `quota.release_paid_order` | Liberar parcela quitada de um pedido específico | pedido + snapshot | Restrita; depende de CAP-08 |
-| CAP-10 | `quota.adjust` | Criar compensação autorizada de quota | evento + pedido + lançamento original | Bloqueada por D-04 |
+| CAP-10 | `quota.compensate_consumption` (proposta de renomeação) | Compensar consumo original elegível sem conceder quota nova | evento + consumo original | Bloqueada por D-03/D-04; sem grant |
 | CAP-11 | `share.revoke` | Revogar compartilhamento | evento + convidado | Bloqueada por D-03/D-05 |
 | CAP-12 | `client_access.provision` | Criar vínculo de acesso do contratante | evento + pedido + usuário verificado | Bloqueada por D-06 |
 | CAP-13 | `client_access.revoke` | Suspender/revogar vínculo | evento + usuário | Proposta; exige fluxo aprovado |
@@ -248,3 +248,15 @@ CAP-23 não edita tarefas de produção, não confirma pagamento, não libera qu
 **Lacuna de bootstrap CAP-22:** a exigência de concessor autorizado não define a origem da primeira autoridade de governança. Antes de implementar, o negócio deve designar custodiante inicial e substituto, aprovar procedimento controlado e auditável de bootstrap e definir aprovador independente. Não se presume que owner/admin, administrador técnico ou titular receba automaticamente CAP-22.
 
 CAP-23, independência entre atores, bootstrap, substitutos, dupla aprovação financeira, validade e revisão continuam pendentes de aprovação. Nenhum grant foi criado.
+
+
+## 10. Separação semântica da CAP-10 — proposta documental
+
+A CAP-10 não deve autorizar genericamente “ajustar quota”. Propõe-se restringi-la a `quota.compensate_consumption`, com os limites:
+- referenciação obrigatória ao evento de consumo original;
+- quantidade não superior ao consumo elegível ainda não compensado;
+- motivo, evidência, ator, idempotência e auditoria;
+- nunca cria quota contratada nem aumenta `released_total`;
+- permanece bloqueada até D-03/D-04 e aprovação de governança.
+
+Compra adicional/aditivo usa pedido e snapshot próprios e a sequência CAP-08/CAP-09. Correção de projeção é reconciliação derivada, não concessão e não capability de compensação. A proposta de renomeação não cria grant nem aprova a política.
