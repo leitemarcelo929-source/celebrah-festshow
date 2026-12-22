@@ -180,3 +180,43 @@ A política atual de equipe continua tenant-scoped; o novo caminho de cliente n�
 ## 10. Gate antes de implementar
 
 Este desenho deve ser revisado contra os cenários `DB-01..DB-20`, `CON-01..CON-05` e `E2E-01..E2E-12`. Só depois deve virar migration e testes executáveis no Supabase local descartável. Nada neste documento autoriza projeto remoto, custo, publicação ou merge.
+
+
+## 1C. Registro financeiro e projeção de liberação (proposta lógica; sem SQL)
+
+A regra faseada exige separar três conceitos: **valor recebido**, **quota contratada** e **quota liberada**. Não os condensar em um único status de pedido.
+
+### Entidade proposta: `order_payment_events` (histórico append-only)
+
+| Campo lógico | Tipo | Regra |
+|---|---|---|
+| `id` | uuid PK | Gerado no banco |
+| `tenant_id`, `order_id` | uuid NOT NULL | FK composta para o pedido |
+| `payment_stage` | enum/text | `deposit_received` ou `balance_confirmed` |
+| `amount_cents` | integer nullable | Valor recebido quando aplicável; não aceitar negativo |
+| `payment_reference` | text nullable | Referência mínima, sem credenciais ou dados completos de cartão/conta |
+| `recorded_by` | uuid NOT NULL | Identidade interna autenticada e autorizada |
+| `recorded_at` | timestamptz NOT NULL | Timestamp gerado pelo banco |
+| `idempotency_key` | text NOT NULL | Única por pedido e marco de pagamento |
+| `notes` | text nullable | Observação operacional limitada e sem dados sensíveis |
+
+Não permitir UPDATE/DELETE por papéis de aplicação. Correção deve ser novo evento compensatório com motivo, referência ao evento corrigido e autorização financeira. A confirmação de saldo não pode ser registrada pelo contratante.
+
+### Projeção de liberação na conta estável de quota
+
+A linha `invite_quota_accounts` deverá expor projeções controladas pelo servidor, ao menos:
+- quota total contratada, calculada dos itens do pedido (100 base + Meta CELEBRAH +20 elegível + blocos adicionais autorizados);
+- quota liberada até o momento;
+- quota consumida e saldo liberado;
+- estágio: `awaiting_production`, `production_authorized`, `initial_20_available`, `initial_20_exhausted`, `balance_confirmed`, `full_quota_available`;
+- timestamp/ator da liberação inicial e timestamp/ator da liberação final.
+
+Esses campos são projeções para leitura/serialização; o ledger append-only continua sendo a fonte contábil das concessões e consumos. A liberação inicial deve criar concessão de exatamente 20 com `source_key` única, somente após marco interno de convite e painel prontos. A liberação final deve conceder `contracted_total - 20` (nunca um valor fornecido pelo cliente), incluindo os blocos adicionais do pedido, após confirmação administrativa do saldo. Pedidos cuja quota total contratada seja inferior a 20 exigem bloqueio de validação comercial antes de provisionar a primeira tranche; não reduzir nem inventar valores silenciosamente.
+
+### Transação de confirmação do saldo
+
+A rotina interna deve, na mesma transação: (a) bloquear a conta estável; (b) verificar vínculo do pedido/evento e papel financeiro do ator; (c) validar evento de quitação ainda não confirmado; (d) inserir o evento financeiro com idempotência; (e) lançar no ledger a parcela restante com chave única; (f) atualizar projeção de estágio/quantidades; (g) registrar auditoria mínima. Qualquer falha reverte todos os passos. Uma repetição válida retorna o estado já confirmado, sem novo crédito.
+
+### Observação sobre o schema existente
+
+O enum atual `public.order_status` não representa sinal recebido e saldo pendente como marcos distintos. Não alterar ou reinterpretar os estados existentes por conveniência. A migration futura deverá adicionar o registro financeiro e as projeções necessárias de forma compatível, com revisão de transições, RLS, grants, funções privilegiadas e testes negativos.
