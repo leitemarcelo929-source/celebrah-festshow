@@ -71,3 +71,8 @@ A gestão de vínculos e os registros de auditoria ficam restritos ao servidor. 
 3. Implementar políticas de Storage conforme `docs/STORAGE_SECURITY_SPEC.md` antes de habilitar uploads.
 4. Implementar clientes, eventos e pedidos no painel, mantendo RLS e testes CRUD por papel.
 5. Adicionar convites, RSVP e lembretes por endpoints server-side e testes ponta a ponta.
+
+
+## Ciclo operacional de produção e entrega — 22/12/2026
+
+O fluxo ponta a ponta, gates, separação de estados e lacunas da tabela `production_tasks` estão documentados em `docs/PRODUCTION_LIFECYCLE_AND_DELIVERY_GATES.md`. A tabela atual permanece um controle genérico de tarefas, não uma máquina de estados nem evidência de prontidão. O documento é proposta; não representa implementação nem autoriza publicação ou alteração de banco.
