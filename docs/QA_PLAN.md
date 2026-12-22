@@ -162,3 +162,33 @@ A revisão de `PAINEL_CLIENTE_INITIAL_RELEASE_READINESS_CONTRACT.md` propôs 16 
 Cobrem: insuficiência de tarefa genérica; sinal ausente; ausência de CAP-05/autoridade QA; escopo incorreto; digest/revisão obsoleta; suíte/ambiente de QA; imutabilidade de reprovação; reavaliação append-only; concorrência; rollback de decisão/ledger/auditoria; idempotência e conflitos.
 
 Não somar estes 16 casos aos 90 testes históricos, aos 26 D-02/D-05, aos 19 LEDGER/IDEMP/RECON ou aos 8 DOMAIN. QA de protótipo não comprova produção real.
+
+
+## Testes adicionais — ciclo operacional de produção e entrega (22/12/2026)
+
+Os seguintes cenários PRODFLOW-01..20 foram propostos em `docs/PRODUCTION_LIFECYCLE_AND_DELIVERY_GATES.md`. Todos estão pendentes de implementação e execução em ambiente local descartável; não somar aos 90 testes históricos nem aos grupos adicionais anteriores.
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| PRODFLOW-01 | Pedido sem briefing mínimo | Não avança para produção |
+| PRODFLOW-02 | Pedido não contratado | Não é tratado como produção autorizada |
+| PRODFLOW-03 | Sinal ausente | CAP-07 não habilita produção |
+| PRODFLOW-04 | Sinal recebido | Autoriza produção, não quota integral |
+| PRODFLOW-05 | Tarefa genérica concluída | Não aprova convite/painel |
+| PRODFLOW-06 | Operador sem CAP-05 registra convite pronto | Negado |
+| PRODFLOW-07 | QA painel sem autoridade aprovada | Negado |
+| PRODFLOW-08 | Evidência de outro evento/pedido/tenant | Negado |
+| PRODFLOW-09 | Revisão do convite alterada após QA | Evidência antiga não libera |
+| PRODFLOW-10 | Revisão do painel alterada após QA | Evidência antiga não libera |
+| PRODFLOW-11 | CAP-06 sem qualquer gate | Negado |
+| PRODFLOW-12 | Duas liberações concorrentes | Uma decisão e 20 convites |
+| PRODFLOW-13 | Falha ao gravar auditoria/ledger | Rollback integral |
+| PRODFLOW-14 | Consumo dos 20 iniciais | Novos compartilhamentos bloqueados |
+| PRODFLOW-15 | Saldo não quitado | Parcela restante não liberada |
+| PRODFLOW-16 | Quitação de pedido adicional | Só libera o snapshot adicional correspondente |
+| PRODFLOW-17 | Usuário sem capability altera estado interno | Negado |
+| PRODFLOW-18 | Publicação de recurso não implementado/testado | Bloqueada |
+| PRODFLOW-19 | Registro de entrega sem revisão/canal | Rejeitado ou marcado incompleto |
+| PRODFLOW-20 | Cancelamento/reembolso com política pendente | Nenhum ajuste automático de quota |
+
+Os testes 01..20 são requisitos novos propostos, não evidência de que o fluxo já funciona. D-02..D-10 e demais gates permanecem aplicáveis.
