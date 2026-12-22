@@ -410,3 +410,15 @@ Esta proteção complementa, mas não substitui, a FK composta pedido/evento/cli
 ## 1G. Reconciliação de campos financeiros — 22/12/2026
 
 A especificação `PAINEL_CLIENTE_FINANCIAL_EVENT_EVIDENCE_SPEC.md` detalha os campos lógicos desta entidade. Para manter o modelo coerente: valor e moeda são obrigatórios em todo evento de recebimento confirmado; a referência externa pode ser nula se houver observação operacional não vazia, mas ao menos um dos dois deve estar presente; `amount_cents` deve ser positivo. A moeda é registrada explicitamente em código ISO 4217, sem presumir provedor nem conversão. Estes são requisitos propostos para revisão, não colunas existentes no banco.
+
+## 1H. Distinção entre revogação de convite e revogação de acesso — 22/12/2026
+
+A proposta D-05 registrada em `docs/PAINEL_CLIENTE_DECISOES_D02_D05_PROPOSTAS.md` trata da **reativação de convite revogado**, não da reativação do acesso do contratante ao painel.
+
+- Revogação de convite altera o ciclo de vida do compartilhamento de um destinatário/grupo e seus efeitos sobre quota dependem de D-03/D-04.
+- Revogação de acesso ao painel altera o vínculo `event_client_access` e impede novas operações do usuário naquele evento. Seu ciclo de vida deve ser tratado separadamente.
+- Reenvio de convite válido, reemissão após revogação e reativação de acesso ao painel são três operações distintas.
+- Não interpretar D-05 como autorização para reativar `event_client_access`, restaurar sessão ou permitir acesso após revogação.
+- A matriz de testes e distinções está em `docs/PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md`.
+
+Esta seção harmoniza a terminologia e não aprova a política de D-05 nem libera implementação.
