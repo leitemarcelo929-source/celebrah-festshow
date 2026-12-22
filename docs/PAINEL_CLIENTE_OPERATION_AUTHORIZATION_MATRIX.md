@@ -193,7 +193,7 @@ CAP-07 registra sinal e não libera quota integral. CAP-08 confirma quitação d
 Não gerar migrations enquanto governança de CAP-22, atribuição financeira CAP-08, marcos técnicos de D-01, decisões D-02 a D-06 e políticas de cancelamento/reembolso não estiverem formalmente resolvidos. Depois disso, validar schema e constraints e executar testes adversariais somente em banco local descartável.
 
 
-### 10.5 Evidência de prontidão para F-12/CAP-06 — 22/12/2026
+### 10.6 Evidência de prontidão para F-12/CAP-06 — 22/12/2026
 
 F-12 não pode usar uma tarefa genérica concluída como prova suficiente de convite e painel prontos. A migration atual de `production_tasks` não registra revisão de artefato nem aprovação QA do painel; sua policy de escrita também ainda usa roles genéricas, sem enforcement granular de CAP-05. Até correção futura, a tabela serve apenas como controle de tarefas.
 
