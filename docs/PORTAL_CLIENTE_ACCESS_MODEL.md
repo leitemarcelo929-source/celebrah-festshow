@@ -11,9 +11,9 @@
 5. [Plano de testes do portal](PAINEL_CLIENTE_TEST_STRATEGY.md) e [QA do portal](PAINEL_CLIENTE_QA.md) — cenários de isolamento, idempotência, concorrência e fluxos completos.
 6. [Especificação de provisionamento](PROVISIONING_SPEC.md) — regras de criação segura de contas e memberships da equipe.
 7. [Provisionamento reutilizável de projetos de festa](CLIENT_EVENT_PROVISIONING_SPEC.md) — fluxo repetível para criar um painel independente por pedido/evento sem reconstruir a plataforma.
-8. [Desenho transacional de pagamentos e quota](PAINEL_CLIENTE_PAYMENT_QUOTA_TRANSACTION_DESIGN.md) — locks, idempotência, ledger, liberação inicial de 20 e liberação final após quitação.
-9. [Especificação financeira do painel interno](PAINEL_INTERNO_FINANCE_QUOTA_SPEC.md) — capacidades administrativas, histórico financeiro e controles de liberação.
-10. [Revisão cruzada do schema](PAINEL_CLIENTE_SCHEMA_REVIEW_FINDINGS.md) — lacunas confirmadas nas migrations, snapshot contratual de quota, integridade pedido/evento, RLS e sequência segura de implementação.
+8. [Regra comercial da cota de convites](CELEBRAH_INVITE_QUOTA_COMMERCIAL_RULE.md) — contratação inicial 100 +20 de brinde único por evento; compras adicionais sem novo brinde.\n9. [Desenho transacional de pagamentos e quota](PAINEL_CLIENTE_PAYMENT_QUOTA_TRANSACTION_DESIGN.md) — locks, idempotência, ledger, liberação inicial de 20 e liberação final após quitação.
+10. [Especificação financeira do painel interno](PAINEL_INTERNO_FINANCE_QUOTA_SPEC.md) — capacidades administrativas, histórico financeiro e controles de liberação.
+11. [Revisão cruzada do schema](PAINEL_CLIENTE_SCHEMA_REVIEW_FINDINGS.md) — lacunas confirmadas nas migrations, snapshot contratual de quota, integridade pedido/evento, RLS e sequência segura de implementação.
 
 ## Correção de continuidade
 
