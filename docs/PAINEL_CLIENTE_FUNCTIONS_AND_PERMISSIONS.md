@@ -194,7 +194,7 @@ A função não deve revelar se um ID de outro cliente existe. IDs não autoriza
 
 Não usar a tabela de ledger como único mecanismo de bloqueio: em um evento ainda sem lançamentos, duas transações podem não ter uma linha comum para bloquear.
 
-Criar uma linha estável por pedido/evento, por exemplo `invite_quota_accounts`, com chave única (`tenant_id, order_id, event_id`). Essa linha:
+Criar uma linha estável por evento, por exemplo `invite_quota_accounts`, com chave única (`tenant_id, event_id`). A conta agrega vários pedidos do mesmo evento; snapshots, pagamentos e lançamentos do ledger preservam o `order_id` de origem. Essa linha:
 
 - é criada no provisionamento do evento;
 - funciona como mutex transacional para operações de consumo e ajustes;
@@ -208,7 +208,7 @@ Ordem de bloqueio recomendada: conta de quota → convidado → ledger/eventos. 
 
 Adotar sinal único e explícito:
 
-- concessões base, bônus e blocos adicionais: quantidade positiva;
+- concessões efetivamente liberadas: quantidade positiva, sempre vinculada ao pedido/snapshot de origem; quantidades contratadas ainda bloqueadas não entram no ledger;
 - restituição administrativa: lançamento positivo separado, referenciando o consumo original;
 - consumo: evento de entrega/compartilhamento inicial, quantidade unitária;
 - revogação e reenvio: eventos de histórico sem alteração de saldo.
@@ -230,9 +230,9 @@ Adicionar função lógica administrativa específica, por exemplo `staff_confir
 - Disponível somente a papel CELEBRAH com permissão financeira explícita; não basta ser contratante nem operador comum.
 - Deve validar que a primeira tranche de 20 foi concedida e conferir o estado comercial do pedido.
 - Registra quem confirmou, quando, qual pedido/evento e referência mínima do pagamento; não armazenar dados bancários/cartão.
-- Na mesma transação, grava a quitação, concede o restante contratado no ledger com chave idempotente e muda o estágio de liberação.
+- Na mesma transação, grava a quitação e concede somente a parcela ainda não liberada do snapshot daquele pedido, com chave idempotente, atualizando o estágio. Quitar o pedido inicial libera seus 100 restantes após o gate dos 20; quitar um pedido adicional libera somente a quantidade daquele pedido. Pedidos adicionais não pagos permanecem bloqueados.
 - Segunda chamada não duplica concessão; se já quitado, retorna estado confirmado sem novo crédito.
-- A quantidade restante é calculada no servidor a partir do pedido e dos blocos contratados; nunca aceita saldo livre informado pelo navegador.
+- A quantidade restante é calculada no servidor a partir do snapshot imutável do pedido específico e das concessões já liberadas para esse pedido; nunca aceita saldo livre informado pelo navegador. A conta agregada do evento não autoriza liberar outros pedidos.
 - Não liberar a quota completa só porque o cliente declarou pagamento ou porque o pedido recebeu status genérico.
 
 Na matriz de permissões: confirmar quitação e liberar quota restante = equipe CELEBRAH com permissão financeira específica; contratante e operador sem essa permissão = negado.
@@ -277,7 +277,7 @@ As funções devem devolver erros previsíveis, sem SQL interno, nomes de tabela
 
 ## 10. Decisões que bloqueiam a migração
 
-A regra comercial de liberação faseada está aprovada e especificada na seção 7A. Permanecem bloqueantes para a migration/homologação:
+A regra comercial de liberação faseada está aprovada e especificada na seção 7A. A implementação de consumo permanece bloqueada por D-02; restituição/ajuste por D-03/D-04; reativação por D-05; primeiro acesso por D-06. Também é necessária a governança explícita das capabilities internas antes de habilitar ações financeiras.
 
 1. **Ação que consome:** confirmação explícita de compartilhamento pelo cliente/operador após abrir o WhatsApp; registrar a confirmação, sem afirmar entrega técnica.
 2. **Restituição:** política final de estorno/compensação e autoridade responsável; a proposta é não devolver automaticamente em revogação.
