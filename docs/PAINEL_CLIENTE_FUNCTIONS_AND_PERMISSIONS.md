@@ -158,9 +158,11 @@ A função não deve revelar se um ID de outro cliente existe. IDs não autoriza
 
 ### F-08 — `staff_adjust_invite_quota(p_order_id, p_event_id, p_delta, p_reason, p_source_key)`
 
-**Finalidade:** registrar ajuste administrativo de quota, incluindo restituição excepcional.
+**Status comercial: BLOQUEADO até decisões D-03 e D-04.** Não implementar compensação/restauração de quota até aprovação da política e da autoridade responsável.
 
-- Permissões: papel administrativo restrito, diferente do operador comum.
+**Finalidade proposta:** registrar ajuste administrativo de quota, incluindo restituição excepcional.
+
+- Permissões: capability específica `quota.adjust`, atribuída por fluxo interno aprovado; role `owner/admin` não concede autorização implícita.
 - Validação: pedido/evento consistentes; `p_delta` não zero; motivo obrigatório; chave de origem única; aprovação conforme política interna.
 - Regra: nunca atualizar saldo diretamente. Inserir lançamento compensatório no ledger, vinculado ao lançamento original quando for restituição.
 - Prevenir restituição duplicada e saldo negativo por concorrência.
@@ -169,9 +171,11 @@ A função não deve revelar se um ID de outro cliente existe. IDs não autoriza
 
 ### F-09 — `staff_provision_event_access(p_order_id, p_event_id, p_user_id)`
 
-**Finalidade:** conceder acesso do contratante ao evento após validação comercial e identidade.
+**Status de primeiro acesso: BLOQUEADO até D-06.** A tabela de vínculo pode ser preparada, mas não ativar envio de convite Auth nem onboarding até definição do canal e do fluxo seguro.
 
-- Permissões: operador interno autorizado ou fluxo de provisionamento seguro.
+**Finalidade proposta:** conceder acesso do contratante ao evento após validação comercial e identidade.
+
+- Permissões: capability interna específica de provisionamento, a aprovar; não presumir que qualquer operador possa convidar usuários.
 - Validações: pedido/evento do mesmo tenant; elegibilidade comercial confirmada; identidade do usuário verificada; não criar membership tenant-wide.
 - Regra: provisionar vínculo mínimo em `event_client_access`; não criar conta pública automaticamente sem fluxo de verificação.
 - Erros: `STAFF_ONLY`, `ORDER_NOT_ELIGIBLE`, `IDENTITY_NOT_VERIFIED`, `ORDER_EVENT_MISMATCH`.
@@ -215,7 +219,7 @@ Fórmula conceitual:
 
 A unicidade de consumo por convidado e a unicidade de restituição por consumo devem ser garantidas por constraints/índices, além da validação na função.
 
-Composição comercial contratada: pacote-base 100; bônus único CELEBRAH +20 quando elegível; blocos adicionais cumulativos de 30, 50 ou 100. **Isso define a quota contratada, não a quota imediatamente liberada.** Pela regra aprovada, a primeira concessão é exatamente 20 após convite e painel prontos; o restante é concedido somente após quitação administrativa. A origem de cada concessão precisa ser identificável e idempotente.
+Composição comercial contratada: pacote-base 100; bônus único CELEBRAH +20 quando elegível; blocos adicionais cumulativos de 30, 50 ou 100. Essa composição deve ser congelada em snapshot estruturado e imutável por pedido; não interpretar texto livre de `order_items`. **Isso define a quota contratada, não a quota imediatamente liberada.** A primeira concessão é exatamente 20 após convite e painel prontos; o restante é concedido somente após quitação administrativa. O ledger contém apenas concessões efetivamente liberadas e ajustes aprovados.
 
 **Regra comercial aprovada (22/12/2026):** o sinal autoriza produção, não a quota integral. A tranche inicial de 20 é liberada quando convite e painel estiverem prontos. Após o consumo dos 20, o compartilhamento fica bloqueado até confirmação administrativa da quitação do saldo. O backend calcula e libera o restante contratado. Não inferir a etapa somente de `orders.status = 'paid'`; registrar explicitamente os marcos e a auditoria.
 
