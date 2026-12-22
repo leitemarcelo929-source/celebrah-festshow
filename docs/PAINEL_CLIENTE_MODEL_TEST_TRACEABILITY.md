@@ -46,9 +46,9 @@
 
 ## 1A. Evidência de execução — 22/12/2026
 
-- **Playwright/Chromium:** 12 testes aprovados (run #54; commit `bcdf279`). Inclui cota, rascunho, RSVP, proteção contra HTML, fluxo de compartilhamento, cancelamento da confirmação e normalização de telefone brasileiro.
-- **Supabase local/pgTAP:** 102 testes aprovados em 6 arquivos; migrations atuais aplicadas com sucesso (run #669; commit `bcdf279`).
-- **Limite da evidência:** os 102 testes cobrem as migrations e contratos já existentes, não a implementação futura de `event_client_access`, Auth do contratante, RLS por evento ou concorrência do consumo do painel. Esses cenários permanecem pendentes de implementação e testes específicos.
+- **Playwright/Chromium:** 14 testes aprovados (GitHub Actions run #121, ID `50945297690`, commit `f194ce9`). A execução instalou Chromium e concluiu `npx playwright test` com `14 passed`.
+- **Supabase local/pgTAP:** 102 testes aprovados em 6 arquivos (GitHub Actions run #736, ID `50945297672`, commit `f194ce9`). O log confirma `supabase db reset`, aplicação sequencial das 7 migrations existentes, `supabase test db`, `Files=6, Tests=102`, `Result: PASS`, upload do relatório e `supabase stop --no-backup`.
+- **Limite da evidência:** os 102 testes cobrem as migrations e contratos já existentes, não a implementação futura de `event_client_access`, Auth do contratante, RLS por evento, pagamentos/cotas faseadas ou concorrência do consumo do painel. Esses cenários permanecem pendentes de implementação e testes específicos.
 
 ## 1B. Casos adicionais — liberação faseada (regra aprovada em 22/12/2026)
 
