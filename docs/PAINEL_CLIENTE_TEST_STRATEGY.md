@@ -43,7 +43,7 @@ Os identificadores concretos serão definidos quando o desenho SQL e os nomes fi
 | DB-04B | Confirmação repetida/concorrrente | Repetir confirmação administrativa com a mesma chave ou em paralelo | Uma confirmação financeira e uma única liberação final |
 | DB-04C | Pedido com quota inferior a 20 | Tentar provisionar tranche inicial | Operação bloqueada para revisão comercial; não conceder mais que o contratado |
 | DB-04D | Blocos adicionais contratados | Incluir +30, +50 ou +100 no total contratado e quitar saldo | Blocos entram no cálculo final somente se efetivamente contratados e autorizados |
-| DB-21 | Snapshot contratual estruturado | Criar snapshot com base 100, Meta +20 e bloco +30 | contracted_total = 150; componentes e versão comercial ficam persistidos sem interpretação de texto livre |
+| DB-21 | Snapshot contratual estruturado | Criar snapshot inicial com base 100, brinde único +20 e bloco adicional +30 | contracted_total = 150; componentes e versão comercial ficam persistidos sem interpretação de texto livre |
 | DB-22 | Texto livre não concede quota | Alterar `item_name_snapshot` para texto contendo “+100 convites” sem aditivo estruturado | Quota contratada não muda |
 | DB-23 | Integridade pedido/evento | Tentar criar vínculo/conta/ledger com order_id do evento A e event_id do evento B | FK/constraint recusa a combinação |
 | DB-24 | Vínculo do cliente imutável pelo browser | Contratante tenta inserir, alterar ou revogar o próprio `event_client_access` | Escrita negada; somente provisionamento confiável altera vínculo |
@@ -85,7 +85,7 @@ Executar contra Supabase local com duas sessões/conexões independentes, não e
 | CON-04 | Dois eventos distintos | Envios paralelos em eventos diferentes | Cada evento usa apenas seu próprio entitlement; sem bloqueio cruzado indevido |
 | CON-06 | Liberação final concorrente | Duas confirmações de quitação para o mesmo pedido/evento em paralelo | Um único evento de quitação e uma única concessão final |
 | CON-07 | Provisionamento repetido | Duas solicitações de provisionamento do mesmo pedido/evento em paralelo | Um vínculo/contrato/conta por identidade e pedido; sem duplicar quota liberada |
-| CON-05 | Concessão concorrente duplicada | Duas tentativas de conceder bônus +20 ao mesmo pedido | Restrição/idempotência impede duplicação |
+| CON-05 | Concessão concorrente duplicada | Duas tentativas de conceder brinde +20 ao mesmo evento | Restrição/idempotência por evento impede duplicação |
 
 Critério de aprovação: repetir cada cenário concorrente pelo menos 20 vezes no ambiente local descartável, registrando resultado e saldo final. A quantidade de repetições é um critério de QA, não uma garantia matemática de ausência de corrida.
 
