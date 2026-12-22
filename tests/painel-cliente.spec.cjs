@@ -5,8 +5,10 @@ test.beforeEach(async ({ page }, testInfo) => {
   page.on('console', message => { if (message.type() === 'error') console.log('BROWSER_CONSOLE_ERROR:', message.text()); });
   page.on('dialog', dialog => dialog.accept());
   // Cada teste começa com dados isolados; o caso de cota cheia recebe uma fixture própria.
-  if (testInfo.title === 'cota esgotada impede novo envio, mas mantém o rascunho') {
-    const fullQuota = Array.from({ length: 120 }, (_, i) => ({
+  if (testInfo.title === 'cota esgotada impede novo envio, mas mantém o rascunho' || testInfo.title === 'tranche inicial de 20 esgotada bloqueia compartilhamento e preserva rascunho') {
+    const fixtureSize = testInfo.title === 'tranche inicial de 20 esgotada bloqueia compartilhamento e preserva rascunho' ? 20 : 120;
+    const releasedQuota = fixtureSize;
+    const fullQuota = Array.from({ length: fixtureSize }, (_, i) => ({
       id: i + 1,
       name: 'Convidado fictício ' + (i + 1),
       phone: '',
@@ -14,9 +16,9 @@ test.beforeEach(async ({ page }, testInfo) => {
       rsvp: 'pending',
       delivery: 'sent'
     }));
-    await page.addInitScript(data => localStorage.setItem('celebrah_painel_cliente_demo_v1', JSON.stringify(data)), fullQuota);
+    await page.addInitScript(({ data, released }) => { window.CELEBRAH_DEMO_RELEASED_QUOTA = released; localStorage.setItem('celebrah_painel_cliente_demo_v1', JSON.stringify(data)); }, { data: fullQuota, released: releasedQuota });
   } else {
-    await page.addInitScript(() => localStorage.removeItem('celebrah_painel_cliente_demo_v1'));
+    await page.addInitScript(() => { window.CELEBRAH_DEMO_RELEASED_QUOTA = 20; localStorage.removeItem('celebrah_painel_cliente_demo_v1'); });
   }
   await page.goto('/prototipos/painel-cliente/');
 });
@@ -24,7 +26,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 test('mostra a cota contando somente convites enviados', async ({ page }) => {
   await expect(page.locator('#quota')).toHaveText('120');
   await expect(page.locator('#used')).toHaveText('3');
-  await expect(page.locator('#remaining')).toHaveText('117');
+  await expect(page.locator('#remaining')).toHaveText('17');
   await expect(page.locator('#people')).toHaveText('9');
   await expect(page.locator('#confirmed')).toHaveText('4');
 });
@@ -44,7 +46,7 @@ test('rascunho familiar não consome cota; marcar enviado consome um convite', a
   });
   await row.getByRole('button', { name: 'Compartilhar' }).click();
   await expect(page.locator('#used')).toHaveText('4');
-  await expect(page.locator('#remaining')).toHaveText('116');
+  await expect(page.locator('#remaining')).toHaveText('16');
   await expect(row).toContainText('Enviado');
 });
 
