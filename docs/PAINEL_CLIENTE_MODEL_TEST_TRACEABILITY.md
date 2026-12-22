@@ -46,9 +46,11 @@
 
 ## 1A. Evidência de execução — 22/12/2026
 
-- **Playwright/Chromium:** 14 testes aprovados (GitHub Actions run #121, ID `50945297690`, commit `f194ce9`). A execução instalou Chromium e concluiu `npx playwright test` com `14 passed`.
-- **Supabase local/pgTAP:** 102 testes aprovados em 6 arquivos (GitHub Actions run #736, ID `50945297672`, commit `f194ce9`). O log confirma `supabase db reset`, aplicação sequencial das 7 migrations existentes, `supabase test db`, `Files=6, Tests=102`, `Result: PASS`, upload do relatório e `supabase stop --no-backup`.
-- **Limite da evidência:** os 102 testes cobrem as migrations e contratos já existentes, não a implementação futura de `event_client_access`, Auth do contratante, RLS por evento, pagamentos/cotas faseadas ou concorrência do consumo do painel. Esses cenários permanecem pendentes de implementação e testes específicos.
+- **Playwright/Chromium:** 14 testes aprovados (GitHub Actions run #122, ID `50946230319`, commit `5cb6966`). O log confirma `Running 14 tests` e `14 passed (3.2s)`.
+- **Supabase local/pgTAP:** 102 testes aprovados em 6 arquivos (GitHub Actions run #737, ID `50946230300`, commit `5cb6966`). O log confirma inicialização do stack Supabase local isolado, `supabase db reset`, aplicação das 7 migrations existentes, `supabase test db`, `Files=6, Tests=102`, `Result: PASS` e encerramento do stack com `supabase stop --no-backup`.
+- **Artefato de teste:** o job concluiu o upload do relatório de banco antes de encerrar o ambiente local.
+- **Limite da evidência:** os 102 testes cobrem as migrations e contratos já existentes, não a implementação futura de `event_client_access`, Auth do contratante, RLS por evento, pagamentos/cotas faseadas ou concorrência do consumo do painel. Os 14 testes Playwright exercitam o protótipo localStorage, não um backend real. Esses cenários permanecem pendentes de implementação e testes específicos.
+
 
 ## 1B. Casos adicionais — liberação faseada (regra aprovada em 22/12/2026)
 
