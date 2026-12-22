@@ -102,3 +102,99 @@ Este contrato não aprova a governança de capabilities nem autoriza implementa�
 - ambiente Supabase local descartável e testes automatizados/concorrentes.
 
 D-02 a D-06 continuam pendentes nos respectivos escopos. O consumo/compartilhamento não é criado nem ativado por este contrato. Nenhuma migration, alteração remota, Auth, grant, policy, função, deploy ou merge é autorizado por este documento.
+
+
+## 8. Modelo lógico proposto para evidências persistidas — 22/12/2026
+
+Para eliminar o campo genérico/sem FK `release_evidence_id` e permitir auditoria, propõe-se uma entidade append-only `event_readiness_evidence`. É uma proposta de modelo lógico; nome, tipos, FKs e constraints ainda dependem de revisão do schema completo.
+
+| Campo lógico | Obrigatório | Regra |
+|---|---:|---|
+| `id` | Sim | UUID imutável |
+| `tenant_id`, `event_id`, `order_id`, `quota_contract_id` | Sim | FKs compostas; mesmo tenant/evento/pedido e snapshot inicial |
+| `milestone_code` | Sim | `invitation_ready` ou `client_panel_ready`; domínio restrito |
+| `result` | Sim | `approved` ou `rejected`; sem default de aprovação |
+| `artifact_revision` | Sim | Identificador imutável de revisão/build do artefato avaliado |
+| `artifact_digest` | Sim | Hash criptográfico calculado/validado no servidor para vincular evidência ao conteúdo exato |
+| `environment_code` | Sim | `staging`, `production` ou outro valor explicitamente aprovado; nunca inferir produção |
+| `test_suite_id` | Condicional | Obrigatório para `client_panel_ready`; identifica conjunto de testes/versionamento |
+| `test_result_ref` | Condicional | Referência auditável ao relatório de QA; não armazenar segredo |
+| `verified_by` | Sim | Derivado da sessão autenticada no servidor |
+| `verified_capability` | Sim | Código de capability efetivamente validada no servidor; valor não aceito do cliente |
+| `verified_at` | Sim | Timestamp do banco |
+| `idempotency_key` | Sim | Única no escopo de evento + marco + revisão + ator/ação, conforme contrato de idempotência |
+| `correlation_id` | Recomendado | Correlação com auditoria e liberação |
+| `evidence_note` | Condicional | Nota curta; sem dados pessoais desnecessários, credenciais ou tokens |
+
+**Invariantes propostas:**
+1. `invitation_ready` só pode ser registrada por CAP-05; `client_panel_ready` só por autoridade QA aprovada (CAP-23 proposta).
+2. Evidência sempre pertence ao snapshot inicial e ao evento correto; não pode ser reaproveitada em outro pedido, evento ou tenant.
+3. Hash/revisão devem identificar exatamente o artefato avaliado. O servidor calcula/valida digest; não confiar em digest enviado sem conferir o artefato.
+4. Para o painel, `test_suite_id`, versão da suíte, ambiente e resultado verificável são obrigatórios.
+5. Uma rejeição não pode ser atualizada para aprovação. Nova avaliação gera novo registro.
+6. Uma aprovação anterior não permanece válida após mudança do digest/revisão. CAP-06 exige a evidência aprovada mais recente para o digest atualmente publicado/testado.
+7. Duplicidade idempotente equivalente retorna registro existente; mesma chave com conteúdo divergente retorna conflito.
+8. A evidência não libera quota. Somente CAP-06 consome os gates e cria a concessão de 20 na mesma transação.
+9. `production_tasks` pode apontar para evidência por referência, mas não substitui a entidade nem é fonte de aprovação.
+10. Nenhum papel da aplicação pode UPDATE/DELETE; correção exige nova avaliação/evento com trilha.
+
+### 8.1 Estado de prontidão derivado
+
+Não armazenar um booleano editável `ready=true`. O servidor deriva o gate:
+- sinal válido do pedido inicial + evidência aprovada e vigente de `invitation_ready` + evidência aprovada e vigente de `client_panel_ready` + snapshot inicial elegível + nenhuma concessão inicial prévia = elegibilidade para CAP-06;
+- qualquer evidência rejeitada, obsoleta, divergente ou ausente mantém o gate fechado;
+- QA de protótipo em ambiente local/homologação não comprova operação real em produção. O campo de ambiente e as limitações devem permanecer visíveis na auditoria.
+
+### 8.2 Vínculo com o ledger
+
+A proposta `release_evidence_id` do ledger deve ser substituída por referência tipada `readiness_evidence_id` para a evidência que fecha o gate de liberação inicial, ou por uma entidade de decisão de liberação que referencie separadamente os dois registros (convite e painel). **Preferência técnica:** criar `quota_release_decisions` append-only como registro da decisão CAP-06, com FKs para a evidência de convite, evidência QA do painel, evento de sinal e snapshot inicial. O ledger aponta para essa decisão por FK tipada. Isso preserva as duas evidências independentes sem escolher uma delas como representante única.
+
+A entidade `quota_release_decisions` é proposta e ainda não é schema aprovado. Deve conter ator CAP-06, timestamp do banco, evento/pedido/snapshot, referências exatas às duas evidências, chave idempotente e resultado. A inserção da decisão, concessão de 20, projeções e auditoria deve ser atômica.
+
+## 9. Proposta de entidade da decisão de liberação
+
+| Campo lógico | Obrigatório | Regra |
+|---|---:|---|
+| `id` | Sim | UUID |
+| `tenant_id`, `event_id`, `order_id`, `quota_contract_id` | Sim | Escopo composto coerente |
+| `deposit_payment_event_id` | Sim | Evento `deposit_received` confirmado do mesmo pedido |
+| `invitation_evidence_id` | Sim | Evidência aprovada/vigente `invitation_ready` |
+| `panel_qa_evidence_id` | Sim | Evidência aprovada/vigente `client_panel_ready` |
+| `release_quantity` | Sim | Exatamente 20; não recebido do navegador |
+| `released_by` | Sim | Ator autenticado e autorizado com CAP-06 |
+| `released_at` | Sim | Timestamp do banco |
+| `idempotency_key` | Sim | Única por evento e marco `initial-20` |
+| `correlation_id` | Recomendado | Correlação de auditoria |
+
+Não criar uma decisão se qualquer gate falhar. Uma única decisão aprovada por evento; concorrência protegida por lock estável e constraint de unicidade. A decisão não deve aceitar evidência de outro evento/pedido, nem revisão anterior.
+
+## 10. Novos testes específicos da evidência de prontidão
+
+Todos propostos e pendentes:
+- READY-01: tarefa genérica concluída sem evidência estruturada não libera CAP-06.
+- READY-02: ausência de evento de sinal do pedido inicial nega.
+- READY-03: evidência de convite registrada sem CAP-05 nega.
+- READY-04: evidência QA do painel registrada sem autoridade QA aprovada nega.
+- READY-05: evidência de outro tenant/evento/pedido/snapshot nega.
+- READY-06: digest do artefato divergente do conteúdo avaliado nega.
+- READY-07: revisão anterior após alteração do convite nega.
+- READY-08: revisão anterior após alteração do painel nega.
+- READY-09: QA sem suíte/versão/resultado identificados nega.
+- READY-10: QA de protótipo não é classificado como validação de produção.
+- READY-11: resultado `rejected` não pode ser atualizado para `approved`.
+- READY-12: reavaliação gera novo registro append-only e preserva o anterior.
+- READY-13: duas liberações concorrentes geram uma única decisão e uma concessão de 20.
+- READY-14: falha de gravação de decisão, ledger ou auditoria reverte a transação inteira.
+- READY-15: repetição idempotente equivalente retorna a decisão existente.
+- READY-16: mesma chave idempotente com evidência/revisão diferente gera conflito.
+
+## 11. Pendências que não podem ser inferidas
+
+- D-07: adoção da CAP-23 e autoridade QA, separação de atores e exceções.
+- Identificador e mecanismo oficial de digest/revisão dos artefatos.
+- Conjunto mínimo de testes do painel e quais ambientes são elegíveis para CAP-06.
+- Definição final de FKs/constraints e relação entre `event_readiness_evidence`, `quota_release_decisions` e `invite_quota_ledger`.
+- Custodiante/bootstrap CAP-22, ciclo de vida dos grants e aprovação da CAP-06.
+- Disponibilidade do portal real: enquanto backend/Auth não estiverem implementados, QA só pode ser descrito no ambiente efetivamente testado.
+
+Este adendo é documental, não altera D-01 nem aprova D-07. Não autoriza migration, RPC, grant, policy, Auth, deploy, merge ou liberação de quota.
