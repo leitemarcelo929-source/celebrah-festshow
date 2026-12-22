@@ -153,3 +153,12 @@ Propostos, ainda pendentes de implementação e execução; não integram os 90 
 - DOMAIN-08: CAP-10 não pode ser usada para corrigir recebimento financeiro; correção financeira tem trilha própria.
 
 Esses oito cenários são gates documentais e não autorizam implementação. A renomeação CAP-10 continua proposta.
+
+
+## Matriz de prontidão e liberação inicial CAP-06 — 22/12/2026
+
+A revisão de `PAINEL_CLIENTE_INITIAL_RELEASE_READINESS_CONTRACT.md` propôs 16 cenários adicionais READY-01..READY-16. Todos pendentes de implementação e execução, em banco local descartável, após governança CAP-22/CAP-23 e decisões aplicáveis.
+
+Cobrem: insuficiência de tarefa genérica; sinal ausente; ausência de CAP-05/autoridade QA; escopo incorreto; digest/revisão obsoleta; suíte/ambiente de QA; imutabilidade de reprovação; reavaliação append-only; concorrência; rollback de decisão/ledger/auditoria; idempotência e conflitos.
+
+Não somar estes 16 casos aos 90 testes históricos, aos 26 D-02/D-05, aos 19 LEDGER/IDEMP/RECON ou aos 8 DOMAIN. QA de protótipo não comprova produção real.
