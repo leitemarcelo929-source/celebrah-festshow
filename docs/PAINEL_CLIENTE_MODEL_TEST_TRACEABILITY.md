@@ -50,6 +50,21 @@
 - **Supabase local/pgTAP:** 102 testes aprovados em 6 arquivos; migrations atuais aplicadas com sucesso (run #669; commit `bcdf279`).
 - **Limite da evidência:** os 102 testes cobrem as migrations e contratos já existentes, não a implementação futura de `event_client_access`, Auth do contratante, RLS por evento ou concorrência do consumo do painel. Esses cenários permanecem pendentes de implementação e testes específicos.
 
+## 1B. Casos adicionais — liberação faseada (regra aprovada em 22/12/2026)
+
+| ID proposto | Cenário | Resultado esperado | Estado |
+|---|---|---|---|
+| PAY-01 | Registrar recebimento do sinal | Autoriza início da produção; não libera quota completa | A implementar |
+| PAY-02 | Convite e painel marcados como prontos pela CELEBRAH | Equipe concede uma única tranche inicial de 20 convites | A implementar |
+| PAY-03 | Consumir o 20º convite inicial | Novos compartilhamentos são bloqueados; rascunhos permanecem | A implementar |
+| PAY-04 | Contratante tenta confirmar quitação do saldo | Operação negada | A implementar |
+| PAY-05 | Operador sem permissão financeira tenta confirmar quitação | Operação negada | A implementar |
+| PAY-06 | Operador financeiro confirma quitação | Confirmação e liberação do restante ocorrem na mesma transação e ficam auditadas | A implementar |
+| PAY-07 | Repetir confirmação da quitação | Não duplica concessão nem saldo | A implementar |
+| PAY-08 | Tentar liberar saldo sem referência/registro administrativo válido | Operação recusada sem alterar quota | A implementar |
+| PAY-09 | Pacote-base total de 120 | 20 iniciais + 100 após quitação; total não ultrapassa 120 | A implementar |
+| PAY-10 | Pedido com blocos adicionais contratados | Blocos entram no cálculo da parcela final conforme pedido | A implementar |
+
 ## 2. Ajustes necessários no plano de testes
 
 1. **DB-02:** não fixar “pedido confirmado” como sinônimo de `paid` até a regra comercial de sinal/parcelamento ser aprovada.
