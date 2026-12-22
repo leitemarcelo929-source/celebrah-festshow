@@ -180,3 +180,19 @@ O escopo do contratante não deve herdar permissões de `memberships`.
 3. **Acesso inicial:** proposta é conta provisionada pela CELEBRAH, sem cadastro público. Fluxo de convite e recuperação depende de configuração segura de Auth/e-mail.
 
 Estas decisões devem ser confirmadas no processo de homologação, antes de ativar as operações reais. A especificação não altera o banco nem habilita o painel.
+
+
+## 6B. Auditoria de pagamento e liberação da quota
+
+O estado de pagamento não deve ser representado apenas por um campo editável em `orders`. A regra faseada requer registrar fatos distintos e auditáveis:
+
+- recebimento do sinal, que autoriza o início da produção;
+- liberação da tranche inicial de 20 após confirmação interna de que convite e painel estão prontos;
+- recebimento/confirmação do saldo restante por membro da equipe com permissão financeira;
+- concessão idempotente da quota final, calculada pelo servidor a partir dos itens contratados.
+
+O desenho físico deverá prever histórico append-only de eventos de pagamento/confirmação, ligado por FK ao pedido e ao tenant, com tipo de marco, referência mínima, valor/observação quando estritamente necessário, ator autenticado, timestamp e chave de idempotência. Não armazenar dados completos de cartão, credenciais bancárias ou comprovantes com dados sensíveis sem necessidade e política de retenção definida. O cliente recebe apenas um estado resumido e não pode inserir/editar esses eventos.
+
+A concessão da tranche inicial e a confirmação do saldo devem ocorrer em transações idempotentes, sincronizadas com a conta estável de quota e o ledger. A confirmação financeira deve gravar auditoria e concessão final atomicamente; falha em qualquer etapa reverte tudo. A quota liberada deve ser distinta da quota total contratada para que o painel explique claramente o bloqueio temporário.
+
+**Compatibilidade com o schema atual:** `orders.status` possui os estados gerais `draft`, `awaiting_payment`, `paid`, `in_production`, `delivered`, `cancelled` e `refunded`; não representa por si só sinal recebido, saldo pendente e tranche liberada. `payment_terms` é texto livre e não substitui um histórico financeiro estruturado. A próxima revisão SQL deve definir a modelagem sem reinterpretar silenciosamente os estados existentes.
