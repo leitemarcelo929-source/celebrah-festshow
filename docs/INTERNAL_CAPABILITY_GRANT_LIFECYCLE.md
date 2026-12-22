@@ -173,3 +173,17 @@ Antes de implementar, aprovar:
 ## 13. Limites
 
 Este documento é uma proposta operacional. Nenhum grant foi concedido, suspenso ou revogado. Nenhuma tabela, função, policy, role, migration, Auth ou dado foi criado/alterado. Nenhuma alteração foi feita no Supabase remoto. Não houve merge, deploy ou publicação.
+
+
+## 14. Proposta de QA independente e bootstrap CAP-22 — 22/12/2026
+
+A proposta complementar está em `docs/PAINEL_CLIENTE_QA_AND_CAPABILITY_GOVERNANCE_PROPOSAL.md`.
+
+- CAP-23 `quality.verify_panel` é proposta como capability separada de CAP-05, com escopo de evento/pedido e revisão de artefato identificada.
+- CAP-05 registra prontidão do convite; CAP-23 registra aprovação/reprovação do painel; CAP-06 efetua a tranche inicial de 20. Nenhuma delas implica a outra.
+- Recomenda-se que o autor da evidência de produção não aprove o QA da mesma liberação e que o aprovador QA não execute CAP-06 da mesma tranche. A obrigatoriedade e eventuais exceções precisam de aprovação formal.
+- A tabela `production_tasks` não substitui a evidência QA estruturada e versionada.
+- O bootstrap CAP-22 precisa de custodiante inicial e substituto designados pelo negócio, além de procedimento inicial controlado e auditável. Não permitir autoatribuição, autoaprovação nem delegação acima da autoridade.
+- Ausência de titular ou substituto não autoriza herança automática por owner/admin/operator nem administrador técnico; a operação sensível permanece bloqueada.
+
+CAP-23, custodiante/substituto, aprovador de grants, independência, validade e periodicidade de revisão seguem pendentes. Nenhuma capability ou grant foi criado.
