@@ -34,9 +34,9 @@ A linha é snapshot da contratação, não saldo liberado. Mudança comercial po
 
 ### 2.2 Integridade pedido/evento em tabelas filhas
 
-Para `event_client_access`, `invite_quota_contracts`, `invite_quota_accounts` e `invite_quota_ledger`, a FK deve impedir que se combine o ID de um pedido com o ID de outro evento do mesmo tenant.
+Para `event_client_access`, `invite_quota_contracts` e `invite_quota_ledger`, a FK composta deve impedir que se combine o ID de um pedido com o ID de outro evento do mesmo tenant. `invite_quota_accounts` é agregadora por evento e referencia somente `(tenant_id, event_id)`, sem `order_id`.
 
-**Opção preferida:** adicionar uma constraint UNIQUE em `orders(tenant_id, id, event_id)` e usar FK composta `(tenant_id, order_id, event_id)` nas tabelas filhas. O provisionamento também deve exigir `orders.event_id IS NOT NULL`; o brinde deve ser protegido por unicidade no escopo do evento. A migration deve verificar suporte/compatibilidade com as FKs existentes no PostgreSQL local.
+**Opção preferida:** adicionar uma constraint UNIQUE em `orders(tenant_id, id, event_id)` e usar FK composta `(tenant_id, order_id, event_id)` em `event_client_access`, `invite_quota_contracts` e `invite_quota_ledger`. A conta agregadora usa FK `(tenant_id, event_id)` para `events`. O provisionamento também deve exigir `orders.event_id IS NOT NULL`; o brinde deve ser protegido por unicidade no escopo do evento. A migration deve verificar suporte/compatibilidade com as FKs existentes no PostgreSQL local.
 
 Não confiar apenas em validação no frontend ou em duas FKs independentes que permitam misturar pedido e evento.
 
