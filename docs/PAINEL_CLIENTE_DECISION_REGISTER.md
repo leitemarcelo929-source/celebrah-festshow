@@ -107,7 +107,7 @@ Não confiar em `SELECT SUM(...)` sem bloqueio estável: duas requisições conc
 
 ## 6. Portões antes de migrations
 
-- [ ] Confirmar D-01 a D-06 com a regra comercial real.
+- [x] D-01 — marco comercial e liberação faseada da quota: aprovado em 22/12/2026. D-02 a D-06 permanecem em aberto conforme descrito acima.
 - [ ] Conferir o esquema atual e as migrations existentes no branch de trabalho.
 - [ ] Fechar nomes, FKs, constraints, índices e estratégia de projeção de estado.
 - [ ] Criar migration somente após revisão do modelo e do contrato.
@@ -119,4 +119,4 @@ Não confiar em `SELECT SUM(...)` sem bloqueio estável: duas requisições conc
 
 ## 7. Próxima execução técnica
 
-A próxima atividade segura é consolidar o modelo físico com a entidade estável de quota e as constraints de consumo único, e preparar o esqueleto de migrations **sem aplicar em banco remoto**. D-01 a D-06 continuam identificadas como decisões comerciais pendentes; nenhuma recomendação deste documento deve ser tratada como regra aprovada até confirmação.
+A próxima atividade segura é consolidar o modelo físico com a entidade estável de quota e as constraints de consumo único, e preparar o esqueleto de migrations **sem aplicar em banco remoto**. D-01 está resolvida e deve ser tratada como regra comercial aprovada. D-02 a D-06 continuam pendentes; nenhuma recomendação associada a elas deve ser tratada como regra aprovada até confirmação.
