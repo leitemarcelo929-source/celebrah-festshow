@@ -68,7 +68,7 @@ Para reduzir fraude e erro:
 - quem registra sinal não recebe automaticamente CAP-08;
 - quem marca prontidão de produção não recebe automaticamente CAP-08;
 - a confirmação financeira e a concessão de quota devem ser registradas em uma transação única, com identidade do confirmador;
-- dupla aprovação para ajustes de quota, estornos e exceções deve ser avaliada antes de habilitar CAP-10;
+- dupla aprovação para compensações de consumo e exceções deve ser avaliada antes de habilitar CAP-10;
 - não bloquear operação pequena por regra de dupla aprovação não aprovada; manter como requisito futuro.
 
 ## 5. Modelo de dados proposto
