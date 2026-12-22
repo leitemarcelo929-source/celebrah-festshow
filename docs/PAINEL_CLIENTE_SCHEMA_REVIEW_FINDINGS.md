@@ -1,0 +1,95 @@
+# Revisão cruzada do schema — Painel do Cliente
+
+**Status:** revisão estática concluída; migration ainda não criada.  
+**Base:** migrations reais da branch `feature/painel-cliente-mvp`, modelo físico, contrato transacional, permissões e plano de testes.  
+**Regra de segurança:** nenhum banco remoto foi consultado ou alterado nesta revisão.
+
+## 1. Estrutura existente confirmada
+
+O núcleo atual já fornece `tenants`, `memberships`, `clients`, `events`, `orders`, `order_items`, `invitations`, `guests`, `media_assets`, `reminder_jobs` e `activity_logs`.
+
+- `orders` possui FK composta `(tenant_id, event_id)` para `events`, mas `event_id` é nullable.
+- `orders` tem unicidade `(tenant_id, id)`; não há ainda chave única composta que permita uma FK filha garantir, numa única constraint, que `tenant_id + order_id + event_id` apontam para o mesmo pedido/evento.
+- `order_items` registra nome, quantidade e preço snapshot, mas não possui campo tipado que represente quantidade contratada de convites.
+- `guests` já tem `unique (tenant_id, event_id, id)`, que pode ser referenciado pelo histórico de operações de convidado.
+- `memberships` representa a equipe no tenant. Não é um mecanismo seguro de acesso do contratante.
+- O core habilita RLS nas tabelas expostas e dá leitura operacional a membros do tenant. As policies de cliente/evento/pedido/convidado precisam receber policies adicionais e independentes para o contratante, sem ampliar as policies da equipe.
+- A migration de hardening separa INSERT/UPDATE/DELETE em várias tabelas, e a migration de privilégios restringe mutações de membership. A nova migration não pode reabrir esses grants.
+
+## 2. Lacunas críticas encontradas
+
+### 2.1 Snapshot contratual de convites ausente
+
+A quota contratada não pode ser calculada lendo `order_items.item_name_snapshot` ou interpretando texto livre. A migration precisa de uma representação estruturada e imutável da quota comercial aprovada no fechamento do pedido.
+
+**Desenho recomendado:** `invite_quota_contracts`, uma linha por pedido/evento, com:
+- `tenant_id`, `order_id`, `event_id`;
+- `base_quantity` (normalmente 100, conforme pacote realmente contratado);
+- `meta_bonus_quantity` (0 ou 20, quando a meta estiver efetivamente incluída);
+- `additional_quantity` (soma dos blocos +30/+50/+100 efetivamente contratados);
+- `contracted_total` calculado/validado como soma dos componentes;
+- `commercial_rule_version`, `source_order_revision`, `created_by`, `created_at`.
+
+A linha é snapshot da contratação, não saldo liberado. Mudança comercial posterior deve gerar revisão/aditivo auditável ou novo pedido; não editar silenciosamente a quantidade histórica. O provisionamento interno valida a composição e cria o snapshot. Nenhum cliente pode escrever nele.
+
+### 2.2 Integridade pedido/evento em tabelas filhas
+
+Para `event_client_access`, `invite_quota_contracts`, `invite_quota_accounts` e `invite_quota_ledger`, a FK deve impedir que se combine o ID de um pedido com o ID de outro evento do mesmo tenant.
+
+**Opção preferida:** adicionar uma constraint UNIQUE em `orders(tenant_id, id, event_id)` e usar FK composta `(tenant_id, order_id, event_id)` nas tabelas filhas. O provisionamento também deve exigir `orders.event_id IS NOT NULL`. A migration deve verificar suporte/compatibilidade com as FKs existentes no PostgreSQL local.
+
+Não confiar apenas em validação no frontend ou em duas FKs independentes que permitam misturar pedido e evento.
+
+### 2.3 Pagamentos não devem depender do status geral
+
+Criar histórico append-only `order_payment_events` com pedido, marco (sinal/saldo), valor, moeda, referência mínima, ator interno, timestamp do banco e chave idempotente. O evento de quitação não pode ser criado por contratante. Correções futuras são eventos compensatórios, nunca UPDATE/DELETE do original.
+
+### 2.4 Conta e ledger têm papéis distintos
+
+- `invite_quota_contracts`: quanto foi contratado.
+- `invite_quota_accounts`: linha estável de lock e projeções controladas (`released_total`, estágio, timestamps/atores das liberações; demais projeções somente se houver fonte de verdade clara).
+- `invite_quota_ledger`: concessões efetivamente liberadas e ajustes autorizados, append-only.
+- Histórico de consumo: não deve ser ativado até D-02 definir o marco comercial. A quota inicial/final pode ser construída sem ativar consumo.
+
+Não lançar no ledger os 100 base, bônus e blocos como se já estivessem liberados. A primeira concessão é 20 após prontidão; a concessão final é `contracted_total - released_total_before_confirmation`, somente após quitação administrativa.
+
+### 2.5 Acesso do contratante e RLS
+
+A tabela `event_client_access` deve ligar `auth.users.id` ao pedido/evento exato, com status e trilha de provisionamento. Cliente não cria, altera ou remove o próprio vínculo.
+
+Policies novas para o cliente devem usar `auth.uid()` e vínculo ativo, sem depender de membership. A policy de leitura do próprio vínculo deve ser simples e não recursiva. Policies de eventos, convidados, convites e quota devem validar o mesmo evento/pedido. Não expor `activity_logs`, notas internas ou pagamentos completos ao contratante.
+
+A policy de cliente deve ser testada junto com as policies existentes de equipe, inclusive para garantir que uma policy permissiva antiga não amplie escopo. Não adicionar usuário cliente a `memberships`.
+
+### 2.6 Capacidades internas
+
+O enum atual só contém `owner/admin/operator/viewer`; não existe capacidade financeira granular. A migration pode criar estrutura de capability, mas a atribuição deve permanecer fechada por padrão até que a governança interna aprove quem pode conceder/revogar `payments.record_deposit`, `production.release_initial_quota`, `payments.confirm_balance` e `quota.adjust`.
+
+Não mapear automaticamente role `owner` ou `admin` para poder financeiro. Se a primeira migration não incluir atribuição de capabilities, todas as operações financeiras devem continuar indisponíveis até implementação server-side segura.
+
+## 3. Decisões comerciais que continuam como gates
+
+- D-02: marco exato que consome convite; não criar função de consumo ativa nem teste E2E que pressuponha a resposta.
+- D-03/D-04: política e autoridade de compensação de quota; manter ajuste/estorno bloqueados.
+- D-05: reativação de acesso/convite; não implementar reativação automática.
+- D-06: canal e processo seguro de primeiro acesso; a tabela de vínculo pode existir, mas o envio de convite de Auth não pode ser ativado sem a decisão e configuração.
+- Cancelamento/reembolso: definir efeito sobre quota já liberada antes de automatizar bloqueios/estornos.
+
+Essas decisões não impedem criar o snapshot contratual, a estrutura de pagamentos, a conta estável ou o vínculo de acesso como fundação. Impedem ativar as operações que dependem das regras ainda não aprovadas.
+
+## 4. Sequência de implementação segura
+
+1. Aprovar e congelar o contrato físico: snapshot de quota, FKs compostas, access, payment events, account, ledger e grants.
+2. Criar migration aditiva na branch; nunca editar migrations antigas já aplicadas no CI.
+3. Criar pgTAP para constraints, RLS, grants e imutabilidade antes de escrever funções de negócio.
+4. Executar toda a sequência em Supabase local descartável no CI.
+5. Inspecionar logs e resultados de jobs; corrigir falhas antes de avançar.
+6. Implementar funções transacionais de sinal, prontidão, tranche de 20 e quitação/liberação final, com capability explícita e idempotência.
+7. Só depois integrar Auth/Storage e o fluxo de provisionamento de contratantes.
+8. Deixar consumo de convites, revogação, reenvio e reativação desabilitados até resolver os gates comerciais correspondentes.
+9. Testar dois eventos no mesmo tenant e eventos de tenants diferentes, com usuários cliente e equipe.
+10. Nenhuma migration remota, deploy, custo, publicação ou merge sem autorização explícita.
+
+## 5. Critério de conclusão desta revisão
+
+A revisão estática encontrou e documentou as lacunas acima. Ela não prova que o portal está implementado, não substitui pgTAP e não autoriza uso com clientes reais. A próxima entrega técnica deve ser a migration aditiva + testes locais, depois que o contrato físico estiver coerente com este documento.
