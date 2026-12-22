@@ -44,12 +44,13 @@ Vincula uma identidade autenticada ao pedido e ao evento que ela pode administra
 
 A conta de quota deve distinguir o estágio comercial e a quantidade liberada. O sinal autoriza a produção, mas não libera a quota completa. Depois que convite e painel estiverem prontos, a equipe CELEBRAH provisiona a primeira tranche de 20. Ao consumir a tranche, o envio é bloqueado até a equipe registrar a quitação do saldo.
 
-Campos lógicos a contemplar no modelo (nomes finais sujeitos à revisão SQL):
+Campos lógicos de projeção a contemplar em `invite_quota_accounts` (nomes finais sujeitos à revisão SQL):
 - `release_stage`: `production_authorized`, `trial_20_available`, `trial_exhausted`, `balance_paid`, `full_quota_available`;
 - `trial_quota`: 20, concedida uma única vez por pedido/evento;
-- `balance_payment_confirmed_at`, `balance_payment_confirmed_by`: somente por ação administrativa autorizada;
-- `balance_payment_reference`: identificador/observação mínima, sem dados bancários sensíveis;
-- `full_quota_released_at`, `full_quota_released_by`: auditoria da liberação final.
+- `balance_payment_confirmed_at` e `balance_payment_confirmed_by`: projeções derivadas do evento financeiro confirmado, nunca campos editáveis diretamente;
+- `full_quota_released_at` e `full_quota_released_by`: projeções de auditoria da liberação final.
+
+A referência e os detalhes mínimos de cada pagamento pertencem à tabela append-only `order_payment_events` (seção 1C), que é a fonte histórica/autoritativa. Não duplicar `balance_payment_reference` na conta de quota.
 
 A confirmação administrativa deve ser transacional e idempotente: validar papel interno com permissão financeira; validar pedido/evento e estado; registrar operador, timestamp e referência; conceder no ledger a parcela restante contratada com chave única; liberar a quota na mesma transação. Clique repetido não duplica a liberação. O cliente pode consultar etapa e saldo liberado, mas nunca alterar pagamento, estágio ou concessões. A primeira tranche de 20 integra a quota total, não é adicional.
 
@@ -211,7 +212,7 @@ A linha `invite_quota_accounts` deverá expor projeções controladas pelo servi
 - estágio: `awaiting_production`, `production_authorized`, `initial_20_available`, `initial_20_exhausted`, `balance_confirmed`, `full_quota_available`;
 - timestamp/ator da liberação inicial e timestamp/ator da liberação final.
 
-Esses campos são projeções para leitura/serialização; o ledger append-only continua sendo a fonte contábil das concessões e consumos. A liberação inicial deve criar concessão de exatamente 20 com `source_key` única, somente após marco interno de convite e painel prontos. A liberação final deve conceder `contracted_total - 20` (nunca um valor fornecido pelo cliente), incluindo os blocos adicionais do pedido, após confirmação administrativa do saldo. Pedidos cuja quota total contratada seja inferior a 20 exigem bloqueio de validação comercial antes de provisionar a primeira tranche; não reduzir nem inventar valores silenciosamente.
+Esses campos são projeções para leitura/serialização; o ledger append-only continua sendo a fonte contábil das concessões e consumos. A liberação inicial deve criar concessão de exatamente 20 com `source_key` única, somente após marco interno de convite e painel prontos. A liberação final deve conceder `contracted_total - released_total_before_confirmation` (nunca um valor fornecido pelo cliente), incluindo bônus e blocos adicionais efetivamente contratados. No fluxo normal, se somente a tranche inicial de 20 foi liberada, isso equivale a `contracted_total - 20`; a fórmula baseada no total já liberado evita duplicação caso exista concessão anterior válida. Pedidos cuja quota total contratada seja inferior a 20 exigem bloqueio de validação comercial antes de provisionar a primeira tranche; não reduzir nem inventar valores silenciosamente.
 
 ### Transação de confirmação do saldo
 
@@ -229,7 +230,7 @@ Esta seção prevalece sobre qualquer trecho anterior que possa sugerir concess�
 - **Quota contratada** é o total calculado do pedido: 100 base + bônus Meta CELEBRAH +20 quando elegível + blocos adicionais efetivamente contratados.
 - **Quota liberada** é a parcela que o cliente pode consumir naquele estágio. Não é sinônimo de quota contratada.
 - Na etapa inicial, o ledger recebe uma concessão de exatamente **20** com origem própria e chave idempotente, somente depois de a equipe marcar convite e painel como prontos.
-- A parcela restante é calculada no servidor como `quota_contratada - 20` e só é concedida após confirmação administrativa da quitação do saldo. Não inserir antecipadamente concessões de base, bônus ou blocos que tornem essa parcela consumível antes da confirmação.
+- A parcela restante é calculada no servidor como `quota_contratada - quota_ja_liberada` e só é concedida após confirmação administrativa da quitação do saldo. No fluxo normal, com somente 20 já liberados, equivale a `quota_contratada - 20`. Não inserir antecipadamente concessões de base, bônus ou blocos que tornem essa parcela consumível antes da confirmação.
 - A projeção de saldo deve distinguir `contracted_total`, `released_total`, `consumed_total` e `available_to_send`. A fonte contábil continua sendo o ledger; projeções não podem ser editadas pelo cliente.
 - Se o total contratado for menor que 20, bloquear a liberação inicial e exigir validação comercial; não conceder mais que o contratado.
 - A função de consumo bloqueia quando `available_to_send = 0`, mesmo que exista quota contratada ainda não liberada.
