@@ -44,7 +44,8 @@ A área financeira deve exibir, em blocos separados:
 - Não exibir dados bancários completos, cartões, senhas, tokens ou credenciais.
 
 ### Quota do evento
-- Quota contratada.
+- Composição comercial: 100 convites da contratação inicial +20 de brinde único por evento + adicionais efetivamente comprados (sem repetir brinde).
+- Quota contratada/acumulada do evento.
 - Quota liberada.
 - Quota consumida.
 - Saldo atualmente disponível para compartilhamento.
@@ -67,7 +68,7 @@ Botão visível somente a quem possui `production.release_initial_quota`. Só fi
 - tranche ainda não liberada;
 - pedido/evento ativos e coerentes.
 
-A tela deve apresentar aviso de que esta ação libera exatamente 20 unidades da quota total. Repetições devem mostrar o resultado existente, sem nova concessão.
+A tela deve apresentar aviso de que esta ação libera exatamente 20 unidades da cota do evento, correspondentes ao brinde único da contratação inicial; a operação não pode ser repetida em pedidos adicionais. Repetições devem mostrar o resultado existente, sem nova concessão.
 
 ### Confirmar quitação do saldo
 Botão visível somente a quem possui `payments.confirm_balance`. Exige referência/observação mínima e confirmação explícita do operador. Só fica habilitado quando:
