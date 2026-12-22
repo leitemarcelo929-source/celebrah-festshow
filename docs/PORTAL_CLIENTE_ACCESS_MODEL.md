@@ -39,3 +39,8 @@ Para evitar duas fontes de verdade:
 ## Limites
 
 Nenhuma migration do portal, usuário Auth, configuração de SMTP, conexão remota, publicação ou despesa foi criada por este documento. O painel do contratante continua sendo protótipo sem backend e não deve ser enviado a clientes.
+
+
+## Central de Projetos por Cliente — referência complementar (22/12/2026)
+
+A organização de briefing, materiais, tarefas, revisões, aprovações e entregas está especificada em `CENTRAL_CLIENT_PROJECTS_SPEC.md`. Esse documento não cria modelo físico alternativo para o portal. O acesso do contratante continua limitado ao pedido/evento autorizado; memberships permanecem exclusivas da equipe CELEBRAH. Reutilizar as entidades existentes e aguardar as decisões de acesso e Storage antes de implementar.
