@@ -77,7 +77,7 @@ Na contratação inicial, os 20 de brinde são adicionais aos 100 contratados, f
 
 ## 3. Requisitos técnicos que podem ser implementados sem decidir os pontos comerciais
 
-1. Criar uma entidade estável de conta de cota por pedido/evento, com chave única e bloqueável. Ela será o ponto de serialização para impedir dois consumos simultâneos do último crédito.
+1. Criar uma entidade estável de conta de cota por evento, agregando pedidos iniciais e adicionais, com chave única e bloqueável. Ela será o ponto de serialização para impedir dois consumos simultâneos do último crédito.
 2. Usar ledger append-only para concessões e compensações; não permitir atualização/exclusão direta por papéis do cliente.
 3. Registrar consumo inicial único por convidado/grupo, protegido por restrição de unicidade além da chave de idempotência.
 4. Separar tentativa de reenvio de consumo inicial.
@@ -101,7 +101,7 @@ Cada evento deve ter origem, ator, timestamp, pedido/evento e chave idempotente.
 
 ## 5. Estrutura mínima para concorrência
 
-Uma tabela/linha de entitlement por pedido/evento deve existir antes do primeiro consumo. A função de compartilhamento bloqueia essa linha com bloqueio transacional, valida novamente acesso e saldo, verifica consumo único do convidado e grava evento + projeção na mesma transação.
+Uma tabela/linha de entitlement agregada por evento deve existir antes do primeiro consumo. A função de compartilhamento bloqueia essa linha com bloqueio transacional, valida novamente acesso e saldo, verifica consumo único do convidado e grava evento + projeção na mesma transação.
 
 Não confiar em `SELECT SUM(...)` sem bloqueio estável: duas requisições concorrentes poderiam ler o mesmo saldo e ultrapassar a cota.
 
