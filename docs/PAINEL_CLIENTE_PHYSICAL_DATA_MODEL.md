@@ -295,3 +295,88 @@ Os itens abaixo continuam como propostas, não decisões aprovadas:
 5. O primeiro acesso real do cliente permanece bloqueado até D-06, verificação de identidade, configuração segura do Auth e revisão do alerta de proteção contra senhas vazadas.
 
 Em caso de conflito entre trechos deste documento e o registro de decisões, prevalecem D-01 aprovada e os bloqueios explícitos acima. Este texto não autoriza migration, alteração remota ou ativação de cliente real.
+
+
+---
+
+## 12. Consolidação de integridade — snapshots, pedido/evento/cliente e ledger (22/12/2026)
+
+Esta seção consolida a revisão `PAINEL_CLIENTE_QUOTA_SNAPSHOT_LEDGER_REVIEW.md` e a revisão de integridade pedido/evento/cliente. Em caso de conflito, prevalecem as constraints desta seção para o desenho futuro; nenhuma delas foi aplicada ao banco.
+
+### 12.1 Snapshot contratual imutável por pedido/evento
+
+A tabela `invite_quota_contracts` representa o entitlement contratado em um pedido específico, não o saldo liberado. Deve conter, no mínimo:
+
+- `tenant_id`, `order_id`, `event_id` não nulos;
+- `contract_kind` explícito: `initial` ou `additional`;
+- `base_quantity`, `welcome_gift_quantity`, `additional_quantity`, `contracted_total`;
+- `commercial_rule_version`;
+- ator e timestamp de criação.
+
+Constraints propostas:
+
+1. `UNIQUE (tenant_id, order_id, event_id)`;
+2. `CHECK (base_quantity >= 0 AND welcome_gift_quantity >= 0 AND additional_quantity >= 0 AND contracted_total > 0)`;
+3. `CHECK (contracted_total = base_quantity + welcome_gift_quantity + additional_quantity)`;
+4. `CHECK (welcome_gift_quantity IN (0, 20))`;
+5. `CHECK` de coerência: `initial` exige composição inicial aprovada; `additional` exige base zero e brinde zero, com quantidade adicional positiva;
+6. índice único parcial em `(tenant_id, event_id)` para linhas com `welcome_gift_quantity = 20), impedindo dois snapshots com cortesia no mesmo evento.
+
+A validação transacional também deve confirmar que o snapshot `initial` pertence ao primeiro pedido comercial elegível do evento. A constraint parcial é a barreira de concorrência contra dois brindes; a função verifica elegibilidade comercial. O snapshot não pode ser editado ou apagado por papéis de aplicação depois de confirmado. Mudanças comerciais futuras exigem aditivo/revisão auditável, nunca sobrescrita silenciosa.
+
+### 12.2 Integridade pedido/evento/cliente
+
+O schema core já protege tenant, mas precisa garantir que o cliente do pedido seja o mesmo cliente do evento. No desenho da migration:
+
+- adicionar chave referenciável `UNIQUE (tenant_id, id, client_id)` em `events`;
+- criar FK composta de `orders(tenant_id, event_id, client_id)` para `events(tenant_id, id, client_id)`, respeitando a semântica de `event_id` opcional para pedidos genéricos;
+- criar `UNIQUE (tenant_id, id, event_id)` em `orders` para relações filhas que precisem provar a identidade exata do pedido/evento;
+- snapshots, vínculos de acesso e concessões devem usar FKs compostas que mantenham tenant, pedido e evento coerentes;
+- provisionamento de quota exige `orders.event_id IS NOT NULL` e evento com contratante válido.
+
+Pré-check obrigatório antes de validar constraints: localizar pedidos associados a evento cujo `client_id` diverge, eventos sem cliente associados a pedidos e pedidos sem evento. Não corrigir divergências automaticamente; resolver comercialmente e com trilha de auditoria.
+
+### 12.3 Ledger de concessões com origem contratual verificável
+
+Para concessões de quota contratada, `invite_quota_ledger` deve identificar diretamente o snapshot que autoriza o crédito:
+
+- `quota_contract_id NOT NULL` para `initial_release` e `final_release`;
+- FK composta que valide tenant, evento e snapshot;
+- manter `order_id` e `event_id` coerentes com o snapshot, por FK ou constraint composta;
+- chave idempotente única por evento/origem, incluindo a tranche `initial-20`;
+- compensações, quando aprovadas, devem referenciar o lançamento original em coluna própria e registrar motivo, ator e autorização. Não reutilizar um `reference_id` polimórfico opcional para representar indistintamente pedido, snapshot, pagamento e lançamento.
+
+A tranche inicial de 20 e a parcela final do pedido inicial apontam para o snapshot inicial. Cada adicional aponta somente para seu próprio snapshot. O ledger registra apenas quantidades efetivamente liberadas; o contratado ainda bloqueado permanece fora dele.
+
+### 12.4 Regras transacionais e invariantes
+
+Toda função que conceder ou consumir quota deve bloquear primeiro a linha estável `invite_quota_accounts(tenant_id, event_id)` com `SELECT ... FOR UPDATE`, seguir a mesma ordem de locks e executar histórico, ledger, projeções e auditoria na mesma transação.
+
+Invariantes:
+
+- liberação de um pedido nunca excede a quantidade ainda não liberada do snapshot daquele pedido;
+- quitação de um pedido não libera snapshot de outro pedido;
+- soma das concessões por evento nunca excede a soma dos snapshots válidos;
+- cortesia de 20 existe em no máximo um snapshot por evento e é liberada no máximo uma vez;
+- repetição equivalente é idempotente; chave repetida com conteúdo divergente retorna conflito;
+- falha em qualquer gravação obrigatória reverte a transação inteira;
+- projeções da conta reconciliam com ledger e histórico de consumo; não são fonte contábil independente.
+
+O consumo permanece em histórico próprio de compartilhamento e segue bloqueado até aprovação de D-02. Revogação, compensação e reativação seguem bloqueadas por D-03/D-04/D-05. Auth e provisionamento real seguem bloqueados por D-06 e governança de capabilities.
+
+### 12.5 Testes negativos adicionais obrigatórios
+
+- segundo snapshot com brinde no mesmo evento é rejeitado;
+- snapshot adicional com brinde é rejeitado;
+- snapshot com total divergente da soma dos componentes é rejeitado;
+- concessão sem snapshot ou com snapshot de outro pedido é rejeitada;
+- quitação do pedido A não libera quota do pedido B;
+- pedido/evento com clientes diferentes é rejeitado;
+- duas concessões concorrentes da tranche inicial produzem exatamente um lançamento;
+- soma liberada acima da contratação acumulada é rejeitada;
+- falha na auditoria reverte pagamento, ledger e projeção;
+- pedido sem evento não provisiona quota de evento.
+
+### 12.6 Limites
+
+Esta consolidação é especificação para futura migration local. Não cria SQL executável, não autoriza alteração de dados, grants, policies, Auth ou banco remoto, nem autoriza merge, deploy ou publicação.
