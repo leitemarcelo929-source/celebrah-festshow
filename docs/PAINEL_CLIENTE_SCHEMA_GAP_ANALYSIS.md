@@ -42,7 +42,8 @@ Não criar tabelas duplicadas para clientes, eventos ou pedidos. Avaliar as segu
 
 - **Acesso por evento/pedido:** vínculo com `user_id`, `tenant_id`, `order_id`, `event_id`, estado, ator provisionador e datas. Deve impedir que uma conta cliente herde o acesso por tenant.
 - **Snapshot da quota contratada:** registro imutável por pedido/evento com os componentes comerciais estruturados e a versão da regra; não interpretar `item_name_snapshot`.
-- **Conta agregadora:** uma linha estável por evento para serialização e projeções; não possui `order_id`.\n- **Concessões de cota:** ledger append-only somente das quantidades efetivamente liberadas (20 iniciais e 100 restantes do pedido inicial após quitação; pedidos adicionais somente após quitação de cada pedido), com pedido/evento, tipo, quantidade positiva, origem, ator, referência comercial e eventual compensação autorizada.
+- **Conta agregadora:** uma linha estável por evento para serialização e projeções; não possui `order_id`.
+- **Concessões de cota:** ledger append-only somente das quantidades efetivamente liberadas (20 iniciais e 100 restantes do pedido inicial após quitação; pedidos adicionais somente após quitação de cada pedido), com pedido/evento, tipo, quantidade positiva, origem, ator, referência comercial e eventual compensação autorizada.
 - **Eventos de consumo/entrega:** registros append-only com convidado, evento, tipo de operação, chave de idempotência, ator, timestamp, motivo e referência a evento anterior quando for reenvio/revogação/estorno.
 - **Projeção do estado atual:** adicionar estado atual em `guests` ou manter projeção derivada, conforme a estratégia escolhida. A fonte auditável deve continuar sendo o histórico de eventos.
 
