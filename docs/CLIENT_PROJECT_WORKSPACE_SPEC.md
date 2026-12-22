@@ -49,6 +49,9 @@ Toda saída criada por IA registra: evento de origem, entregável, versão, arqu
 - Não confiar em tenant_id, caminho, nome de arquivo ou categoria enviados pelo navegador.
 - Owner/admin/operator podem operar; viewer somente consulta; clientes finais recebem apenas prévias explicitamente compartilhadas.
 - Registrar origem e autorização aplicável para fotos, vídeos, música e uso de imagem. Eventos infantis exigem revisão específica antes de qualquer publicação.
+- Registrar a autorização por finalidade: produção interna, entrega privada e divulgação pública são escopos distintos; receber um arquivo ou autorizar a produção não autoriza portfólio, redes sociais ou anúncios.
+- Para pessoas menores de idade, verificar a autorização aplicável do responsável legal e registrar apenas evidência mínima necessária, sem coletar documentos pessoais desnecessários.
+- Definir e aprovar política de retenção, acesso, exportação, correção, eliminação e tratamento de backups antes de receber materiais reais; enquanto a política não estiver definida, esse gate permanece bloqueado.
 - URLs temporárias e escopadas; revogação e exclusão devem ser testadas.
 - Não usar materiais reais de clientes em fixtures, testes ou demonstrações.
 
