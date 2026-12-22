@@ -1,0 +1,139 @@
+# Revisão de integridade — Painel do Cliente
+
+**Data:** 22/12/2026  
+**Branch:** `feature/painel-cliente-mvp`  
+**Status:** revisão documental; não é SQL nem migration executável.  
+**Escopo:** integridade referencial, unicidade, ledger, eventos financeiros, concorrência e autorização.
+
+Esta revisão cruza o modelo físico, a análise de lacunas do schema, o desenho transacional e a matriz de permissões. Os itens abaixo são gates para a migration; não significam que as estruturas já existam.
+
+## 1. Achados e ações necessárias
+
+### INT-01 — Consistência obrigatória entre pedido e evento
+
+**Risco:** uma FK isolada de `(tenant_id, order_id)` e outra de `(tenant_id, event_id)` prova que ambos pertencem ao mesmo tenant, mas não prova que o pedido aponta exatamente para aquele evento.
+
+**Fechamento necessário:**
+- Criar/confirmar uma chave única referenciável em `orders(tenant_id, id, event_id)`, depois de verificar nulabilidade e duplicidades.
+- Nas tabelas filhas que carregam pedido e evento, usar FK composta para o trio, não apenas duas FKs independentes.
+- Exigir `orders.event_id IS NOT NULL` no provisionamento de snapshot/acesso/quota.
+- Testar tentativa de associar pedido A ao evento B do mesmo tenant: deve falhar.
+
+**Estado:** requisito identificado; validação SQL e migration pendentes.
+
+### INT-02 — Vínculo de acesso do contratante e histórico
+
+**Risco:** “unicidade do vínculo ativo” não pode ser implementada como unicidade simples de usuário/pedido/evento se for necessário preservar vínculos revogados e permitir novo provisionamento auditável.
+
+**Fechamento necessário:**
+- Definir se reativação atualiza a linha existente ou cria novo vínculo/histórico (relacionado a D-06 e à política de ciclo de vida).
+- Se histórico ficar na mesma tabela, avaliar índice único parcial para um único vínculo ativo por usuário/pedido/evento.
+- Se houver tabela de histórico separada, definir qual registro é a autorização corrente.
+- Garantir que suspensão/revogação retire acesso imediatamente, sem apagar a trilha.
+
+**Estado:** depende de decisão de ciclo de vida; não escolher implicitamente.
+
+### INT-03 — Cortesia única de +20 por evento
+
+**Risco:** unicidade de `source_key` no ledger impede repetir a mesma chave, mas, sozinha, não impede que dois pedidos usem chaves diferentes para conceder o brinde duas vezes.
+
+**Fechamento necessário:**
+- Garantir no snapshot contratual que no máximo um pedido por evento tenha `welcome_gift_quantity = 20`; todos os adicionais devem ter zero.
+- Aplicar constraint/índice apropriado para a elegibilidade única por evento, considerando o desenho final do snapshot.
+- Fazer provisionamento e concessão inicial sob lock da conta estável do evento.
+- Testar dois provisionamentos concorrentes para o mesmo evento: somente um pode registrar a cortesia.
+
+**Estado:** regra comercial aprovada; constraint concreta ainda precisa ser projetada e testada.
+
+### INT-04 — Semântica do ledger e compensações
+
+**Risco:** o modelo descreve quantidades positivas e usa tipos como `refund`, mas ainda precisa distinguir concessão original, compensação e eventual estorno de compensação. Sem referência tipada e regra de sinal, a reconciliação pode ficar ambígua.
+
+**Fechamento necessário:**
+- Definir tipos de lançamento permitidos e o significado de cada um.
+- Definir se compensação é crédito positivo separado, com referência obrigatória ao consumo/lançamento original, ou se haverá lançamento de débito explícito.
+- Impedir compensação acima do consumo elegível e impedir dupla compensação da mesma origem.
+- Manter ledger append-only; correção é novo lançamento auditado, nunca UPDATE/DELETE.
+- Não ativar compensações antes das decisões D-03/D-04.
+
+**Estado:** desenho contábil incompleto; D-03/D-04 continuam bloqueando a implementação.
+
+### INT-05 — Idempotência de eventos financeiros
+
+**Risco:** uma chave idempotente única por pedido e marco pode impedir duplicação do mesmo estágio, mas precisa cobrir correções, múltiplas parcelas e referências a eventos anteriores sem sobrescrever a história.
+
+**Fechamento necessário:**
+- Definir se o produto aceita um único sinal e uma única quitação final por pedido ou múltiplos recebimentos parciais.
+- Definir constraint única exata para a chave idempotente e para o estágio de pagamento.
+- Exigir ator interno com capability financeira específica; nunca inferir autorização de `owner/admin/operator`.
+- Vincular cada concessão liberada ao evento financeiro e snapshot que a justificam.
+- Não usar apenas `orders.status='paid'` como prova de quitação.
+
+**Estado:** regras de liberação por pedido aprovadas; granularidade de recebimentos e governança interna ainda precisam de fechamento.
+
+### INT-06 — Conta agregadora e projeções reconciliáveis
+
+**Risco:** `contracted_total`, `released_total`, `consumed_total` e `available_to_send` são projeções, não fontes independentes de verdade. Atualizações fora de transação podem divergir do ledger.
+
+**Fechamento necessário:**
+- Definir quais projeções serão colunas materializadas e quais serão calculadas em consulta.
+- Se materializadas, atualizar somente por rotinas transacionais e incluir procedimento de reconciliação contra snapshots, ledger e eventos aprovados.
+- Manter uma linha por `tenant_id + event_id` como lock estável.
+- Definir e documentar uma única ordem de locks para todas as rotinas.
+- Testar concorrência de liberação inicial, quitação, adicional e consumo quando este for aprovado.
+
+**Estado:** conta estável e lock são diretrizes do desenho; projeções finais ainda não fechadas.
+
+### INT-07 — Primeiro consumo único e idempotência de compartilhamento
+
+**Risco:** unicidade genérica de `idempotency_key` impede repetição da mesma requisição, mas não necessariamente dois pedidos diferentes de consumo inicial para o mesmo convidado.
+
+**Fechamento necessário:**
+- Após aprovação de D-02, criar constraint que garanta no máximo um consumo inicial válido por convidado/evento, além da idempotência por requisição.
+- Definir o ciclo de vida do consumo e sua relação com reenvio, revogação e estorno antes de criar índices parciais.
+- Bloquear a conta do evento antes de calcular saldo e gravar o evento.
+- Não implementar nem ativar consumo, compartilhamento ou reenvio enquanto D-02 permanecer pendente.
+
+**Estado:** bloqueado por D-02; D-05 também afeta o reenvio/reativação.
+
+### INT-08 — Grants e RLS por evento
+
+**Risco:** policies atuais baseadas em membership do tenant não são autorização segura do contratante. Uma policy ampla para `authenticated` pode expor registros de outros eventos.
+
+**Fechamento necessário:**
+- Definir policies específicas para cada tabela nova e para as tabelas existentes que o portal precisará consultar.
+- Testar usuário sem vínculo, vínculo suspenso, vínculo revogado, usuário de outro evento do mesmo tenant e usuário de outro tenant.
+- Revogar grants padrão desnecessários; negar escrita direta do cliente em ledger, pagamentos, conta de quota e eventos append-only.
+- Funções administrativas exigem capabilities explícitas e validação server-side.
+- Não conceder EXECUTE a `PUBLIC`; funções privilegiadas devem ficar em schema privado e passar por revisão de segurança.
+
+**Estado:** matriz conceitual documentada; SQL de grants/policies e testes ainda pendentes.
+
+## 2. Decisões comerciais e de governança que continuam bloqueando código
+
+- **D-02:** marco exato que consome convite; bloqueia consumo/compartilhamento e reenvio.
+- **D-03:** se revogação devolve quota; bloqueia política de compensação.
+- **D-04:** quem pode corrigir quota; bloqueia capability e rotina de ajuste.
+- **D-05:** se convite revogado pode ser reativado; bloqueia reenvio/reativação.
+- **D-06:** canal e fluxo seguro do primeiro acesso; bloqueia provisionamento/Auth real.
+- **Governança interna:** catálogo, atribuição e auditoria das capabilities financeiras, de quota e provisionamento ainda precisam de aprovação.
+- **Cancelamento/reembolso:** efeito sobre snapshots, saldo liberado e ledger ainda não definido.
+
+D-01 permanece aprovada: 100 convites contratados +20 de brinde único na contratação inicial; 20 liberados quando convite e painel estiverem prontos; após consumo dos 20, a equipe confirma administrativamente a quitação e libera os 100 restantes; adicionais só liberam a quantidade do próprio pedido após quitação própria.
+
+## 3. Sequência segura para a próxima fase
+
+1. Confirmar as constraints reais das migrations existentes e a chave candidata de `orders(tenant_id, id, event_id)`.
+2. Fechar o modelo dos snapshots contratuais e da unicidade do brinde por evento.
+3. Resolver o ciclo de vida de `event_client_access` sem apagar histórico.
+4. Fechar a semântica contábil do ledger e eventos de pagamento, sem codificar decisões comerciais pendentes.
+5. Produzir matriz tabela-a-tabela de grants/RLS e testes negativos cross-event/cross-tenant.
+6. Obter checkout local, Supabase CLI e Docker; se algum faltar, parar antes da migration.
+7. Criar migration somente via Supabase CLI em banco local descartável e adicionar testes pgTAP de integridade, grants, RLS e concorrência.
+
+## 4. Limites de execução
+
+- Este documento é auditoria e lista de gates; não cria nem altera schema.
+- Nenhuma migration foi criada ou aplicada.
+- Nenhum banco remoto, Auth, Storage, deploy, publicação ou configuração paga foi alterado.
+- A PR permanece draft e não deve ser mesclada sem autorização explícita.
