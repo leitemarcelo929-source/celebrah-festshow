@@ -148,3 +148,17 @@ Propostos, pendentes de implementação e execução. Não integram os 90 testes
 - DOMAIN-08: CAP-10 não pode corrigir recebimento financeiro; correção financeira segue trilha própria.
 
 A proposta de renomeação CAP-10 para `quota.compensate_consumption` permanece pendente de aprovação. Nenhum cenário autoriza implementação.
+
+
+## 9. Gate READY — evidência de prontidão e decisão CAP-06
+
+Os cenários READY-01..READY-16 estão especificados em `PAINEL_CLIENTE_INITIAL_RELEASE_READINESS_CONTRACT.md`, seção 10. Devem ser tratados como gate independente, não como extensão aprovada de D-02/D-05. Todos permanecem pendentes de implementação e execução:
+
+- READY-01..02: tarefa genérica e ausência de sinal não liberam.
+- READY-03..05: ator/capability e escopo tenant/evento/pedido/snapshot.
+- READY-06..10: integridade de digest/revisão, suíte QA e ambiente.
+- READY-11..12: reprovação imutável e reavaliação append-only.
+- READY-13..14: concorrência e rollback integral.
+- READY-15..16: idempotência equivalente e conflito de payload.
+
+Não somar esses 16 casos aos 26 D-02/D-05, 19 LEDGER/IDEMP/RECON, 8 DOMAIN ou 90 testes históricos.
