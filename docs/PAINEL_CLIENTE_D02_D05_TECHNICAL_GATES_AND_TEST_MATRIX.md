@@ -75,7 +75,7 @@ Todos os testes abaixo estão **pendentes de implementação e execução**. Tes
 3. **Semântica do ledger:** distinguir concessão, consumo, compensação e eventual reversão de compensação. Não usar `refund` como tipo genérico sem regra de sinal e referência.
 4. **Concorrência:** bloquear a conta estável por evento antes de recalcular saldo e registrar operação; histórico, ledger, projeção e auditoria na mesma transação.
 5. **Estado derivado:** não definir coluna de status no frontend como fonte de verdade. O histórico append-only será autoritativo; qualquer projeção será atualizada na mesma transação.
-6. **Permissões:** não presumir que `quota.adjust` cobre tanto concessão comercial adicional quanto compensação de consumo. Separar capacidades caso a governança aprove; nenhuma delas deve ser criada/atribuída agora.
+6. **Permissões:** CAP-10 é proposta apenas para `quota.compensate_consumption`, se D-03/D-04 forem aprovadas. Adicional comercial usa pedido/snapshot próprio e CAP-08/CAP-09; correção de projeção não cria quota. Nenhum grant deve ser criado/atribuído agora.
 7. **Revogação de acesso:** documentar ciclo de vida de `event_client_access` separadamente da revogação de convite, incluindo sessão existente e invalidação server-side.
 8. **Retenção e privacidade:** eventos devem guardar somente metadados mínimos; não copiar nome/telefone completo para logs de auditoria sem necessidade.
 
