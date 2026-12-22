@@ -1,0 +1,175 @@
+# Ciclo de vida das permissões internas — concessão, revisão e revogação
+
+**Data:** 22/12/2026  
+**Status:** proposta operacional; depende de aprovação da governança. Não implementada.  
+**Documento relacionado:** `INTERNAL_CAPABILITY_CATALOG_GOVERNANCE.md`.
+
+## 1. Finalidade
+
+Definir como uma capability interna nasce, é concedida, revisada, suspensa e revogada. Este documento não concede permissões a nenhuma pessoa e não altera os papéis existentes.
+
+## 2. Regra central: cargo não é autorização
+
+Os papéis `owner`, `admin`, `operator` e `viewer` continuam sendo rótulos organizacionais. Eles não concedem, por si só, capabilities sensíveis.
+
+Em especial:
+- `owner` não recebe automaticamente `payment.confirm_balance` ou `quota.adjust`;
+- `admin` não recebe automaticamente poderes financeiros, de provisionamento ou de auditoria irrestrita;
+- `operator` não confirma quitação nem ajusta saldo sem grant específico;
+- `viewer` não recebe mutações operacionais;
+- acesso técnico ao banco ou ao projeto Supabase não é aprovação comercial.
+
+A especificação antiga do painel administrativo que descreve Owner/Admin como gestores de equipe deve ser interpretada como navegação/escopo organizacional, não como concessão automática de qualquer capability financeira ou de quota. A gestão de grants deve obedecer a este catálogo e a uma futura política explícita de concessão.
+
+## 3. Estados de um grant
+
+| Estado | Significado | Pode autorizar? |
+|---|---|---:|
+| requested | Solicitado, ainda não aprovado | Não |
+| active | Aprovado, dentro da validade e escopo | Sim, após todas as verificações |
+| suspended | Suspensão temporária | Não |
+| revoked | Revogado definitivamente | Não |
+| expired | Prazo encerrado | Não |
+| denied | Solicitação recusada | Não |
+
+Mudanças de estado devem gerar evento de auditoria. Não reutilizar nem reativar silenciosamente grant revogado; nova concessão gera novo registro e nova justificativa.
+
+## 4. Fluxo de concessão proposto
+
+1. Um responsável solicita a capability, indicando pessoa, tenant, ação, escopo, duração e motivo de negócio.
+2. O sistema valida se a identidade pertence à equipe interna ativa e ao tenant indicado.
+3. Um concedente elegível, diferente do solicitante quando a capability for sensível, revisa necessidade e menor privilégio.
+4. O concedente aprova ou recusa. A decisão, motivo e timestamp são registrados.
+5. O grant é criado como ativo apenas após validação de escopo e validade.
+6. O sistema confirma ao solicitante o resultado, sem revelar grants de terceiros.
+
+Não conceder conjuntos amplos por conveniência. Preferir capability individual, escopo por evento/pedido e prazo limitado.
+
+## 5. Matriz de governança proposta
+
+Esta matriz define controles de processo, não atribui capabilities a cargos.
+
+| Grupo de capability | Solicitante | Aprovação mínima proposta | Observação |
+|---|---|---|---|
+| Operacional: cliente/evento/pedido draft | Líder operacional ou responsável do tenant | Responsável designado pelo tenant | Escopo restrito |
+| Produção | Responsável de produção | Responsável designado pelo tenant | Eventos atribuídos |
+| Liberação inicial de 20 | Produção | Responsável operacional designado | Exige convite e painel prontos; regra D-01 |
+| Registro de sinal | Financeiro designado | Responsável financeiro designado | Não libera quota integral |
+| Confirmação de saldo | Financeiro designado | Responsável financeiro distinto do solicitante, recomendado | Dupla validação proposta; decisão ainda pendente |
+| Liberação de quota quitada | Rotina de sistema | Decorre de confirmação financeira válida | Sem ação manual de saldo |
+| Ajuste/compensação de quota | Operação/financeiro | Aprovação independente específica | Bloqueado por D-04 |
+| Provisionamento de acesso | Operação de atendimento | Responsável designado + identidade verificada | Bloqueado por D-06 |
+| Auditoria | Responsável de controle | Responsável do tenant | Leitura mínima e justificável |
+| Gestão de grants | Responsável formal de segurança/governança | A definir pelo negócio | Não pode haver autoelevação |
+
+**Pendente de decisão:** nomes/cargos das pessoas autorizadas, substitutos, exigência de dupla aprovação para CAP-08 e quem será o concedente de grants. Não presumir que o titular da empresa seja o único ou automático aprovador.
+
+## 6. Escopo e validade
+
+- Todo grant deve ter tenant explícito.
+- Para ações de evento ou pedido, o escopo deve apontar para o registro exato e confirmar sua pertença ao tenant.
+- Grants de tenant não devem ser aceitos por funções que exigem escopo de pedido/evento, salvo se a política daquela capability declarar expressamente que o escopo tenant é suficiente.
+- Validade padrão deve ser curta e revisável, mas o prazo numérico depende de aprovação.
+- Grant sem data final pode existir somente para capabilities de baixo risco e após política explícita.
+- Mudança de função, tenant, contrato ou vínculo interno deve disparar revisão de grants.
+- A validade é conferida no banco em toda operação; não confiar em claims JWT de longa duração.
+
+## 7. Revisão periódica e eventos que exigem revisão
+
+Revisar grants:
+- em periodicidade a definir pelo negócio;
+- quando colaborador muda de função ou tenant;
+- quando há afastamento, desligamento ou suspeita de comprometimento;
+- quando pedido/evento termina ou deixa de exigir acesso;
+- quando a capability muda de risco;
+- após incidente ou uso excepcional.
+
+Grants sem justificativa atual, sem escopo necessário ou sem responsável devem ser suspensos até revisão.
+
+## 8. Suspensão e revogação
+
+A revogação deve:
+1. exigir ator autorizado e motivo;
+2. invalidar o grant no banco imediatamente;
+3. registrar evento append-only com grant, alvo, ator, motivo e timestamp;
+4. impedir novas operações mesmo que o token de sessão ainda esteja válido;
+5. preservar histórico e registros de negócio;
+6. não alterar pagamentos, pedidos, quota ou consumo como efeito colateral.
+
+Desligamento de colaborador deve revogar todos os grants e memberships internos correspondentes, conforme processo administrativo seguro. Não apagar histórico nem usar exclusão de usuário como substituto da revogação de autorização.
+
+Suspensão é temporária e exige motivo, responsável e condição/revisão para retorno. Retorno exige nova validação; não reativar automaticamente por simples login.
+
+## 9. Controles especiais para finanças e quota
+
+### Confirmação de quitação
+- Requer capability `payment.confirm_balance` no escopo do pedido.
+- O ator não pode ser o contratante do evento.
+- A função valida referência mínima do pagamento, estado do pedido, snapshot imutável e tranche inicial.
+- Registrar confirmador, timestamp, pedido, evento, referência e resultado.
+- A liberação da quota restante é consequência transacional e idempotente, não um valor fornecido pelo navegador.
+- Até a governança ser aprovada, nenhuma pessoa deve ser presumida titular desta capability.
+
+### Ajuste de quota
+- `quota.adjust` permanece bloqueada por D-04.
+- Quando aprovada, exige motivo, lançamento original, chave idempotente e revisão independente.
+- Não apagar nem editar o consumo original.
+- Revogação de compartilhamento não devolve crédito automaticamente.
+
+### Liberação inicial
+- A tranche de 20 depende do marco comercial aprovado D-01: convite e painel prontos.
+- A capability `quota.release_initial` deve ter escopo do evento e ser idempotente.
+- A concessão não autoriza liberar a quota integral.
+
+## 10. Regras de falha segura
+
+Negar a operação quando:
+- usuário não autenticado ou membership interno inativo;
+- grant ausente, expirado, suspenso ou revogado;
+- tenant/escopo divergente;
+- pedido/evento inconsistente;
+- capability incompatível com a operação;
+- concessor/solicitante em conflito proibido;
+- auditoria não puder ser gravada;
+- a política comercial dependente estiver pendente;
+- a verificação de autorização falhar ou retornar resultado ambíguo.
+
+Não transformar falha de auditoria em autorização. Não retornar detalhes de grants, pessoas ou recursos de outro tenant.
+
+## 11. Testes de ciclo de vida
+
+1. solicitação não autoriza até aprovação;
+2. solicitante não aprova a própria capability sensível;
+3. usuário sem membership interno ativo não recebe grant;
+4. grant de tenant não passa em operação que exige pedido/evento específico;
+5. grant expirado nega mesmo com JWT ainda válido;
+6. grant suspenso/revogado nega imediatamente;
+7. revogar grant não apaga histórico nem dados de negócio;
+8. desligamento revoga grants e memberships internos;
+9. mudança de tenant não mantém escopo anterior;
+10. mudança de função dispara revisão;
+11. grant não pode ser ampliado pelo frontend;
+12. duplicidade ativa é rejeitada;
+13. falha de auditoria bloqueia concessão/revogação;
+14. concessor sem autoridade não concede nem revoga;
+15. capability operacional não confirma saldo;
+16. confirmação financeira não permite ajustar quota;
+17. acesso técnico não substitui capability de negócio;
+18. sessão preexistente não mantém acesso após revogação;
+19. concorrência de revogação e operação sensível falha fechada;
+20. operação pendente D-02..D-06 permanece negada.
+
+## 12. Questões para aprovação do negócio
+
+Antes de implementar, aprovar:
+- quem será o concedente formal de capabilities;
+- quais pessoas/funções poderão solicitar e aprovar grants;
+- se confirmação de saldo exige duas pessoas distintas;
+- prazo padrão e periodicidade de revisão;
+- procedimento de desligamento e substituição;
+- tratamento de acesso emergencial (fora do MVP);
+- se auditoria terá responsável separado.
+
+## 13. Limites
+
+Este documento é uma proposta operacional. Nenhum grant foi concedido, suspenso ou revogado. Nenhuma tabela, função, policy, role, migration, Auth ou dado foi criado/alterado. Nenhuma alteração foi feita no Supabase remoto. Não houve merge, deploy ou publicação.
