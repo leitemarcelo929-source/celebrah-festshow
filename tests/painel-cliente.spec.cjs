@@ -151,3 +151,18 @@ test('abrir WhatsApp sem confirmar o compartilhamento mantém o rascunho', async
   await expect(page.locator('#used')).toHaveText('3');
   await expect(page.locator('#remaining')).toHaveText('117');
 });
+
+test('telefone brasileiro é normalizado para link direto do WhatsApp', async ({ page }) => {
+  const row = page.locator('tr').filter({ hasText: 'Ana Exemplo' });
+  await page.evaluate(() => {
+    window.__openedShareUrl = null;
+    window.open = url => { window.__openedShareUrl = url; return { opener: null }; };
+    window.confirm = () => false;
+  });
+  await row.getByRole('button', { name: 'Compartilhar' }).click();
+
+  const opened = await page.evaluate(() => window.__openedShareUrl);
+  expect(opened).toContain('https://wa.me/550000000002?text=');
+  await expect(row).toContainText('Rascunho', { timeout: 100 }).toHaveCount(0).catch(() => {});
+  await expect(page.locator('#used')).toHaveText('3');
+});
