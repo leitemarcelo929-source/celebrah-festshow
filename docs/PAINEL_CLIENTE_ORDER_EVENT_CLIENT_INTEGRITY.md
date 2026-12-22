@@ -1,6 +1,6 @@
 # Integridade entre pedido, cliente e evento — proposta técnica
 
-**Status:** proposta documental para revisão; não aprovada como migration.  
+**Status:** regras de integridade aprovadas em 22/12/2026; implementação ainda pendente de ambiente local seguro e migration validada.  
 **Branch:** `feature/painel-cliente-mvp`  
 **Base:** migrations atuais do núcleo, em especial `20261128150000_initial_core.sql` e `20261128190000_guard_order_items.sql`.  
 **Sem alteração de banco:** nenhum SQL foi aplicado, nenhum dado remoto foi consultado ou modificado.
@@ -106,22 +106,19 @@ Não executar UPDATE de correção automática nem inventar associação de clie
 
 Adicionar testes de concorrência para provisionamento duplicado e revisão de snapshot, além dos testes negativos de RLS já previstos.
 
-## 6. Decisões ainda necessárias
+## 6. Decisões e limites atuais
 
-A proposta depende de confirmação técnica/comercial para:
+As quatro regras de integridade pedido–cliente–evento foram aprovadas em 22/12/2026 e estão registradas na seção 8. Não permanecem pendentes as decisões sobre evento com cliente obrigatório quando associado a pedido, edição da associação durante `draft`, imutabilidade fora de `draft` ou manutenção de pedidos genéricos sem evento.
 
-- Confirmar que todo pedido associado a evento deve obrigatoriamente ter evento com `client_id` preenchido.
-- Confirmar se a associação cliente/evento pode mudar enquanto o pedido está em draft.
-- Definir como aditivos comerciais revisam o snapshot: nova revisão imutável ou novo pedido/adicional.
-- Definir se pedidos genéricos sem evento são permitidos fora do Painel do Cliente (a proposta preserva essa possibilidade).
+Ainda não faz parte desta implementação definir revisão de snapshots de aditivos, pois a tabela de quota e o fluxo de aditivos pertencem a uma etapa posterior. Pedidos sem evento continuam permitidos, mas não podem receber quota nem provisionamento do Painel do Cliente.
 
-Essas decisões não alteram D-01 nem liberam D-02 a D-06.
+As decisões comerciais D-02 a D-06 permanecem independentes e não são aprovadas por este documento.
 
 ## 7. Recomendação
 
 Adotar FK composta declarativa para pedido-evento-cliente e FK composta para snapshot-pedido-evento; manter pedido sem evento somente para fluxos que não provisionem o portal; congelar a associação depois que o pedido sair de draft; e validar todos os casos em pgTAP antes de criar a migration.
 
-**Conclusão:** esta proposta fecha o risco de associar um pedido a evento de outro cliente sem introduzir uma trigger de integridade mais complexa. Ainda depende da confirmação das regras de evento sem contratante e de edição de pedido em draft. Nenhuma migration deve ser criada até a revisão em ambiente local seguro.
+**Conclusão:** a regra está aprovada. A implementação preferencial é uma FK composta declarativa para validar pedido–evento–cliente, somada à proteção de imutabilidade após a saída de `draft`. A migration ainda não foi criada porque o ambiente de trabalho disponível não possui checkout, Docker ou Supabase CLI; não se deve contornar isso escrevendo um arquivo de migration manualmente.
 
 
 ## 8. Decisão técnica aprovada — 22/12/2026
@@ -142,3 +139,12 @@ As quatro regras abaixo foram aprovadas pelo responsável da CELEBRAH para orien
 - Fazer pré-verificação de dados antes de adicionar constraints em qualquer banco com dados. Divergências devem ser apresentadas para decisão humana; não executar correção automática.
 
 **Limite de execução:** decisão aprovada não equivale a migration aplicada. A migration e os testes correspondentes ainda dependem de checkout executável com Supabase CLI e Docker em ambiente local descartável. Nenhum banco remoto foi consultado ou alterado; nenhuma migration foi criada ou aplicada nesta etapa.
+
+
+## 9. Registro de execução — 22/12/2026
+
+- CI de banco no commit `78c4467230ae5b6c7d75e25eb5eabb1a892b3738`: concluído com sucesso; stack local isolado do GitHub Actions iniciou, aplicou migrations existentes e executou pgTAP.
+- Esse resultado valida somente o schema e as suítes existentes no commit; não testa ainda a nova FK composta nem a nova proteção de imutabilidade.
+- Ambiente local desta sessão: Git disponível, porém Docker, Supabase CLI e `psql` ausentes; tentativa de acesso Git remoto via container falhou por DNS. Portanto não existe checkout local executável para gerar migration com `supabase migration new` e validar iterativamente.
+- Próximo passo seguro: disponibilizar checkout executável com Docker e Supabase CLI (por exemplo, ambiente de desenvolvimento local/Codespaces), criar migration pelo comando oficial `supabase migration new`, implementar FK e trigger sem remover as proteções atuais, adicionar pgTAP positivo/negativo e executar `supabase db reset` + `supabase test db` no ambiente descartável.
+- Nenhum banco remoto foi consultado ou alterado; nenhuma migration foi criada ou aplicada; nenhum merge ou deploy foi realizado.
