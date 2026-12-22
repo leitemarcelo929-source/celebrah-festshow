@@ -21,6 +21,9 @@
 | CRUD-02 | Excluir rascunho | Registro desaparece sem alterar a cota |
 | SEC-02 | Tentar excluir convite enviado | A ação não é oferecida ao contratante; o histórico/consumo permanece protegido |
 | SEC-03 | Informar texto contendo marcação HTML no nome | O conteúdo aparece como texto; nenhum elemento HTML é criado ou executado |
+| CRUD-03 | Editar convite enviado | Dados editáveis são atualizados sem reverter envio nem alterar consumo |
+| RSVP-03 | Alterar RSVP de rascunho | Indicadores de convites enviados permanecem inalterados |
+| WA-02 | Abrir WhatsApp com mensagem personalizada | URL recebe a mensagem codificada; isso não comprova entrega |
 | WA-01 | Abrir compartilhamento | WhatsApp abre com a mensagem preenchida; o protótipo não comprova entrega |
 | SEC-01 | Tentar usar o protótipo como cliente real | Não permitido; não há login nem backend |
 
@@ -32,4 +35,7 @@
 - A versão atual usa localStorage, portanto os dados ficam somente naquele navegador/dispositivo.
 - O teste de cota esgotada usa 120 registros fictícios enviados e confirma que o novo rascunho permanece como rascunho.
 - O teste SEC-03 usa uma marcação HTML fictícia e verifica que ela não é interpretada como elemento da página.
+- CRUD-03 verifica que a edição de um convite enviado preserva seu estado e o consumo da cota.
+- RSVP-03 verifica que a resposta de um rascunho não entra nos indicadores de convites enviados.
+- WA-02 valida a URL de compartilhamento com mensagem codificada, sem abrir nem enviar mensagem real.
 - Não inserir nomes, telefones ou qualquer dado pessoal real.
