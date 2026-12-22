@@ -237,3 +237,16 @@ Esta seção prevalece sobre qualquer trecho anterior que possa sugerir concess�
 - O estado do pedido em `orders.status` não substitui os marcos financeiros e operacionais explícitos.
 
 Este ajuste é de especificação. Nenhuma migration ou alteração de banco foi criada/aplicada por esta consolidação.
+
+
+## 1E. Lacunas confirmadas no schema atual (inspeção das migrations existentes)
+
+A revisão das migrations atuais confirma que o banco ainda não suporta o fluxo financeiro faseado:
+
+- `public.orders.status` possui estados gerais (`draft`, `awaiting_payment`, `paid`, `in_production`, `delivered`, `cancelled`, `refunded`), mas não registra separadamente sinal recebido, prontidão do convite/painel e quitação do saldo.
+- Não existe tabela estruturada de eventos de pagamento append-only.
+- Não existem as tabelas `invite_quota_accounts` e `invite_quota_ledger` no conjunto atual de migrations inspecionado.
+- As policies atuais de escrita em `orders` autorizam owner/admin/operator no escopo do tenant; não existe capacidade financeira granular para confirmação do saldo.
+- O modelo atual de membership usa somente owner/admin/operator/viewer. Não se deve presumir que qualquer operador ou administrador tenha automaticamente autorização financeira.
+
+**Consequência:** não adicionar campos financeiros diretamente a `orders` e não usar `orders.status='paid'` como única prova da quitação. A migration futura precisa criar trilha financeira própria, conta/ledger de quota, capacidade financeira explícita e funções transacionais com grants mínimos. Até lá, não existe botão de confirmação funcional nem liberação real de quota.
