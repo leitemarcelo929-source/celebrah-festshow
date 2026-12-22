@@ -45,14 +45,14 @@ Os identificadores concretos serão definidos quando o desenho SQL e os nomes fi
 | DB-04D | Blocos adicionais contratados | Incluir +30, +50 ou +100 no total contratado e quitar saldo | Blocos entram no cálculo final somente se efetivamente contratados e autorizados |
 | DB-05 | Cliente forja quantidade | Enviar campo de cota/total no payload | Valor é ignorado ou requisição recusada; ledger não muda |
 | DB-06 | Rascunho | Criar e editar grupo de 4 pessoas | Consumo zero; pessoas cadastradas aumentam em 4 |
-| DB-07 | Envio | Confirmar envio de um grupo | Um consumo; saldo reduz em 1 |
-| DB-08 | Grupo familiar | Enviar grupo com `party_size=4` | Consome 1 convite e contabiliza 4 pessoas |
+| DB-07 | Consumo (gate D-02) | Executar a ação de compartilhamento definida após aprovação D-02 | Um consumo unitário no marco aprovado; antes da decisão, teste bloqueado/não implementável |
+| DB-08 | Grupo familiar (gate D-02) | Compartilhar grupo com `party_size=4` conforme fluxo aprovado | Consome 1 convite e contabiliza 4 pessoas, se esse for o marco aprovado em D-02 |
 | DB-09 | RSVP | Alterar RSVP do grupo enviado | Saldo não muda; indicador de pessoas confirmadas é recalculado |
-| DB-10 | Reenvio | Repetir a mesma chave de idempotência | Mesmo resultado lógico; nenhum segundo consumo |
-| DB-11 | Cota esgotada | Confirmar envio sem saldo | Operação falha sem alterar estado, ledger ou auditoria de sucesso |
-| DB-12 | Revogação | Revogar envio por operador autorizado com motivo | Evento original preservado; novo evento de revogação; sem reembolso automático |
-| DB-13 | Estorno autorizado | Solicitar devolução sem papel interno ou sem motivo | Operação recusada |
-| DB-14 | Estorno válido | Owner/admin autorizado informa motivo e consumo original | Crédito compensatório auditado, sem apagar histórico |
+| DB-10 | Reenvio (gate D-02/D-05) | Repetir uma solicitação de reenvio conforme fluxo aprovado | Resultado idempotente; efeitos de quota/reativação somente após decisões comerciais |
+| DB-11 | Cota liberada esgotada | Executar ação de consumo aprovada sem saldo liberado | Operação falha sem alterar estado, ledger ou auditoria de sucesso |
+| DB-12 | Revogação (gate D-03/D-05) | Revogar conforme política aprovada | Histórico preservado; efeito de quota e reativação seguem decisões aprovadas |
+| DB-13 | Estorno sem autorização (gate D-03/D-04) | Solicitar compensação sem capability ou sem motivo | Operação recusada, após política de compensação aprovada |
+| DB-14 | Compensação válida (gate D-03/D-04) | Ator com capability aprovada informa motivo e consumo original | Crédito compensatório auditado, sem apagar histórico |
 | DB-15 | Auditoria atômica | Simular falha ao gravar auditoria | Toda a transação de envio/concessão é revertida |
 | DB-16 | Imutabilidade | Contratante tenta inserir/alterar/apagar ledger | Escrita negada por privilégio/RLS |
 | DB-17 | Escopo por evento | Contratante A1 consulta evento A2 no mesmo tenant | Nenhum dado retornado e escrita recusada |
@@ -92,10 +92,10 @@ Critério de aprovação: repetir cada cenário concorrente pelo menos 20 vezes 
 | E2E-05 | Contratante suspenso | Acesso bloqueado em nova consulta e mutação |
 | E2E-06 | Recuperação de senha | Fluxo oficial não revela se um e-mail existe |
 | E2E-07 | Criar grupo de 4 pessoas | Rascunho aparece; pessoas +4; consumo não muda |
-| E2E-08 | Confirmar compartilhamento | Painel registra a confirmação definida pelo produto e consome 1 unidade |
+| E2E-08 | Compartilhamento (gate D-02) | Painel registra a ação definida na decisão comercial aprovada | Consome 1 unidade no marco aprovado; não afirma entrega pelo WhatsApp |
 | E2E-09 | Abrir WhatsApp e cancelar | Não declarar entrega confirmada se o usuário não concluir a confirmação do painel |
 | E2E-10 | Editar RSVP | Indicadores atualizados; consumo preservado |
-| E2E-11 | Reenvio | Não consome outra unidade; tentativa adicional fica registrada |
+| E2E-11 | Reenvio (gate D-02/D-05) | Aplicar o fluxo de reenvio após decisões aprovadas | Resultado e efeitos de quota seguem a política aprovada |
 | E2E-12 | Dados em outro navegador/dispositivo | Dados vêm do backend e respeitam autorização; não dependem de localStorage |
 
 ## 6. Segurança e privacidade
