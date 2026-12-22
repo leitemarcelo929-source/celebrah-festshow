@@ -99,12 +99,12 @@ Critério de aprovação: repetir cada cenário concorrente pelo menos 20 vezes 
 | E2E-03 | Alterar ID do evento na URL | Acesso A2/B1 recusado, inclusive no backend |
 | E2E-04 | Alterar ID no corpo da requisição | Backend ignora/recusa tentativa de ampliar escopo |
 | E2E-05 | Contratante suspenso | Acesso bloqueado em nova consulta e mutação |
-| E2E-06 | Recuperação de senha | Fluxo oficial não revela se um e-mail existe |
+| E2E-06 | Recuperação de senha (gate D-06) | Quando o canal/fluxo for aprovado, não revelar se um e-mail existe |
 | E2E-07 | Criar grupo de 4 pessoas | Rascunho aparece; pessoas +4; consumo não muda |
 | E2E-08 | Compartilhamento (gate D-02): executar o fluxo somente após aprovação comercial | Consome 1 unidade no marco aprovado; não afirma entrega pelo WhatsApp; fluxo permanece desativado até D-02 |
 | E2E-09 | Abrir WhatsApp e cancelar (gate D-02): cancelar sem confirmar a ação no marco aprovado | Não consumir quota nem declarar entrega; teste executável somente após definição de D-02 |
 | E2E-10 | Editar RSVP | Indicadores atualizados; consumo preservado |
-| E2E-11 | Reenvio (gate D-02/D-05) | Aplicar o fluxo de reenvio após decisões aprovadas | Resultado e efeitos de quota seguem a política aprovada |
+| E2E-11 | Reenvio (gate D-02/D-05): aplicar somente após decisões aprovadas | Resultado e efeitos de quota seguem a política aprovada |
 | E2E-12 | Dados em outro navegador/dispositivo | Dados vêm do backend e respeitam autorização; não dependem de localStorage |
 
 ## 6. Segurança e privacidade
