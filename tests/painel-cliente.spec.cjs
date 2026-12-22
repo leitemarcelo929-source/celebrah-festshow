@@ -23,6 +23,19 @@ test.beforeEach(async ({ page }, testInfo) => {
   await page.goto('/prototipos/painel-cliente/');
 });
 
+test('explica a liberação faseada e diferencia saldo bloqueado', async ({ page }) => {
+  await expect(page.locator('#releasedQuota')).toHaveText('20');
+  await expect(page.locator('#releasedUsed')).toHaveText('3');
+  await expect(page.locator('#availableNow')).toHaveText('17');
+  await expect(page.locator('#blockedQuota')).toHaveText('100');
+});
+
+test('aplica o tema do evento sem alterar a estrutura reutilizável do painel', async ({ page }) => {
+  await expect(page.locator('#themeLabel')).toHaveText('TEMA DO EVENTO · MINECRAFT');
+  await expect(page.locator('h1')).toContainText('Seu evento, organizado em um só lugar.');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'minecraft');
+});
+
 test('mostra a cota contando somente convites enviados', async ({ page }) => {
   await expect(page.locator('#quota')).toHaveText('120');
   await expect(page.locator('#used')).toHaveText('3');
