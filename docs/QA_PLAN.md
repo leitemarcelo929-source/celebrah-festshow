@@ -124,3 +124,16 @@ Foi criada `docs/PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md` com 
 - D-05: convite revogado não é reescrito, novo registro vinculado, proteção contra contorno de quota e distinção entre convite e acesso ao painel.
 
 **Não somar estes 26 cenários aos 90 testes históricos aprovados.** Não foram implementados nem executados. Consumo, compensação e reativação continuam bloqueados pelas decisões comerciais correspondentes.
+
+
+## Matriz complementar — ledger, compensação, idempotência e reconciliação (22/12/2026)
+
+A revisão `docs/PAINEL_CLIENTE_LEDGER_COMPENSATION_IDEMPOTENCY_REVIEW.md` propôs 18 cenários adicionais: LEDGER-01..12, IDEMP-01..05 e RECON-01..02. Todos estão **pendentes de implementação e execução** e não integram os 90 testes históricos aprovados nem os 26 cenários D-02 a D-05.
+
+- Concessões devem ter referência tipada ao snapshot; liberação final deve ter evidência financeira do mesmo pedido.
+- Compensação deve referenciar consumo original, impedir excesso/duplicidade e não aumentar `released_total`.
+- Compra/aditivo, compensação e correção de projeção são operações distintas.
+- Idempotência deve validar escopo e hash canônico calculado no servidor, inclusive em retries após timeout.
+- Reconciliação deve comparar snapshots, concessões, consumos, compensações e projeções.
+
+Os cenários de compensação dependem de D-03/D-04; não autorizam implementação ou ativação. INT-04 e INT-05 permanecem abertos.
