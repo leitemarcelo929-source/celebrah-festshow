@@ -172,3 +172,95 @@ A fundação de contratos por pedido, pagamentos, conta de lock agregada por eve
 
 
 **Pré-condição de quitação final:** os 20 convites iniciais devem estar totalmente consumidos, conforme o marco que vier a ser aprovado em D-02. Enquanto D-02 não estiver aprovada e implementada, a confirmação de saldo não pode ser ativada.
+
+
+---
+
+## 12. Contrato transacional consolidado — revisão 22/12/2026
+
+Esta seção torna explícitos os vínculos e invariantes definidos no modelo físico. É especificação, não implementação SQL.
+
+### 12.1 Provisionamento do snapshot
+
+A operação interna de provisionamento deve:
+
+1. receber referência do pedido e regra comercial aprovada; não aceitar quantidades arbitrárias do navegador;
+2. carregar o pedido e o evento no banco e validar tenant, cliente e `orders.event_id`;
+3. rejeitar pedido sem evento para fins de quota de evento;
+4. determinar se é contratação inicial elegível ou adicional a partir do histórico contratual validado;
+5. montar snapshot imutável com tipo e versão da regra;
+6. validar a composição e inserir o snapshot com unicidade por pedido/evento;
+7. garantir que a cortesia +20 não exista em outro snapshot do mesmo evento;
+8. registrar ator, timestamp e auditoria na mesma transação.
+
+A criação concorrente de dois snapshots iniciais não pode resultar em dois brindes: a unicidade parcial no banco é a barreira definitiva; a função deve tratar conflito e retornar estado comercial claro.
+
+### 12.2 Contrato de liberação inicial
+
+A função de prontidão deve bloquear a conta do evento e:
+
+- validar capacidade interna de produção;
+- validar sinal recebido e pedido inicial elegível;
+- validar convite e painel prontos por registros internos confiáveis;
+- carregar o snapshot inicial;
+- inserir uma única concessão de 20, vinculada ao snapshot inicial;
+- atualizar projeção e auditoria na mesma transação.
+
+Não aceitar `ready=true`, quantidade ou identidade de operador enviados pelo cliente. Se a contratação não comportar 20, interromper e encaminhar para revisão comercial.
+
+### 12.3 Contrato de quitação e liberação final
+
+A função financeira deve bloquear a conta do evento e:
+
+1. validar capability financeira explícita do ator;
+2. localizar o pedido, evento e snapshot exatos;
+3. validar o evento financeiro de quitação para aquele pedido;
+4. verificar os marcos comerciais exigidos pela D-01;
+5. calcular no servidor a quantidade ainda não liberada daquele snapshot;
+6. inserir o evento financeiro append-only com idempotência;
+7. inserir concessão com FK direta para o snapshot e chave única;
+8. atualizar projeção e auditoria;
+9. confirmar tudo atomicamente.
+
+Pedido inicial: após o gate dos 20, liberar somente os 100 contratados restantes do snapshot padrão. Pedido adicional: liberar somente a quantidade adicional daquele snapshot, após quitação daquele pedido. Nunca usar o total agregado do evento como valor de liberação de um pedido.
+
+### 12.4 Chaves e referências
+
+- snapshot: único por `tenant_id + order_id + event_id`;
+- cortesia: no máximo um snapshot com `welcome_gift_quantity=20` por `tenant_id + event_id`;
+- tranche inicial: chave de origem única por evento e concessão vinculada ao snapshot inicial;
+- quitação: idempotência por pedido e marco de pagamento;
+- liberação final: única por snapshot/marco, vinculada ao mesmo snapshot;
+- adicional: chave de liberação vinculada ao próprio pedido/snapshot;
+- compensação: bloqueada até política aprovada; quando autorizada, novo registro apontando para lançamento original.
+
+Repetição da mesma operação com o mesmo conteúdo retorna o resultado existente. Reutilização da mesma chave com pedido, evento, quantidade ou conteúdo divergente retorna `IDEMPOTENCY_CONFLICT`.
+
+### 12.5 Reconciliação obrigatória
+
+A rotina de QA deve comparar:
+- soma dos snapshots válidos por evento;
+- soma das concessões por evento e por snapshot;
+- consumo líquido derivado do histórico autorizado;
+- projeções da conta de quota.
+
+Qualquer divergência bloqueia liberação e sinaliza inconsistência; não corrigir saldo por UPDATE manual. A correção exige evento compensatório autorizado, depois de D-03/D-04.
+
+### 12.6 Testes transacionais concorrentes
+
+Executar no banco local descartável, com duas ou mais sessões:
+
+1. duas chamadas simultâneas para liberar os 20: exatamente uma concessão;
+2. duas chamadas simultâneas de quitação do mesmo pedido: um evento financeiro e uma concessão;
+3. quitação simultânea de dois adicionais: cada pedido libera somente seu snapshot;
+4. tentativa de usar snapshot de outro pedido: rejeitada;
+5. duas tentativas de provisionar brinde no mesmo evento: uma rejeitada;
+6. falha simulada após inserir evento financeiro: rollback integral, sem concessão parcial;
+7. falha simulada ao registrar auditoria: rollback integral;
+8. repetição idempotente equivalente: sem duplicação;
+9. chave idempotente repetida com conteúdo diferente: conflito;
+10. reconciliação após cada cenário: projeções iguais às fontes históricas.
+
+### 12.7 Bloqueios preservados
+
+Este desenho não libera consumo, reenvio, revogação, restituição, reativação ou onboarding. D-02 a D-06 e a governança de capabilities permanecem gates. Nenhuma migration deve ser gerada até o modelo estar consistente e o ambiente Supabase local descartável estar disponível.
