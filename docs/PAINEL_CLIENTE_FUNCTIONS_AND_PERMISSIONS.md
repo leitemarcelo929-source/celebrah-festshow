@@ -24,11 +24,11 @@ Este documento define a fronteira de autorização e o comportamento esperado da
 | Consultar resumo e saldo do próprio evento | Sim | Sim, conforme atribuição | Diagnóstico controlado |
 | Criar/editar convidado em rascunho | Sim | Sim | Não operacional |
 | Arquivar convidado em rascunho | Sim | Sim | Não operacional |
-| Confirmar compartilhamento inicial | Sim, após ação explícita | Sim, com registro do executor | Não |
-| Solicitar reenvio | Sim | Sim | Não |
-| Revogar compartilhamento | Não | Sim, com motivo | Não |
-| Conceder/ajustar créditos | Não | Somente com permissão financeira específica e fluxo auditado | Somente processo administrativo restrito |
-| Provisionar/revogar acesso do cliente | Não | Operador autorizado | Suporte técnico restrito |
+| Confirmar compartilhamento inicial | **Bloqueado até aprovação de D-02** | **Bloqueado até aprovação de D-02** | Não |
+| Solicitar reenvio | **Bloqueado até definição do fluxo D-02** | **Bloqueado até definição do fluxo D-02** | Não |
+| Revogar compartilhamento | Não | **Bloqueado até aprovação de D-03 e D-05** | Não |
+| Conceder/ajustar créditos | Não | Somente com capability específica aprovada e fluxo auditado | Não por privilégio técnico genérico |
+| Provisionar/revogar acesso do cliente | Não | Somente com capability de provisionamento aprovada; onboarding real bloqueado até D-06 | Suporte técnico restrito, sem ação comercial implícita |
 | Consultar histórico de auditoria | Somente histórico do próprio evento, visão limitada | Sim, conforme atribuição | Acesso técnico justificado |
 
 **Regra de menor privilégio:** o cliente não recebe INSERT/UPDATE/DELETE direto nas tabelas de ledger, eventos de entrega, vínculos de acesso ou logs. A interface chama funções controladas; o banco revalida cada ação.
@@ -162,7 +162,7 @@ A função não deve revelar se um ID de outro cliente existe. IDs não autoriza
 
 **Finalidade proposta:** registrar ajuste administrativo de quota, incluindo restituição excepcional.
 
-- Permissões: capability específica `quota.adjust`, atribuída por fluxo interno aprovado; role `owner/admin` não concede autorização implícita.
+- Permissões: capability específica `quota.adjust`, atribuída por fluxo interno aprovado; roles `owner/admin/operator` não concedem autorização implícita.
 - Validação: pedido/evento consistentes; `p_delta` não zero; motivo obrigatório; chave de origem única; aprovação conforme política interna.
 - Regra: nunca atualizar saldo diretamente. Inserir lançamento compensatório no ledger, vinculado ao lançamento original quando for restituição.
 - Prevenir restituição duplicada e saldo negativo por concorrência.
@@ -171,7 +171,7 @@ A função não deve revelar se um ID de outro cliente existe. IDs não autoriza
 
 ### F-09 — `staff_provision_event_access(p_order_id, p_event_id, p_user_id)`
 
-**Status de primeiro acesso: BLOQUEADO até D-06.** A tabela de vínculo pode ser preparada, mas não ativar envio de convite Auth nem onboarding até definição do canal e do fluxo seguro.
+**Status de primeiro acesso: BLOQUEADO até D-06 e aprovação da capability de provisionamento.** A tabela de vínculo pode ser preparada, mas não ativar envio de convite Auth nem onboarding até definição do canal e do fluxo seguro.
 
 **Finalidade proposta:** conceder acesso do contratante ao evento após validação comercial e identidade.
 
@@ -347,3 +347,15 @@ A matriz de permissões deve separar:
 ## 7C. Lacuna de autorização financeira no modelo atual
 
 As roles existentes (`owner`, `admin`, `operator`, `viewer`) não incluem, por si só, a capacidade granular de confirmar quitação. Não mapear implicitamente todos os `owner/admin/operator` para a função financeira. Antes da migration, definir uma capacidade explícita (por exemplo, permissão `payments.confirm_balance`) atribuída e revogada por fluxo interno auditado. A função deve consultar essa capacidade no servidor; não aceitar role ou user_id fornecidos pelo navegador. Até essa capacidade existir e ser testada, a ação financeira permanece indisponível.
+
+
+## 11. Precedência e bloqueios de implementação — revisão 22/12/2026
+
+Esta seção prevalece sobre qualquer matriz ou frase anterior que pareça liberar uma operação ainda pendente:
+
+- client_confirm_share (F-05) e client_request_resend (F-06) não podem ser concedidas nem ativadas antes de D-02 e da revisão do fluxo.
+- staff_revoke_share (F-07) não pode ser ativada antes de D-03 e D-05.
+- staff_adjust_invite_quota (F-08) não pode ser ativada antes de D-03/D-04 e da aprovação da governança de quota.adjust.
+- staff_provision_event_access (F-09) pode ser especificada, mas provisionamento real e onboarding ficam bloqueados até D-06 e aprovação de uma capability própria.
+- Nenhum papel genérico (owner, admin ou operator) implica permissão financeira, de liberação de quota ou provisionamento. Atribuição de capabilities deve ter fonte de autorização, ator concedente, revogação e auditoria definidos antes de qualquer grant executável.
+- A matriz acima é a fonte vigente de permissão para esta especificação. Onde houver conflito com texto descritivo de função, prevalece o bloqueio explícito desta seção e o registro de decisões.
