@@ -293,3 +293,27 @@ A regra D-01 não deve voltar a ser tratada como pendente. As demais propostas c
 ## PAYMENT CONFIRMATION — STAFF ONLY
 
 A ação de confirmação de quitação do saldo deve ser adicionada à matriz de permissões como capacidade exclusiva de equipe CELEBRAH com permissão financeira explícita. Operador sem essa permissão, contratante e usuário anônimo recebem negação. A rotina deve bloquear a conta estável de quota, validar o pedido/evento e o estágio, registrar ator/data/hora/referência mínima, lançar a concessão restante com chave única e atualizar o estágio na mesma transação. Repetições retornam o estado já confirmado sem criar crédito adicional. Não aceitar quantidade, saldo ou identidade do operador enviados pelo navegador.
+
+
+## 7B. Registro do sinal e liberação dos 20 iniciais
+
+### F-11 — staff_record_deposit_and_authorize_production(...)
+
+- Permissão: equipe CELEBRAH com capacidade financeira/comercial explícita; nunca contratante.
+- Registra o recebimento do sinal no histórico financeiro append-only e autoriza o início da produção.
+- Exige pedido/evento coerentes, referência mínima, chave idempotente e ator autenticado; timestamp gerado no banco.
+- Não concede quota completa nem libera os 20 convites ao cliente.
+- Repetição não duplica o marco nem cria concessões.
+
+### F-12 — staff_release_initial_quota(p_order_id, p_event_id, p_idempotency_key)
+
+- Permissão: equipe CELEBRAH autorizada a confirmar prontidão do convite e do painel.
+- Pré-condição: sinal registrado, produção concluída para esse marco e convite/painel prontos; o estado deve ser verificado no servidor, não aceito como booleano enviado pelo cliente.
+- Concede exatamente 20 convites iniciais uma única vez, como parte da quota total contratada.
+- Atualiza o estágio da conta e o ledger atomicamente, com operador, timestamp e chave idempotente.
+- Não libera o restante; ao consumir os 20, novos compartilhamentos são bloqueados, mas rascunhos continuam preservados.
+- Se a quota total contratada não comportar 20 convites, rejeitar a liberação e encaminhar para correção comercial; não ajustar silenciosamente.
+
+### F-13 — staff_confirm_balance_payment_and_release_quota(...)
+
+É a função da seção 7A e deve depender de confirmação financeira explícita, não apenas de orders.status. Ela libera somente a diferença entre quota total contratada e quota já liberada, sem aceitar valor livre do frontend.
