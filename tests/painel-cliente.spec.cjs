@@ -1,11 +1,23 @@
 const { test, expect } = require('@playwright/test');
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, testInfo) => {
   page.on('pageerror', error => console.log('BROWSER_PAGE_ERROR:', error.stack || error.message));
   page.on('console', message => { if (message.type() === 'error') console.log('BROWSER_CONSOLE_ERROR:', message.text()); });
   page.on('dialog', dialog => dialog.accept());
-  // Cada teste começa com o conjunto de demonstração; dados de uma execução anterior não podem contaminar a próxima.
-  await page.addInitScript(() => localStorage.removeItem('celebrah_painel_cliente_demo_v1'));
+  // Cada teste começa com dados isolados; o caso de cota cheia recebe uma fixture própria.
+  if (testInfo.title === 'cota esgotada impede novo envio, mas mantém o rascunho') {
+    const fullQuota = Array.from({ length: 120 }, (_, i) => ({
+      id: i + 1,
+      name: 'Convidado fictício ' + (i + 1),
+      phone: '',
+      count: 1,
+      rsvp: 'pending',
+      delivery: 'sent'
+    }));
+    await page.addInitScript(data => localStorage.setItem('celebrah_painel_cliente_demo_v1', JSON.stringify(data)), fullQuota);
+  } else {
+    await page.addInitScript(() => localStorage.removeItem('celebrah_painel_cliente_demo_v1'));
+  }
   await page.goto('/prototipos/painel-cliente/');
 });
 
@@ -60,17 +72,6 @@ test('rascunho pode ser excluído sem alterar o consumo da cota', async ({ page 
 
 
 test('cota esgotada impede novo envio, mas mantém o rascunho', async ({ page }) => {
-  const fullQuota = Array.from({ length: 120 }, (_, i) => ({
-    id: i + 1,
-    name: 'Convidado fictício ' + (i + 1),
-    phone: '',
-    count: 1,
-    rsvp: 'pending',
-    delivery: 'sent'
-  }));
-  await page.addInitScript(data => localStorage.setItem('celebrah_painel_cliente_demo_v1', JSON.stringify(data)), fullQuota);
-  await page.reload();
-
   await expect(page.locator('#used')).toHaveText('120');
   await expect(page.locator('#remaining')).toHaveText('0');
   await page.getByRole('button', { name: '+ Novo convite' }).click();
