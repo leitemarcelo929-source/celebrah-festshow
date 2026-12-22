@@ -25,6 +25,7 @@
 | RSVP-03 | Alterar RSVP de rascunho | Indicadores de convites enviados permanecem inalterados |
 | WA-02 | Abrir WhatsApp com mensagem personalizada | URL recebe a mensagem codificada; isso não comprova entrega |
 | WA-03 | Abrir WhatsApp e não confirmar compartilhamento | Registro permanece como rascunho e cota não é consumida |
+| WA-04 | Usar telefone brasileiro de 10 ou 11 dígitos | Link direto do WhatsApp recebe prefixo +55 |
 | WA-01 | Abrir compartilhamento | WhatsApp abre com a mensagem preenchida; o protótipo não comprova entrega |
 | SEC-01 | Tentar usar o protótipo como cliente real | Não permitido; não há login nem backend |
 
@@ -41,4 +42,5 @@
 - WA-02 valida a URL de compartilhamento com mensagem codificada, sem abrir nem enviar mensagem real.
 - WA-03 verifica que abrir o fluxo sem confirmar o compartilhamento não altera o estado nem consome cota.
 - O botão por convidado abre uma mensagem personalizada com o nome e o telefone informado; a confirmação posterior registra a declaração do contratante, não a entrega técnica pelo WhatsApp.
+- WA-04 verifica que números brasileiros locais com 10 ou 11 dígitos recebem o código de país 55; números já internacionais permanecem sem prefixo adicional.
 - Não inserir nomes, telefones ou qualquer dado pessoal real.
