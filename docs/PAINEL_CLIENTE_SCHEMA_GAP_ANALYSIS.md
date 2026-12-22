@@ -33,13 +33,16 @@ A autorização do cliente precisa ser independente e limitada ao par pedido/eve
 5. **Auditoria de envio:** `activity_logs` é genérico e não define unicidade/idempotência nem a relação explícita entre envio, reenvio, revogação e eventual estorno.
 6. **Pedido/evento:** `orders.event_id` é opcional; o processo de provisionamento precisa validar que o pedido confirmado está associado ao evento correto antes de conceder cota.
 7. **Quantidade contratada:** `order_items` guarda nome/preço snapshot, mas não um entitlement confiável de convites. A cota deve ser criada por operação interna a partir de pedido confirmado e regra comercial versionada, não inferida do texto livre do item.
+8. **Snapshot estruturado da quota:** ainda não existe uma linha imutável por pedido/evento com `base_quantity`, `meta_bonus_quantity`, `additional_quantity`, `contracted_total` e versão da regra comercial. Sem isso, o backend não tem fonte confiável para calcular o saldo contratado.
+9. **Integridade composta pedido/evento:** embora `orders` tenha FK de `tenant_id + event_id` e unicidade `tenant_id + id`, ainda falta uma chave composta referenciável que garanta em tabelas filhas que o `order_id` e o `event_id` pertencem exatamente ao mesmo pedido. A migration deve adicionar a chave composta apropriada e validar `orders.event_id IS NOT NULL` no provisionamento.
 
 ## 4. Menor desenho lógico recomendado (ainda sujeito a revisão)
 
 Não criar tabelas duplicadas para clientes, eventos ou pedidos. Avaliar as seguintes estruturas novas:
 
 - **Acesso por evento/pedido:** vínculo com `user_id`, `tenant_id`, `order_id`, `event_id`, estado, ator provisionador e datas. Deve impedir que uma conta cliente herde o acesso por tenant.
-- **Concessões de cota:** registros append-only com pedido/evento, tipo, quantidade positiva, origem, ator, referência comercial e eventual concessão compensatória. Uma chave única deve impedir duplicação do bônus +20 para o mesmo pedido/regra.
+- **Snapshot da quota contratada:** registro imutável por pedido/evento com os componentes comerciais estruturados e a versão da regra; não interpretar `item_name_snapshot`.
+- **Concessões de cota:** ledger append-only somente das quantidades efetivamente liberadas (20 iniciais e parcela restante após quitação), com pedido/evento, tipo, quantidade positiva, origem, ator, referência comercial e eventual compensação autorizada.
 - **Eventos de consumo/entrega:** registros append-only com convidado, evento, tipo de operação, chave de idempotência, ator, timestamp, motivo e referência a evento anterior quando for reenvio/revogação/estorno.
 - **Projeção do estado atual:** adicionar estado atual em `guests` ou manter projeção derivada, conforme a estratégia escolhida. A fonte auditável deve continuar sendo o histórico de eventos.
 
