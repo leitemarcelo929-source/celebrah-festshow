@@ -23,7 +23,8 @@
 |---|---|---|---|
 | Registrar sinal e autorizar produção | equipe com permissão comercial/financeira definida | pedido/evento coerentes; sinal efetivamente recebido; referência mínima | grava evento financeiro; autoriza produção; não concede quota |
 | Liberar tranche inicial | equipe de produção autorizada | sinal registrado; convite e painel efetivamente prontos; quota contratada >= 20 | concede exatamente 20 no ledger; marca etapa inicial |
-| Confirmar saldo do pedido inicial e liberar restante | equipe com `payments.confirm_balance` | saldo do pedido inicial recebido; os 20 iniciais consumidos conforme D-02; snapshot inicial elegível | grava quitação e concede somente os 100 contratados ainda não liberados do pedido inicial |\n| Confirmar pagamento de pedido adicional | equipe com permissão financeira específica | pagamento integral daquele pedido adicional recebido; snapshot adicional elegível | grava quitação vinculada ao pedido e concede somente sua `additional_quantity`; não repete o brinde |
+| Confirmar saldo do pedido inicial e liberar restante | equipe com `payments.confirm_balance` | saldo do pedido inicial recebido; os 20 iniciais consumidos conforme D-02; snapshot inicial elegível | grava quitação e concede somente os 100 contratados ainda não liberados do pedido inicial |
+| Confirmar pagamento de pedido adicional | equipe com permissão financeira específica | pagamento integral daquele pedido adicional recebido; snapshot adicional elegível | grava quitação vinculada ao pedido e concede somente sua `additional_quantity`; não repete o brinde |
 | Confirmar compartilhamento | **BLOQUEADO até D-02** | somente após aprovação do marco de consumo e do ator que confirma | não implementar nem ativar antes da decisão comercial |
 | Reenviar | **BLOQUEADO até D-02/D-05** | somente após aprovação da semântica de envio e reativação | não implementar nem ativar antes das decisões comerciais |
 
