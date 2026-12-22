@@ -48,7 +48,9 @@ Os identificadores concretos serão definidos quando o desenho SQL e os nomes fi
 | DB-23 | Integridade pedido/evento | Tentar criar vínculo/conta/ledger com order_id do evento A e event_id do evento B | FK/constraint recusa a combinação |
 | DB-24 | Vínculo do cliente imutável pelo browser | Contratante tenta inserir, alterar ou revogar o próprio `event_client_access` | Escrita negada; somente provisionamento confiável altera vínculo |
 | DB-25 | Pagamento append-only | Contratante tenta inserir/alterar/apagar evento financeiro | Escrita negada por grants/RLS |
-| DB-26 | Snapshot imutável | Tentar alterar quantidade contratada após provisionamento | Escrita negada; revisão comercial exige aditivo/evento auditável |\n| DB-27 | Brinde único por evento | Criar pedido adicional separado para o mesmo evento com +100 | Pedido adicional registra brinde 0; total do evento aumenta somente +100 |\n| DB-28 | Brinde duplicado concorrente | Duas operações tentam conceder +20 ao mesmo evento | Restrição/idempotência por evento permite somente um brinde |
+| DB-26 | Snapshot imutável | Tentar alterar quantidade contratada após provisionamento | Escrita negada; revisão comercial exige aditivo/evento auditável |
+| DB-27 | Brinde único por evento | Criar pedido adicional separado para o mesmo evento com +100 | Pedido adicional registra brinde 0; total do evento aumenta somente +100 |
+| DB-28 | Brinde duplicado concorrente | Duas operações tentam conceder +20 ao mesmo evento | Restrição/idempotência por evento permite somente um brinde |
 | DB-05 | Cliente forja quantidade | Enviar campo de cota/total no payload | Valor é ignorado ou requisição recusada; ledger não muda |
 | DB-06 | Rascunho | Criar e editar grupo de 4 pessoas | Consumo zero; pessoas cadastradas aumentam em 4 |
 | DB-07 | Consumo (gate D-02) | Executar ação de compartilhamento somente após D-02 aprovada | Um consumo unitário no marco aprovado; antes da decisão, função e teste executável não existem |
@@ -120,7 +122,9 @@ Critério de aprovação: repetir cada cenário concorrente pelo menos 20 vezes 
 
 O repositório atual possui entidades centrais como `orders`, `events` e `guests`, além de RLS multi-tenant, mas ainda não possui o contrato físico aprovado para:
 
-- vínculo autenticado contratante ↔ pedido/evento;\n- snapshot estruturado e imutável da quota contratada;\n- FKs compostas que garantam correspondência entre pedido e evento;
+- vínculo autenticado contratante ↔ pedido/evento;
+- snapshot estruturado e imutável da quota contratada;
+- FKs compostas que garantam correspondência entre pedido e evento;
 - snapshot da quota contratada, concessões/liberação faseada (20 iniciais + saldo após quitação) e estornos de cota;
 - eventos de envio/reenvio/revogação;
 - função transacional e idempotente de confirmação;
