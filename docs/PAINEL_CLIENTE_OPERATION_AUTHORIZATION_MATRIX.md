@@ -200,3 +200,16 @@ F-12 não pode usar uma tarefa genérica concluída como prova suficiente de con
 O contrato de evidências e os gates propostos estão em `docs/PAINEL_CLIENTE_INITIAL_RELEASE_READINESS_CONTRACT.md`. A CAP-06 deverá validar no servidor: sinal registrado sob CAP-07, evidência vigente de convite sob CAP-05, evidência QA vigente do painel por autoridade a aprovar, snapshot elegível, ausência de concessão anterior e lock da conta do evento. A liberação será exatamente 20 e atômica com ledger/projeções/auditoria.
 
 A capability/autoridade de QA ainda não está definida; não inferir que CAP-05, owner, admin ou operator a concede. F-12 continua documental e não implementada até a governança e os testes serem aprovados.
+
+
+### 10.7 Proposta de autoridade QA — 22/12/2026
+
+A proposta `docs/PAINEL_CLIENTE_QA_AND_CAPABILITY_GOVERNANCE_PROPOSAL.md` adiciona CAP-23 `quality.verify_panel`, ainda não aprovada. CAP-23 deve ter escopo de evento/pedido e revisão de artefato, registrando aprovação/reprovação append-only. Não substitui CAP-05 e não concede CAP-06.
+
+Até aprovação da governança, a matriz lógica é:
+- CAP-05: evidência de prontidão do convite;
+- CAP-23: evidência QA do painel;
+- CAP-06: liberação inicial exata de 20, após validação servidor-side das evidências e sinal;
+- CAP-07: registro do sinal, sem liberar quota.
+
+Recomenda-se separação de atores entre autor da evidência de produção, aprovador QA e executor CAP-06. A obrigatoriedade dessa separação e exceções precisam de aprovação. A ausência de CAP-23/custodiante de governança mantém CAP-06 bloqueada; não autoriza fallback para role genérica.
