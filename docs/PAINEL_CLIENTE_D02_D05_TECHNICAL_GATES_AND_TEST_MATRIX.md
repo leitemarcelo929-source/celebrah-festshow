@@ -1,0 +1,103 @@
+# Painel do Cliente — gates técnicos e matriz de testes D-02 a D-05
+
+**Data:** 22/12/2026  
+**Status:** revisão e preparação de QA; não é decisão comercial, migration ou autorização de runtime.  
+**Branch:** `feature/painel-cliente-mvp`
+
+## 1. Objetivo
+
+Traduzir as propostas de D-02 a D-05 em invariantes técnicos e testes que deverão existir antes da ativação. A matriz abaixo não transforma as recomendações em decisões aprovadas.
+
+Referências:
+- `docs/PAINEL_CLIENTE_DECISOES_D02_D05_PROPOSTAS.md`
+- `docs/PAINEL_CLIENTE_PHYSICAL_DATA_MODEL.md`
+- `docs/PAINEL_CLIENTE_PAYMENT_QUOTA_TRANSACTION_DESIGN.md`
+- `docs/PAINEL_CLIENTE_INTEGRITY_REVIEW.md`
+- `docs/PAINEL_CLIENTE_DECISION_REGISTER.md`
+
+## 2. Distinções semânticas obrigatórias
+
+### 2.1 Compartilhamento confirmado não é entrega
+
+Se D-02 for aprovada conforme recomendação, o evento registrado será uma confirmação explícita do contratante após acionar o compartilhamento. O sistema não terá evidência de que o WhatsApp efetivamente enviou, entregou ou foi lido. A interface e relatórios não podem usar esses estados como sinônimos.
+
+### 2.2 Reenvio, revogação do convite e revogação de acesso são operações diferentes
+
+- **Reenvio do convite:** nova tentativa de compartilhar o mesmo convite/destinatário; não deve ser confundida com primeiro consumo.
+- **Revogação do convite:** invalidação do convite/compartilhamento para um destinatário; efeitos sobre quota dependem de D-03.
+- **Revogação do acesso ao painel:** suspende/revoga a identidade do contratante para o evento; não altera automaticamente consumo ou quota.
+- **Reativação do convite:** restabelece um convite revogado; depende de D-05.
+- **Reativação do acesso ao painel:** restabelece o vínculo de autenticação do contratante; é assunto de ciclo de vida de `event_client_access` e deve ser decidido/documentado separadamente, sem ser presumido como D-05.
+
+**Achado de consistência:** trechos anteriores do modelo físico usam “reativação de acesso” ao descrever D-05. A proposta D-05 criada em 22/12 trata da reativação de convite revogado. Os documentos devem preservar essa distinção; D-05 não deve ser interpretada como autorização para reativar acesso de usuário ao painel.
+
+### 2.3 Grupo/família e pessoas
+
+A regra comercial de convite por grupo/destinatário e a contagem de pessoas em `party_size` precisam ser apresentadas separadamente. Se D-02 aprovar um consumo por grupo, o teste deve provar que `party_size=4` consome uma unidade, não quatro. Até aprovação, isso é somente hipótese técnica.
+
+## 3. Matriz de invariantes e testes
+
+Todos os testes abaixo estão **pendentes de implementação e execução**. Testes de consumo, compensação e reativação permanecem bloqueados até a aprovação das decisões correspondentes.
+
+| ID | Cenário | Resultado obrigatório | Gate |
+|---|---|---|---|
+| D02-01 | Cliente abre WhatsApp e cancela sem confirmar no painel | Nenhum consumo | D-02 |
+| D02-02 | Cliente confirma compartilhamento após retornar ao painel | Um evento de confirmação; linguagem não afirma entrega | D-02 |
+| D02-03 | Cliente confirma o mesmo convidado duas vezes | No máximo um consumo inicial | D-02 |
+| D02-04 | Duas sessões confirmam simultaneamente o mesmo convidado | Um único consumo, sem saldo negativo | D-02 |
+| D02-05 | Dois convidados distintos disputam a última unidade | Só uma operação consome; outra recebe bloqueio de saldo | D-02 |
+| D02-06 | Mesmo grupo tem `party_size=4` | Se regra por grupo aprovada, consome uma unidade | D-02 |
+| D02-07 | Requisição repetida com mesma chave e mesmo payload | Retorna resultado anterior, sem duplicar | D-02 |
+| D02-08 | Mesma chave idempotente com payload diferente | Conflito explícito; sem mutação | D-02 |
+| D02-09 | Falha de auditoria durante consumo | Transação inteira reverte | D-02 |
+| D03-01 | Convite é revogado | Histórico preservado; não apagar evento original | D-03 |
+| D03-02 | Revogação sem evidência de erro CELEBRAH | Nenhuma compensação de crédito | D-03 |
+| D03-03 | Erro CELEBRAH comprovado e compensação autorizada | Novo lançamento vinculado ao consumo original | D-03/D-04 |
+| D03-04 | Tentativa de compensar duas vezes o mesmo consumo | Segunda compensação rejeitada/idempotente | D-03/D-04 |
+| D03-05 | Quantidade de compensação excede consumo elegível | Rejeitada; saldo não pode aumentar indevidamente | D-03/D-04 |
+| D03-06 | Evento de compensação é corrigido | Novo evento referenciado; histórico original permanece | D-03/D-04 |
+| D04-01 | Owner/admin/operator sem capability específica tenta compensar | Negado | D-04 |
+| D04-02 | Funcionário sem escopo do tenant/evento tenta compensar | Negado | D-04 |
+| D04-03 | Funcionário autorizado sem motivo/evidência obrigatórios tenta compensar | Negado | D-04 |
+| D04-04 | Usuário tenta autoatribuir capability | Negado e auditado | D-04 + D-08 |
+| D04-05 | Grant expirado/suspenso/revogado tenta compensar | Negado, mesmo com JWT antigo | D-04 + D-10 |
+| D05-01 | Convite revogado é “reativado” por edição direta | Negado; histórico não reescrito | D-05 |
+| D05-02 | Novo registro é criado após revogação | Deve referenciar convite anterior e aplicar política de quota aprovada | D-05 |
+| D05-03 | Reemissão por erro CELEBRAH comprovado | Sem consumo duplicado somente se compensação/regra aprovada autorizar | D-03/D-04/D-05 |
+| D05-04 | Cliente tenta criar vários convites sucessivos para contornar quota | Bloqueado por validação e serialização no evento | D-02/D-05 |
+| D05-05 | Reenvio do mesmo convite ainda válido | Não cria consumo inicial adicional | D-02/D-05 |
+| D05-06 | Revogação do acesso ao painel é confundida com revogação do convite | Operações e históricos permanecem separados | Ciclo de acesso; não é D-05 |
+
+## 4. Pontos técnicos que precisam ser fechados antes da migration
+
+1. **Identidade do consumo:** definir a chave natural que representa o primeiro consumo por evento e convidado/grupo. Uma chave idempotente por requisição não substitui a unicidade do consumo inicial.
+2. **Referência de compensação:** abandonar referência polimórfica ambígua. A implementação futura deve usar relação tipada para o evento de consumo/lançamento original e garantir uma única compensação elegível por origem, salvo política expressa de compensação parcial.
+3. **Semântica do ledger:** distinguir concessão, consumo, compensação e eventual reversão de compensação. Não usar `refund` como tipo genérico sem regra de sinal e referência.
+4. **Concorrência:** bloquear a conta estável por evento antes de recalcular saldo e registrar operação; histórico, ledger, projeção e auditoria na mesma transação.
+5. **Estado derivado:** não definir coluna de status no frontend como fonte de verdade. O histórico append-only será autoritativo; qualquer projeção será atualizada na mesma transação.
+6. **Permissões:** não presumir que `quota.adjust` cobre tanto concessão comercial adicional quanto compensação de consumo. Separar capacidades caso a governança aprove; nenhuma delas deve ser criada/atribuída agora.
+7. **Revogação de acesso:** documentar ciclo de vida de `event_client_access` separadamente da revogação de convite, incluindo sessão existente e invalidação server-side.
+8. **Retenção e privacidade:** eventos devem guardar somente metadados mínimos; não copiar nome/telefone completo para logs de auditoria sem necessidade.
+
+## 5. Estado e gates
+
+| Item | Estado atual |
+|---|---|
+| Propostas comerciais D-02 a D-05 | Documentadas; aguardam aprovação |
+| Distinção convite x acesso ao painel | Identificada; exige harmonização documental |
+| Matriz de testes acima | Preparada; não implementada nem executada |
+| Ledger e compensação | Desenho ainda precisa fechamento INT-04 |
+| Unicidade de consumo | Bloqueada até D-02 |
+| Revogação/compensação | Bloqueada até D-03/D-04 |
+| Reativação de convite | Bloqueada até D-05 |
+| Reativação de acesso ao painel | Decisão de ciclo de acesso separada |
+| Migration / SQL / grants / policies / RPC | Não autorizados nesta etapa |
+
+## 6. Próxima sequência segura
+
+1. Harmonizar a terminologia dos documentos para que D-05 signifique reativação de convite, e não reativação do acesso ao painel.
+2. Revisar o ledger para tornar compensações tipadas, referenciadas e não duplicáveis, sem ativar a operação.
+3. Acrescentar os testes pendentes à rastreabilidade do QA.
+4. Somente depois das decisões e da governança aprovadas, obter checkout local + Supabase CLI + Docker e preparar migration em banco local descartável.
+
+**Este documento não aprova D-02, D-03, D-04 ou D-05 e não autoriza qualquer alteração de banco, concessão de permissão, Auth, deploy, publicação ou merge.**
