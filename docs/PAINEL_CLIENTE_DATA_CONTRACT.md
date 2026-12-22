@@ -196,3 +196,17 @@ O desenho físico deverá prever histórico append-only de eventos de pagamento/
 A concessão da tranche inicial e a confirmação do saldo devem ocorrer em transações idempotentes, sincronizadas com a conta estável de quota e o ledger. A confirmação financeira deve gravar auditoria e concessão final atomicamente; falha em qualquer etapa reverte tudo. A quota liberada deve ser distinta da quota total contratada para que o painel explique claramente o bloqueio temporário.
 
 **Compatibilidade com o schema atual:** `orders.status` possui os estados gerais `draft`, `awaiting_payment`, `paid`, `in_production`, `delivered`, `cancelled` e `refunded`; não representa por si só sinal recebido, saldo pendente e tranche liberada. `payment_terms` é texto livre e não substitui um histórico financeiro estruturado. A próxima revisão SQL deve definir a modelagem sem reinterpretar silenciosamente os estados existentes.
+
+
+## 6C. Precedência entre quota contratada e quota liberada
+
+Para evitar que a cota total seja interpretada como saldo imediatamente utilizável, o contrato de dados deve expor conceitos separados:
+
+- `contracted_total`: total contratado, calculado dos itens do pedido (100 base + Meta CELEBRAH +20 quando elegível + blocos adicionais).
+- `released_total`: total já liberado pelo backend no estágio atual.
+- `consumed_total`: convites com compartilhamento inicial confirmado e consumo válido.
+- `available_to_send`: `released_total - consumed_total`, nunca negativo.
+
+A primeira concessão é exatamente 20 quando a equipe confirma que convite e painel estão prontos. A parcela final é `contracted_total - 20` e só é liberada após a equipe com permissão financeira registrar a quitação do saldo. O frontend recebe os valores de leitura; não envia valores para conceder ou alterar quota.
+
+**Precedência:** este contrato substitui qualquer leitura dos trechos anteriores que pudesse sugerir que base, bônus e blocos ficam integralmente disponíveis antes da confirmação administrativa do saldo. O total contratado pode ser exibido como informação, mas o indicador de saldo utilizável deve refletir apenas `available_to_send`.
