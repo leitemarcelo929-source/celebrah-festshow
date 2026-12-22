@@ -57,16 +57,13 @@ test('rascunho familiar não consome cota e compartilhamento fica bloqueado sem 
   await expect(page.locator('.panel').filter({ hasText: 'Compartilhamento' })).toContainText('link individual válido');
   await expect(page.locator('#used')).toHaveText('3');
   await expect(page.locator('#remaining')).toHaveText('17');
-});test('RSVP confirmado conta pessoas do grupo, sem alterar a cota', async ({ page }) => {
+});test('contratante não altera RSVP; resposta pertence ao convidado', async ({ page }) => {
+  await expect(page.locator('#rsvp')).toHaveCount(0);
   const row = page.locator('tr').filter({ hasText: 'Ana Exemplo' });
-  await row.getByRole('button', { name: 'Editar' }).click();
-  await page.locator('#rsvp').selectOption('yes');
-  await page.getByRole('button', { name: 'Salvar alterações' }).click();
-  await expect(page.locator('#confirmed')).toHaveText('5');
+  await expect(row).toContainText('Aguardando');
+  await expect(page.locator('#confirmed')).toHaveText('4');
   await expect(page.locator('#used')).toHaveText('3');
-});
-
-test('convite enviado não pode voltar a rascunho nem ser excluído pelo contratante', async ({ page }) => {
+});test('convite enviado não pode voltar a rascunho nem ser excluído pelo contratante', async ({ page }) => {
   const row = page.locator('tr').filter({ hasText: 'Família Silva' });
   await expect(row).toContainText('Enviado');
   await expect(row.getByRole('button', { name: 'Voltar a rascunho' })).toHaveCount(0);
@@ -124,18 +121,14 @@ test('editar convite enviado preserva o estado e o consumo da cota', async ({ pa
   await expect(page.locator('#remaining')).toHaveText('17');
 });
 
-test('RSVP de rascunho não altera os indicadores de convites enviados', async ({ page }) => {
+test('RSVP de rascunho permanece aguardando resposta até ação do convidado', async ({ page }) => {
+  await expect(page.locator('#rsvp')).toHaveCount(0);
   const row = page.locator('tr').filter({ hasText: 'Pedro Demonstração' });
-  await row.getByRole('button', { name: 'Editar' }).click();
-  await page.locator('#rsvp').selectOption('yes');
-  await page.getByRole('button', { name: 'Salvar alterações' }).click();
-
+  await expect(row).toContainText('Aguardando');
   await expect(page.locator('#confirmed')).toHaveText('4');
-  await expect(page.locator('#pendingText')).toHaveText('1 convites aguardando resposta');
+  await expect(page.locator('#pendingText')).toHaveText('1 convite aguardando resposta');
   await expect(page.locator('#used')).toHaveText('3');
-});
-
-test('não oferece envio genérico com marcador de link fictício', async ({ page }) => {
+});test('não oferece envio genérico com marcador de link fictício', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Abrir WhatsApp' })).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText('[LINK DO CONVITE]');
   await expect(page.locator('body')).toContainText('Cada convidado precisará de um link individual válido');
