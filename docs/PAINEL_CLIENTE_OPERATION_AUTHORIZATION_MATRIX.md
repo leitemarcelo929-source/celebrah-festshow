@@ -229,3 +229,16 @@ O modelo de ameaças `PAINEL_CLIENTE_CAPABILITY_THREAT_MODEL.md` exige testes ne
 - `quota.release_paid_order` (CAP-09) permanece system-only e consequência transacional de CAP-08, não uma permissão humana.
 
 A renomeação de CAP-10 é proposta para revisão, não aprovação de governança ou grant.
+
+
+### 10.9 Evidência e decisão de liberação CAP-06 — 22/12/2026
+
+A proposta de modelo persistido está descrita em `PAINEL_CLIENTE_INITIAL_RELEASE_READINESS_CONTRACT.md` e no modelo físico, seção 14:
+
+- CAP-05 grava evento append-only `invitation_ready`, vinculado à revisão/digest do convite.
+- CAP-23 (proposta pendente D-07) grava evento append-only `client_panel_ready`, vinculado à revisão/digest, ambiente e suíte/resultado QA.
+- CAP-06 valida sinal do pedido inicial e as duas evidências aprovadas/vigentes; grava `quota_release_decisions` e concessão de exatamente 20 de forma atômica.
+- `production_tasks` não é prova suficiente. O ledger inicial deve referenciar a decisão tipada, não um `release_evidence_id` genérico.
+- QA de protótipo não pode ser rotulado como validação de produção real.
+
+A proposta não cria CAP-23 nem grants, não define a política final de independência dos atores e mantém CAP-06 bloqueada até governança e testes.
