@@ -78,7 +78,7 @@ Ledger append-only somente de concessões efetivamente liberadas e compensaçõe
 - Proibir UPDATE/DELETE para papéis de cliente e equipe via grants/RLS; correções são novos lançamentos compensatórios.
 - A tranche inicial de 20 e a liberação final são concessões distintas, cada uma com chave idempotente única. Os snapshots dos pedidos preservam 100 da contratação inicial +20 de brinde único + blocos adicionais; pedidos adicionais no mesmo evento têm brinde zero. Não criar créditos consumíveis antes dos marcos de liberação.
 
-**Regra de contratação:** na contratação inicial do evento, 100 convites contratados +20 de brinde CELEBRAH =120. O brinde não se repete em cada pedido: é elegível uma única vez por evento. Pedidos adicionais do mesmo evento devem registrar base 0, brinde 0 e somente a quantidade adicional comprada. A composição representa a cota acumulada do evento, não a cota liberada. A concessão inicial no ledger continua sendo exatamente 20 após a prontidão; o restante somente após quitação administrativa.
+**Regra de contratação:** na contratação inicial do evento, 100 convites contratados +20 de brinde CELEBRAH =120. O brinde não se repete em cada pedido: é elegível uma única vez por evento. Pedidos adicionais do mesmo evento devem registrar base 0, brinde 0 e somente a quantidade adicional comprada. A composição representa a cota acumulada do evento, não a cota liberada. A concessão inicial no ledger é exatamente 20 após a prontidão. A quitação do pedido inicial libera os 100 restantes; cada pedido adicional libera somente sua própria quantidade após confirmação do pagamento daquele pedido.
 
 ## 3. Conta estável de quota: `invite_quota_accounts`
 
