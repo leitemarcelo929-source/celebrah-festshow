@@ -124,3 +124,20 @@ Não iniciar migration até que as decisões de produto estejam fechadas e o mod
 | PAY-18 | FKs compostas + RLS | Pagamento, entitlement e consumo não cruzam pedidos/eventos |
 
 Estes casos são requisitos novos e permanecem **não implementados**. Os resultados 12/12 Playwright e 102/102 pgTAP citados acima não os cobrem.
+
+## 1D. Precedência da liberação faseada e cobertura pendente
+
+A regra D-01 está aprovada. Os campos de teste devem distinguir quota contratada de quota liberada. O backend deve calcular a tranche inicial de 20 e a parcela final como `contracted_total - 20`; não pode conceder previamente bônus ou blocos adicionais como saldo utilizável.
+
+| Caso | Entidade/controle | Evidência exigida | Estado |
+|---|---|---|---|
+| PAY-11/12 | Estado do pedido + conta de quota + ledger | Sinal inicia produção sem liberar quota; painel/convite prontos concedem 20 uma única vez | Pendente |
+| PAY-13 | RLS, grants e função administrativa | Contratante não altera pagamento, estágio, ledger nem quota | Pendente |
+| PAY-14 | Guests + projeção + autorização de envio | Bloqueio preserva rascunhos, convidados e histórico | Pendente |
+| PAY-15/20 | Auditoria + ledger + idempotência | Confirmação financeira libera somente o restante, uma vez, com operador, timestamp e referência | Pendente |
+| PAY-16 | Lock estável por pedido/evento | Consumo concorrente do último crédito não causa overspend | Pendente |
+| PAY-17 | Itens do pedido + cálculo de quota | Blocos adicionais entram na parcela final conforme contrato | Pendente |
+| PAY-18/21 | FKs + RLS + validação de escopo | Pagamento, entitlement e consumo não cruzam pedidos/eventos | Pendente |
+| PAY-19 | Constraint de concessão | Pedido inferior a 20 não recebe crédito acima do total contratado | Pendente |
+| PAY-22 | Contrato de leitura do cliente | Cliente visualiza etapa e saldo liberado sem controles financeiros de escrita | Pendente |
+| PAY-23 | Estado de cancelamento/estorno | Impedir liberação final indevida e registrar evento auditável; regra comercial ainda precisa ser definida | Pendente |
