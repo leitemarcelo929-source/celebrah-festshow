@@ -108,3 +108,19 @@ Não iniciar migration até que as decisões de produto estejam fechadas e o mod
 - política de acesso por evento, sem membership de tenant para contratante.
 
 **Sem mudança de banco remoto, projeto pago, publicação ou merge.**
+
+
+## 1C. Cobertura adicional pendente — regra faseada
+
+| ID | Entidade/controle | Evidência exigida |
+|---|---|---|
+| PAY-11 | Estado comercial do pedido | Sinal autoriza produção sem conceder quota integral |
+| PAY-12 | Conta estável + ledger | Tranche de 20 concedida uma única vez quando painel e convite estiverem prontos |
+| PAY-13 | RLS/grants/funções administrativas | Cliente não altera pagamento, estágio ou quota |
+| PAY-14 | Guests + projeção + controle de envio | Bloqueio preserva rascunhos e dados; consulta/edição permitida não consome quota |
+| PAY-15 | Auditoria + ledger + idempotência | Confirmação financeira libera restante uma vez, com operador, timestamp e referência |
+| PAY-16 | Lock de entitlement | Concorrência no 20º envio não causa consumo duplicado nem saldo negativo |
+| PAY-17 | Order items + ledger | Blocos adicionais são incluídos exatamente conforme contrato |
+| PAY-18 | FKs compostas + RLS | Pagamento, entitlement e consumo não cruzam pedidos/eventos |
+
+Estes casos são requisitos novos e permanecem **não implementados**. Os resultados 12/12 Playwright e 102/102 pgTAP citados acima não os cobrem.
