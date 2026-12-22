@@ -1,9 +1,23 @@
 # Rastreabilidade — modelo físico x testes do Painel do Cliente
 
-**Status:** revisão documental; nenhum teste executável foi adicionado nesta etapa.  
+**Status:** rastreabilidade do modelo de dados e dos testes automatizados; a suíte de navegador cobre os fluxos visuais do protótipo, mas não substitui os testes de Auth, RLS, concorrência ou backend.  
 **Documentos-base:** `PAINEL_CLIENTE_TEST_STRATEGY.md`, `PAINEL_CLIENTE_SCHEMA_GAP_ANALYSIS.md`, `PAINEL_CLIENTE_PHYSICAL_DATA_MODEL.md`.
 
 ## 1. Matriz de cobertura
+
+### Interface demonstrativa (Playwright)
+
+| Caso | Cobertura automatizada | Limite |
+|---|---|---|
+| UI/CNT inicial | Cota, enviados, pessoas e confirmados | Dados fictícios em localStorage |
+| CNT-02/03 | Grupo familiar em rascunho e confirmação de envio | Não comprova entrega do WhatsApp |
+| RSVP-01 | Atualização de presença por quantidade de pessoas | Sem sincronização com backend |
+| CNT-04 / SEC-02 | Convite enviado não pode voltar a rascunho nem ser excluído | Proteção apenas na interface demonstrativa |
+| CRUD-02 | Exclusão de rascunho sem impacto na cota | Sem auditoria server-side |
+| CNT-05 | Cota de 120 esgotada bloqueia novo envio | Não valida concorrência real |
+| SEC-03 | Nome com marcação HTML é exibido como texto | Não substitui revisão completa de segurança XSS |
+
+
 
 | Testes | Elementos do modelo | Cobertura / observação |
 |---|---|---|
