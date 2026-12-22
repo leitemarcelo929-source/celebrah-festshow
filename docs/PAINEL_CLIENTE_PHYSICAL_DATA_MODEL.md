@@ -78,7 +78,7 @@ Ledger append-only de concessões e compensações. Saldo de um evento/pedido = 
 - Proibir UPDATE/DELETE para papéis de cliente e equipe via grants/RLS; correções são novos lançamentos compensatórios.
 - O +20 é uma concessão única por pedido/regra. Blocos +30/+50/+100 precisam de referência de compra/autorizações e não podem ser criados pelo contratante apenas alterando payload.
 
-**Regra de concessão inicial proposta:** 100 base +20 bônus apenas quando pedido e evento forem elegíveis segundo regra comercial aprovada. Não automatizar apenas com base no status `paid` até a regra de pagamento ser definida.
+**Regra de contratação:** 100 base +20 bônus somente quando a Meta CELEBRAH estiver incluída no pedido, além dos blocos adicionais efetivamente contratados. Essa composição representa a quota contratada, não a quota liberada. A concessão inicial no ledger continua sendo exatamente 20 após a prontidão; o restante somente após quitação administrativa.
 
 ## 3. Conta estável de quota: `invite_quota_accounts`
 
@@ -251,3 +251,27 @@ A revisão das migrations atuais confirma que o banco ainda não suporta o fluxo
 - O modelo atual de membership usa somente owner/admin/operator/viewer. Não se deve presumir que qualquer operador ou administrador tenha automaticamente autorização financeira.
 
 **Consequência:** não adicionar campos financeiros diretamente a `orders` e não usar `orders.status='paid'` como única prova da quitação. A migration futura precisa criar trilha financeira própria, conta/ledger de quota, capacidade financeira explícita e funções transacionais com grants mínimos. Até lá, não existe botão de confirmação funcional nem liberação real de quota.
+
+
+## 1F. Snapshot imutável da quota contratada e integridade de pedido/evento
+
+A inspeção das migrations reais confirmou que `order_items.item_name_snapshot` é texto livre e não pode ser interpretado para descobrir quantidade de convites. Antes da conta/ledger, criar `invite_quota_contracts`, uma linha imutável por pedido/evento, com no mínimo:
+
+- `tenant_id`, `order_id`, `event_id`;
+- `base_quantity`, `meta_bonus_quantity`, `additional_quantity`, `contracted_total`;
+- `commercial_rule_version`, `source_order_revision`, `created_by`, `created_at`.
+
+Validar no servidor que `contracted_total = base_quantity + meta_bonus_quantity + additional_quantity`, que os componentes refletem o pedido realmente aprovado e que blocos adicionais foram contratados. O bônus Meta CELEBRAH é 0 ou 20; não inferir elegibilidade pelo nome do pacote. Alterações posteriores de contratação exigem aditivo/revisão auditável, não edição silenciosa do snapshot.
+
+A conta estável `invite_quota_accounts` deve referenciar esse snapshot e guardar somente projeções/estado de liberação necessários ao lock e à leitura. O ledger contém apenas concessões efetivamente liberadas e ajustes autorizados. Não lançar 100 base, +20 e blocos como crédito consumível antes da quitação.
+
+Para garantir que um pedido e evento não sejam combinados incorretamente, a migration deve adicionar chave única adequada em `orders(tenant_id, id, event_id)` e usar FK composta `(tenant_id, order_id, event_id)` nas tabelas filhas. Provisionamento exige `orders.event_id IS NOT NULL`. Verificar a constraint em Supabase local antes de finalizar a migration.
+
+### Gates de implementação
+
+- `event_client_access`, snapshot contratual, `order_payment_events`, conta estável e ledger de concessões podem ser criados como fundação, com grants mínimos e policies negativas.
+- A função/consumo de convite permanece bloqueada até D-02.
+- Compensação/estorno permanece bloqueada até D-03/D-04.
+- Reativação permanece bloqueada até D-05.
+- Convite de Auth e comunicação de primeiro acesso permanecem bloqueados até D-06.
+- Nenhum dado do cliente deve ser inferido ou preenchido automaticamente; só usar informação fornecida ou confirmada.
