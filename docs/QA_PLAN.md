@@ -224,3 +224,27 @@ Esses 15 cenários são critérios propostos, não evidência de execução ou a
 Os cenários CPINT-01..18 estão definidos em `docs/CENTRAL_CLIENT_PROJECTS_INTEGRATED_DATA_MODEL.md`. Todos estão pendentes de implementação e execução local; não representam resultados de QA.
 
 Cobrem integridade pedido–evento–cliente, pedido genérico inelegível para portal, imutabilidade de escopo após confirmação, múltiplos pedidos por evento, isolamento de briefing, tarefas gerais versus contratuais, integridade de revisão/asset, aprovação vinculada à versão, comentários internos, entrega com versão exata, idempotência, retenção sem cascade destrutivo, vínculo ativo do contratante, Storage privado e separação entre tarefa, QA, quota, pagamento e entrega.
+
+
+## Integridade pedido–evento–cliente — testes aprovados como requisito (22/12/2026)
+
+As regras de negócio correspondentes foram aprovadas e registradas em `docs/PAINEL_CLIENTE_ORDER_EVENT_CLIENT_INTEGRITY.md`. Os testes abaixo passam a ser critérios obrigatórios para a migration futura. **Ainda não foram implementados nem executados.**
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| OEC-01 | Pedido do cliente A vinculado ao evento do cliente A | Inserção aceita |
+| OEC-02 | Pedido do cliente A vinculado ao evento do cliente B, no mesmo tenant | Inserção rejeitada pela FK composta |
+| OEC-03 | Pedido vinculado a evento cujo `client_id` é NULL | Inserção rejeitada |
+| OEC-04 | Pedido sem `event_id` em fluxo comercial genérico | Inserção aceita |
+| OEC-05 | Pedido sem evento tenta provisionar quota/portal | Operação rejeitada |
+| OEC-06 | Pedido em `draft` troca para outro cliente/evento coerentes | Atualização aceita |
+| OEC-07 | Pedido em `draft` troca para cliente/evento divergentes | Atualização rejeitada |
+| OEC-08 | Pedido sai de `draft` e tenta alterar `client_id` | Atualização rejeitada |
+| OEC-09 | Pedido sai de `draft` e tenta alterar `event_id` | Atualização rejeitada |
+| OEC-10 | Pedido sai de `draft` e tenta alterar `tenant_id` | Atualização rejeitada |
+| OEC-11 | Correção administrativa excepcional sem autorização/capability | Negada |
+| OEC-12 | Correção excepcional autorizada, com motivo e auditoria | Somente pelo fluxo específico aprovado; histórico preservado |
+| OEC-13 | Evento de outro tenant associado ao pedido | Rejeição mantida pelas FKs tenant-scoped |
+| OEC-14 | Divergência preexistente detectada antes da constraint | Migration interrompe/é bloqueada; nenhuma correção automática |
+
+Os cenários OEC-11 e OEC-12 dependem da definição e aprovação do fluxo administrativo e da capability correspondente; não autorizam criar grants ou bypass genérico nesta etapa. OEC-14 exige consulta de diagnóstico antes da migration em qualquer ambiente com dados. Dados conflitantes devem ser apresentados para decisão humana.
