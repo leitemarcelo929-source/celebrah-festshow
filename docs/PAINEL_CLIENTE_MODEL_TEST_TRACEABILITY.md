@@ -16,6 +16,9 @@
 | CRUD-02 | Exclusão de rascunho sem impacto na cota | Sem auditoria server-side |
 | CNT-05 | Cota de 120 esgotada bloqueia novo envio | Não valida concorrência real |
 | SEC-03 | Nome com marcação HTML é exibido como texto | Não substitui revisão completa de segurança XSS |
+| CRUD-03 | Edição de convite enviado preserva estado e cota | Persistência apenas em localStorage no protótipo |
+| RSVP-03 | RSVP de rascunho não altera indicadores de enviados | Sem sincronização com backend |
+| WA-02 | URL de WhatsApp recebe mensagem codificada | Não comprova abertura, envio ou entrega pelo WhatsApp |
 
 
 
