@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — testes da capacidade inicial e adicionais de convidados.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(27);
+select plan(28);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -68,10 +68,12 @@ select lives_ok(
       '22222222-2222-4222-8222-222222222222',
       '55555555-5555-4555-8555-555555555555')$$,
   'portal inicializa o snapshot do pacote pago');
-select is((select base_limit from entitlement_initial), 120,
-  '100 convidados incluídos +20 bônus CELEBRAH');
+select is((select base_limit from entitlement_initial), 100,
+  'pacote inclui 100 convidados contratados');
+select is((select bonus_limit from entitlement_initial), 20,
+  'Meta CELEBRAH concede 20 convidados bônus');
 select is((select total_limit from entitlement_initial), 120,
-  'limite inicial total é 120');
+  'limite inicial total é 120 (100 +20 bônus)');
 select is((select base_price_cents from entitlement_initial), 20000,
   'preço-base é congelado a partir do item do pedido');
 
