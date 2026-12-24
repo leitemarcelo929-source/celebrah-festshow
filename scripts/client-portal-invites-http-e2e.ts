@@ -281,7 +281,7 @@ try {
   const guest121 = await invoke("client-portal-guests", client.accessToken, {
     action: "create", eventId: eventInsert.data.id, fullName: "Convidado 121 HTTP",
   });
-  check(guest121.status === 201, "cadastro do convidado 151 é liberado após ativação");
+  check(guest121.status === 201, "cadastro do convidado 121 é liberado após ativação");
   await fillTo(29, "Complemento até 150");
   const request50 = await invoke("client-portal-guests", client.accessToken, {
     action: "request_addon", eventId: eventInsert.data.id, blockSize: 50,
