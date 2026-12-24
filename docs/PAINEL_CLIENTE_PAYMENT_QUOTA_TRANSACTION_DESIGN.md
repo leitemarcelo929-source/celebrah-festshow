@@ -25,8 +25,8 @@
 | Liberar tranche inicial | equipe de produção autorizada | sinal registrado; convite e painel efetivamente prontos; quota contratada >= 20 | concede exatamente 20 no ledger; marca etapa inicial |
 | Confirmar saldo do pedido inicial e liberar restante | equipe com `payment.confirm_balance` | saldo do pedido inicial recebido; os 20 iniciais consumidos conforme D-02; snapshot inicial elegível | grava quitação e concede somente os 100 contratados ainda não liberados do pedido inicial |
 | Confirmar pagamento de pedido adicional | equipe com permissão financeira específica | pagamento integral daquele pedido adicional recebido; snapshot adicional elegível | grava quitação vinculada ao pedido e concede somente sua `additional_quantity`; não repete o brinde |
-| Confirmar compartilhamento | **BLOQUEADO até D-02** | somente após aprovação do marco de consumo e do ator que confirma | não implementar nem ativar antes da decisão comercial |
-| Reenviar | **BLOQUEADO até D-02/D-05** | somente após aprovação da semântica de envio e reativação | não implementar nem ativar antes das decisões comerciais |
+| Gerar link de convite (primeira geração) | D-02 aprovada; implementação ainda bloqueada por gate técnico/autorização | contratante vinculado ao evento; evento ativo; cota liberada; lock estável; idempotência e unicidade por convidado/grupo | gera e registra link + consumo na mesma transação; reuso do mesmo link válido não consome novamente |
+| Reenviar o mesmo link válido | sem novo consumo, conforme D-02; implementação sujeita à revisão técnica | vínculo ativo e link ainda válido | registra tentativa se necessário, sem novo consumo; novo link após revogação depende de D-03/D-04/D-05 |
 
 ## 3. Ordem de locks
 
@@ -139,7 +139,7 @@ Não armazenar número completo de cartão, senha, token, credenciais bancárias
 ## 10. Pontos comerciais ainda não fechados
 
 Este documento não decide por conta própria:
-- se o consumo será confirmado pelo cliente depois de acionar o WhatsApp ou por um operador;
+- D-02 está resolvida: a primeira geração do link pelo servidor consome uma unidade por convidado/grupo; abertura/cópia/reenvio do mesmo link válido não consome novamente;
 - política de estorno/compensação de convites;
 - reativação de acesso revogado;
 - canal de primeiro acesso/recuperação;
@@ -160,7 +160,7 @@ Antes de escrever migrations:
 
 ## 12. Gate explícito de consumo e reenvio
 
-A tabela de operações acima não autoriza implementar consumo/reenvio agora. D-02 ainda precisa decidir o marco exato que consome uma unidade e quem confirma a ação; D-05 precisa definir reativação após revogação. Até lá:
+A tabela de operações acima não autoriza implementar consumo/reenvio agora. D-02 está aprovada, mas a geração/consumo do link ainda exige revisão técnica e autorização específica; D-05 precisa definir reativação após revogação. Até lá:
 
 - não criar função executável de consumo;
 - não atualizar `guests` com estado de envio;
@@ -171,7 +171,7 @@ A tabela de operações acima não autoriza implementar consumo/reenvio agora. D
 A fundação de contratos por pedido, pagamentos, conta de lock agregada por evento, ledger de concessões e vínculo de acesso pode ser construída separadamente, com testes de RLS e privilégios.
 
 
-**Pré-condição de quitação final:** os 20 convites iniciais devem estar totalmente consumidos, conforme o marco que vier a ser aprovado em D-02. Enquanto D-02 não estiver aprovada e implementada, a confirmação de saldo não pode ser ativada.
+**Pré-condição de quitação final:** os 20 convites iniciais devem estar totalmente consumidos segundo D-02 (primeira geração do link pelo servidor). Enquanto a operação não estiver implementada, testada e autorizada, a confirmação de saldo não pode ser ativada.
 
 
 ---
