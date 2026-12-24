@@ -111,6 +111,7 @@ Histórico append-only de operações de compartilhamento/consumo associadas a u
 | `tenant_id`, `event_id`, `guest_id` | uuid NOT NULL | escopo do convidado |
 | `operation` | text/enum | `link_generated`, `resend_requested`, `revoked` |
 | `idempotency_key` | text NOT NULL | chave fornecida pela operação cliente, validada no servidor |
+| `payload_hash` | text NOT NULL | hash canônico calculado no servidor sobre o escopo e payload sem campos voláteis |
 | `actor_user_id` | uuid nullable | usuário autenticado ou ator de serviço |
 | `related_event_id` | uuid nullable | operação anterior relacionada |
 | `reason` | text nullable | obrigatório para revogação; compensação tem entidade própria |
@@ -119,7 +120,8 @@ Histórico append-only de operações de compartilhamento/consumo associadas a u
 
 **Constraints e índices:**
 - FK composta `(tenant_id, event_id, guest_id)` para `guests(tenant_id, event_id, id)`.
-- Unicidade por escopo da chave de idempotência, por exemplo `(tenant_id, event_id, idempotency_key)`.
+- `UNIQUE (tenant_id, event_id, id)` para permitir FKs compostas tipadas a partir de outras tabelas.
+- Unicidade por escopo da chave de idempotência: `(tenant_id, event_id, idempotency_key)`; retry com hash igual retorna o evento existente e hash divergente retorna `IDEMPOTENCY_CONFLICT`.
 - Índice único parcial em `(tenant_id, event_id, guest_id)` para `operation = 'link_generated'`, garantindo uma única geração inicial consumível por convidado/grupo no evento; eventual emissão após revogação não deve reutilizar esse tipo de operação e depende de D-03/D-04/D-05.
 - A operação `link_generated` representa exatamente uma unidade consumida; `party_size` não multiplica o consumo.
 - Índice `(tenant_id, event_id, guest_id, created_at)`.
@@ -139,6 +141,7 @@ Compensações ficam fora do ledger de concessões e fora do histórico de gera�
 |---|---|---|
 | `id` | uuid PK | gerado no banco |
 | `tenant_id`, `event_id` | uuid NOT NULL | escopo do evento |
+| `payload_hash` | text NOT NULL | hash canônico calculado no servidor |
 | `operation` | enum/text | `compensation` ou `compensation_reversal` |
 | `original_consumption_event_id` | uuid NOT NULL | FK tipada para o evento `link_generated` original |
 | `reverses_compensation_id` | uuid nullable | preenchido somente em `compensation_reversal`; FK para a compensação original |
@@ -150,13 +153,15 @@ Compensações ficam fora do ledger de concessões e fora do histórico de gera�
 | `correlation_id` | uuid NOT NULL | correlação da operação |
 
 **Constraints e invariantes propostos:**
+- `UNIQUE (tenant_id, event_id, id)` para FKs compostas tipadas e consistência de escopo.
 - FK composta de `(tenant_id, event_id, original_consumption_event_id)` para `invite_delivery_events(tenant_id, event_id, id)`; a função valida que a origem é `link_generated`.
+- FK composta de `(tenant_id, event_id, reverses_compensation_id)` para `invite_consumption_compensation_events(tenant_id, event_id, id)`; a função valida que a origem referenciada é uma compensação e não uma reversão.
 - FK de `reverses_compensation_id` para o evento de compensação que está sendo revertido, dentro do mesmo tenant/evento.
 - `quantity = 1`; a unidade de consumo é indivisível. “Compensação parcial” significa compensar apenas alguns convites dentre vários consumos distintos, não devolver fração de um convite/grupo.
 - Índice único parcial por `(tenant_id, event_id, original_consumption_event_id)` para `operation = 'compensation'`, impedindo dupla compensação da mesma unidade.
 - Índice único parcial por `reverses_compensation_id` para `operation = 'compensation_reversal'`, impedindo reversão duplicada.
 - Constraint de coerência: `compensation` exige `reverses_compensation_id IS NULL`; `compensation_reversal` exige referência à compensação revertida.
-- Idempotência por operação e hash canônico no servidor; chave divergente retorna conflito.
+- Unicidade por escopo da chave `(tenant_id, event_id, idempotency_key)` e hash canônico no servidor; mesma chave/hash retorna resultado original e chave/hash divergente retorna conflito.
 - A conta estável `invite_quota_accounts` é bloqueada antes de validar origem e inserir compensação/reversão; soma líquida nunca pode tornar consumo negativo ou devolver mais de uma unidade por origem.
 - Ambos os tipos são append-only. Não atualizar nem apagar compensação original; reversão é um novo evento.
 - D-03/D-04 definem se compensar ou reverter será permitido, quem autoriza e em quais condições. A existência desta proposta não concede permissão nem ativa a operação.
