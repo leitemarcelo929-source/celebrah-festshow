@@ -74,8 +74,8 @@ Todos os testes abaixo estão **pendentes de implementação e execução**. Os 
 ## 4. Pontos técnicos que precisam ser fechados antes da migration
 
 1. **Identidade do consumo:** definir a chave natural que representa o primeiro evento de geração do link por evento e convidado/grupo. Uma chave idempotente por requisição não substitui a unicidade do consumo inicial.
-2. **Referência de compensação:** abandonar referência polimórfica ambígua. A implementação futura deve usar relação tipada para o evento de consumo/lançamento original e garantir uma única compensação elegível por origem, salvo política expressa de compensação parcial.
-3. **Semântica do ledger:** distinguir concessão, consumo, compensação e eventual reversão de compensação. Não usar `refund` como tipo genérico sem regra de sinal e referência.
+2. **Referência de compensação:** usar `invite_consumption_compensation_events` com FK tipada para o evento original `link_generated`; cada convite/grupo representa exatamente uma unidade indivisível. Índice único parcial impede compensar duas vezes a mesma origem.
+3. **Semântica do ledger:** `invite_quota_ledger` contém somente concessões; `invite_delivery_events` contém geração/consumo; `invite_consumption_compensation_events` contém compensação/reversão append-only. Não usar `refund` como tipo genérico.
 4. **Concorrência:** bloquear a conta estável por evento antes de recalcular saldo e registrar operação; histórico, ledger, projeção e auditoria na mesma transação.
 5. **Estado derivado:** não definir coluna de status no frontend como fonte de verdade. O histórico append-only será autoritativo; qualquer projeção será atualizada na mesma transação.
 6. **Permissões:** CAP-10 é proposta apenas para `quota.compensate_consumption`, se D-03/D-04 forem aprovadas. Adicional comercial usa pedido/snapshot próprio e CAP-08/CAP-09; correção de projeção não cria quota. Nenhum grant deve ser criado/atribuído agora.
@@ -89,7 +89,7 @@ Todos os testes abaixo estão **pendentes de implementação e execução**. Os 
 | Decisões comerciais | D-02 aprovada em 23/12/2026; D-03/D-04/D-05 aguardam aprovação |
 | Distinção convite x acesso ao painel | Identificada; exige harmonização documental |
 | Matriz de testes acima | Preparada; não implementada nem executada |
-| Ledger e compensação | Desenho ainda precisa fechamento INT-04 |
+| Ledger e compensação | Desenho INT-04 especificado; validação local pendente; execução bloqueada por D-03/D-04 |
 | Unicidade de consumo | D-02 aprovada; especificação permitida, implementação pendente de revisão técnica e autorização |
 | Revogação/compensação | Bloqueada até D-03/D-04 |
 | Reativação de convite | Bloqueada até D-05 |
@@ -99,7 +99,7 @@ Todos os testes abaixo estão **pendentes de implementação e execução**. Os 
 ## 6. Próxima sequência segura
 
 1. Concluir a harmonização documental entre geração do link, reenvio e revogação, preservando a distinção entre convite e acesso ao painel.
-2. Revisar o ledger para tornar compensações tipadas, referenciadas e não duplicáveis, sem ativar a operação.
+2. Validar no schema real o desenho INT-04: compensação unitária tipada, append-only e não duplicável; não ativar a operação.
 3. Implementar e executar os 12 cenários D-02 e demais testes pendentes em ambiente local descartável, após autorização específica.
 4. Somente depois das decisões restantes e da governança aprovadas, preparar migrations em banco local descartável.
 
@@ -118,11 +118,11 @@ Todos os casos abaixo são **propostos, pendentes de implementação e execuçã
 | LEDGER-02 | Concessão usa snapshot de outro pedido/evento | Rejeitada | Integridade |
 | LEDGER-03 | Concessão final sem quitação válida do mesmo pedido | Rejeitada | D-01/capabilities |
 | LEDGER-04 | Compensação sem referência tipada ao consumo original | Rejeitada | D-03/D-04 |
-| LEDGER-05 | Compensação parcial | Não excede quantidade elegível restante | D-03/D-04 |
-| LEDGER-06 | Compensação integral | Encerra exatamente quantidade elegível restante | D-03/D-04 |
-| LEDGER-07 | Duas compensações concorrentes | Soma não ultrapassa consumo elegível | D-03/D-04 |
-| LEDGER-08 | Segunda compensação integral da mesma origem | Rejeitada ou resultado idempotente | D-03/D-04 |
-| LEDGER-09 | Compensação parcial em parcelas | Soma acumulada respeita política aprovada | D-03/D-04 |
+| LEDGER-05 | Compensar um consumo original | Registra exatamente uma unidade; fração de convite/grupo é rejeitada | D-03/D-04 |
+| LEDGER-06 | Convite familiar com `party_size=4` | Compensação máxima continua sendo uma unidade | D-02 + D-03/D-04 |
+| LEDGER-07 | Duas compensações concorrentes para a mesma origem | Apenas uma é aceita; sem saldo negativo | D-03/D-04 |
+| LEDGER-08 | Segunda compensação para a mesma origem com chave diferente | Rejeitada pela unicidade de negócio ou retorna estado original | D-03/D-04 |
+| LEDGER-09 | Compensar somente alguns convidados de um evento | Apenas as origens selecionadas são compensadas; demais permanecem consumidas | D-03/D-04 |
 | LEDGER-10 | Compensação registrada | Não aumenta `released_total`; reduz consumo líquido | D-03/D-04 |
 | LEDGER-11 | Compra/aditivo tenta usar rota de compensação | Rejeitada; exige snapshot próprio | Modelo comercial |
 | LEDGER-12 | Correção de projeção tenta criar quota | Rejeitada; não cria entitlement | Modelo físico |
@@ -134,7 +134,7 @@ Todos os casos abaixo são **propostos, pendentes de implementação e execuçã
 | RECON-01 | Reconciliação completa | Projeções iguais às fontes históricas | QA |
 | RECON-02 | Divergência ou saldo negativo | Bloqueia nova operação mutável e gera alerta auditável | QA |
 
-**Gates preservados:** LEDGER-04 a LEDGER-10 dependem de D-03/D-04. Nenhum cenário autoriza compensação, ajuste de quota ou consumo real. A política de compensação parcial ainda precisa de decisão comercial.
+**Gates preservados:** LEDGER-04 a LEDGER-10 dependem de D-03/D-04. Nenhum cenário autoriza compensação ou ajuste de quota. A unidade é indivisível; a decisão comercial define se e quando é permitido compensar um subconjunto de convites.
 
 
 ## 8. Testes de separação de domínios — 22/12/2026
@@ -144,7 +144,7 @@ Propostos, pendentes de implementação e execução. Não integram os 90 testes
 - DOMAIN-01: `adjustment` ou `refund` genérico não pode ser inserido no ledger de concessões.
 - DOMAIN-02: concessão sem `quota_contract_id` tipado é rejeitada.
 - DOMAIN-03: liberação final sem evento financeiro do mesmo pedido/snapshot é rejeitada.
-- DOMAIN-04: compensação de consumo não aumenta `released_total` nem altera snapshot contratado.
+- DOMAIN-04: compensação de consumo não aumenta `released_total` nem altera snapshot contratado; cada evento de compensação corresponde a uma unidade de um consumo original.
 - DOMAIN-05: adicional comercial exige pedido/snapshot próprio e não pode usar a rota de compensação.
 - DOMAIN-06: correção de projeção não cria ledger, snapshot ou quota.
 - DOMAIN-07: CAP-10 não autoriza compensação sem consumo original referenciado e sem D-03/D-04 aprovadas.
