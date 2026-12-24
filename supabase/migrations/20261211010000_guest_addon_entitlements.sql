@@ -11,7 +11,8 @@ create table private.event_guest_entitlements (
   event_id uuid not null,
   base_order_id uuid not null,
   base_order_item_id uuid not null,
-  base_guest_limit integer not null default 120 check (base_guest_limit = 120),
+  base_guest_limit integer not null default 100 check (base_guest_limit = 100),
+  bonus_guest_limit integer not null default 20 check (bonus_guest_limit = 20),
   base_price_snapshot_cents integer not null check (base_price_snapshot_cents >= 0),
   currency char(3) not null default 'BRL' check (currency = 'BRL'),
   created_at timestamptz not null default now(),
@@ -68,6 +69,7 @@ create or replace function private.ensure_event_guest_entitlement(
 returns table(
   entitlement_id uuid,
   base_guest_limit integer,
+  bonus_guest_limit integer,
   base_price_snapshot_cents integer
 )
 language plpgsql
@@ -87,7 +89,7 @@ begin
 
   if found then
     return query select v_existing.id, v_existing.base_guest_limit,
-                        v_existing.base_price_snapshot_cents;
+                        v_existing.bonus_guest_limit, v_existing.base_price_snapshot_cents;
     return;
   end if;
 
@@ -123,9 +125,9 @@ begin
 
   insert into private.event_guest_entitlements (
     tenant_id, client_id, event_id, base_order_id, base_order_item_id,
-    base_guest_limit, base_price_snapshot_cents
+    base_guest_limit, bonus_guest_limit, base_price_snapshot_cents
   ) values (
-    p_tenant_id, p_client_id, p_event_id, v_order_id, v_order_item_id, 120, v_base_price
+    p_tenant_id, p_client_id, p_event_id, v_order_id, v_order_item_id, 100, 20, v_base_price
   )
   on conflict (tenant_id, event_id) do nothing;
 
@@ -134,7 +136,7 @@ begin
   where e.tenant_id = p_tenant_id and e.event_id = p_event_id;
 
   return query select v_existing.id, v_existing.base_guest_limit,
-                      v_existing.base_price_snapshot_cents;
+                      v_existing.bonus_guest_limit, v_existing.base_price_snapshot_cents;
 end;
 $$;
 
@@ -144,6 +146,7 @@ create or replace function public.portal_get_client_guest_entitlement(
 )
 returns table(
   base_limit integer,
+  bonus_limit integer,
   additional_limit integer,
   total_limit integer,
   registered_guests bigint,
@@ -162,6 +165,7 @@ declare
   v_tenant_id uuid;
   v_client_id uuid;
   v_base_limit integer;
+  v_bonus_limit integer;
   v_base_price integer;
   v_additional integer;
   v_registered bigint;
@@ -182,8 +186,8 @@ begin
   where e.tenant_id=v_tenant_id and e.id=p_event_id
   for update;
 
-  select x.base_guest_limit, x.base_price_snapshot_cents
-    into v_base_limit, v_base_price
+  select x.base_guest_limit, x.bonus_guest_limit, x.base_price_snapshot_cents
+    into v_base_limit, v_bonus_limit, v_base_price
   from private.ensure_event_guest_entitlement(v_tenant_id, v_client_id, p_event_id) x;
 
   select coalesce(sum(a.block_size),0)::integer into v_additional
@@ -200,10 +204,11 @@ begin
 
   return query select
     v_base_limit,
+    v_bonus_limit,
     v_additional,
-    v_base_limit + v_additional,
+    v_base_limit + v_bonus_limit + v_additional,
     v_registered,
-    greatest(v_base_limit + v_additional - v_registered, 0),
+    greatest(v_base_limit + v_bonus_limit + v_additional - v_registered, 0),
     v_base_price,
     case when v_base_price > 0 then round(v_base_price::numeric * 30 / 100)::bigint else null end,
     case when v_base_price > 0 then round(v_base_price::numeric * 50 * 85 / 10000)::bigint else null end,
@@ -225,6 +230,8 @@ as $$
 declare
   v_tenant_id uuid;
   v_client_id uuid;
+  v_base_limit integer;
+  v_bonus_limit integer;
   v_base_price integer;
   v_discount integer;
   v_price integer;
@@ -252,7 +259,8 @@ begin
   where e.tenant_id=v_tenant_id and e.id=p_event_id
   for update;
 
-  select x.base_price_snapshot_cents into v_base_price
+  select x.base_guest_limit, x.bonus_guest_limit, x.base_price_snapshot_cents
+    into v_base_limit, v_bonus_limit, v_base_price
   from private.ensure_event_guest_entitlement(v_tenant_id, v_client_id, p_event_id) x;
 
   if v_base_price <= 0 then
@@ -263,7 +271,7 @@ begin
   from private.event_guest_addons a
   where a.tenant_id=v_tenant_id and a.event_id=p_event_id and a.status='active';
 
-  v_current_limit := 120 + v_active_additional;
+  v_current_limit := v_base_limit + v_bonus_limit + v_active_additional;
 
   select count(*) into v_registered
   from public.guests g
@@ -416,6 +424,7 @@ declare
   v_email text := nullif(lower(btrim(coalesce(p_email, ''))), '');
   v_guest_id uuid;
   v_base_limit integer;
+  v_bonus_limit integer;
   v_base_price integer;
   v_additional integer;
   v_registered bigint;
@@ -448,15 +457,15 @@ begin
     raise exception using errcode = 'P0001', message = 'event_not_available';
   end if;
 
-  select x.base_guest_limit, x.base_price_snapshot_cents
-    into v_base_limit, v_base_price
+  select x.base_guest_limit, x.bonus_guest_limit, x.base_price_snapshot_cents
+    into v_base_limit, v_bonus_limit, v_base_price
   from private.ensure_event_guest_entitlement(v_tenant_id, v_client_id, p_event_id) x;
 
   select coalesce(sum(a.block_size),0)::integer into v_additional
   from private.event_guest_addons a
   where a.tenant_id=v_tenant_id and a.event_id=p_event_id and a.status='active';
 
-  v_limit := v_base_limit + v_additional;
+  v_limit := v_base_limit + v_bonus_limit + v_additional;
 
   select count(*) into v_registered
   from public.guests g
@@ -500,7 +509,7 @@ grant execute on function public.portal_activate_client_guest_addon(uuid,uuid,uu
 grant execute on function public.portal_create_client_guest(uuid,uuid,text,text,text) to service_role;
 
 comment on table private.event_guest_entitlements is
-  'Immutable snapshot of the paid base package with 100 included guests and one-time 20 guest bonus (120 initial total) for an event.';
+  'Immutable snapshot of the paid base package with 100 contracted guests and 20 CELEBRAH bonus guests (120 initial total) for an event.';
 comment on table private.event_guest_addons is
   'Audited guest add-on requests and confirmations; only active blocks increase event capacity.';
 comment on function public.portal_create_client_guest(uuid,uuid,text,text,text) is
