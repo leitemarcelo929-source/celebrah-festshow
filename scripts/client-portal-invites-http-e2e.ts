@@ -254,7 +254,7 @@ try {
   const blocked121 = await invoke("client-portal-guests", client.accessToken, {
     action: "create", eventId: eventInsert.data.id, fullName: "Convidado 121 HTTP",
   });
-  check(blocked151.status === 409 && blocked151.payload.error === "guest_limit_reached",
+  check(blocked121.status === 409 && blocked121.payload.error === "guest_limit_reached",
     "API bloqueia o convidado 121 antes da contratação adicional");
 
   const request30 = await invoke("client-portal-guests", client.accessToken, {
@@ -265,23 +265,23 @@ try {
   const clientQueue = await invoke("manage-client-guest-addons", client.accessToken, { action: "list" });
   check(clientQueue.status === 403, "contratante não acessa a fila interna de adicionais");
   const staffQueue30 = await invoke("manage-client-guest-addons", staff.accessToken, { action: "list" });
-  check(staffQueue20.status === 200 && staffQueue20.payload.requests.length === 1,
+  check(staffQueue30.status === 200 && staffQueue30.payload.requests.length === 1,
     "equipe autorizada visualiza solicitação pendente");
   const activate30 = await invoke("manage-client-guest-addons", staff.accessToken, {
     action: "activate", tenantId, eventId: eventInsert.data.id,
     addonId: request30.payload.addon.addon_id,
   });
-  check(activate20.status === 200 && activate20.payload.activated === true,
+  check(activate30.status === 200 && activate30.payload.activated === true,
     "equipe confirma contratação e ativa bloco de 30 pela API interna");
   const after30 = await invoke("client-portal-guests", client.accessToken, {
     action: "list", eventId: eventInsert.data.id,
   });
-  check(after20.status === 200 && after20.payload.entitlement.total_limit === 150,
+  check(after30.status === 200 && after30.payload.entitlement.total_limit === 150,
     "portal libera exatamente 150 vagas após ativação do bloco de 30");
-  const guest151 = await invoke("client-portal-guests", client.accessToken, {
-    action: "create", eventId: eventInsert.data.id, fullName: "Convidado 151 HTTP",
+  const guest121 = await invoke("client-portal-guests", client.accessToken, {
+    action: "create", eventId: eventInsert.data.id, fullName: "Convidado 121 HTTP",
   });
-  check(guest151.status === 201, "cadastro do convidado 151 é liberado após ativação");
+  check(guest121.status === 201, "cadastro do convidado 151 é liberado após ativação");
   await fillTo(29, "Complemento até 150");
   const request50 = await invoke("client-portal-guests", client.accessToken, {
     action: "request_addon", eventId: eventInsert.data.id, blockSize: 50,
@@ -298,7 +298,7 @@ try {
   });
   check(after50.status === 200 && after50.payload.entitlement.total_limit === 200,
     "limite soma os blocos ativos e chega a 200 convidados");
-  await fillTo(50, "Complemento até 220");
+  await fillTo(50, "Complemento até 200");
   const request100 = await invoke("client-portal-guests", client.accessToken, {
     action: "request_addon", eventId: eventInsert.data.id, blockSize: 100,
   });
@@ -331,10 +331,10 @@ try {
   });
   check(after500.status === 200 && after500.payload.entitlement.total_limit === 800,
     "capacidade cresce de 300 para 800 após ativar +500, sem limite fixo de 300");
-  const guest821 = await invoke("client-portal-guests", client.accessToken, {
+  const guest801 = await invoke("client-portal-guests", client.accessToken, {
     action: "create", eventId: eventInsert.data.id, fullName: "Convidado 801 HTTP",
   });
-  check(guest821.status === 201, "cadastro além do antigo teto de 300 é liberado após aprovação");
+  check(guest801.status === 201, "cadastro além do antigo teto de 300 é liberado após aprovação");
 
   const retry = await invoke("accept-client-portal-invite", client.accessToken, { token: secondToken });
   check(retry.status === 200 && retry.payload.alreadyAccepted === true,
