@@ -162,7 +162,7 @@ select lives_ok(
 select is((select total_limit from public.portal_get_client_guest_entitlement(
   '22222222-2222-4222-8222-222222222222',
   '55555555-5555-4555-8555-555555555555')), 150,
-  'ativação do bloco de 30 eleva o limite para 170');
+  'ativação do bloco de 30 eleva o limite para 150');
 select lives_ok(
   $$do $fill$
     declare i integer;
@@ -182,7 +182,7 @@ select throws_ok(
     '55555555-5555-4555-8555-555555555555',
     'Convidado 151', null, null)$$,
   'P0001', 'guest_limit_reached',
-  '151º convidado é bloqueado até ativação de outro adicional até ativação de outro adicional');
+  '151º convidado é bloqueado até ativação de outro adicional');
 
 select * from finish();
 rollback;
