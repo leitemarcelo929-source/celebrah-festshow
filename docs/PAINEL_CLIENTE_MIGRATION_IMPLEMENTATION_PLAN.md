@@ -90,13 +90,13 @@ Implementar somente após migration, RLS, grants e pgTAP aprovados:
 - Exigir capability financeira específica, chave idempotente e trilha de auditoria.
 - Aplicar lock da conta de evento em ordem consistente; falha reverte toda a transação.
 
-Consumo, reenvio, revogação, compensação e reativação ficam condicionados às decisões D-02 a D-05 e não devem ser simulados como aprovados.
+Geração/consumo do primeiro link segue a D-02 aprovada, mas sua implementação depende de revisão técnica, testes e autorização. Reenvio de link válido não consome novamente; revogação, compensação e emissão de novo link após revogação continuam condicionadas a D-03/D-04/D-05.
 
 ## 3. Decisões comerciais que continuam pendentes
 
 | Decisão | Impacto | Tratamento até aprovação |
 |---|---|---|
-| D-02 — marco que consome convite | consumo e saldo | não ativar consumo |
+| D-02 — marco que consome convite | primeira geração do link pelo servidor | **APROVADA**; implementar somente após revisão técnica e autorização |
 | D-03 — revogação devolve unidade? | compensação de cota | não creditar automaticamente |
 | D-04 — quem pode corrigir cota? | capacidade administrativa | nenhuma compensação disponível |
 | D-05 — convite revogado pode reativar? | ciclo de vida do convite | não reativar |
