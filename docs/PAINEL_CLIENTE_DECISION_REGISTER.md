@@ -227,19 +227,19 @@ Achados:
 
 **Recomendações técnicas condicionais:**
 1. Concessões contratuais devem apontar por FK tipada ao snapshot imutável; a liberação final/adicional deve também apontar ao evento financeiro que a justifica.
-2. Compensação deve referenciar o evento de consumo original, preservar ambos os registros e nunca aumentar `released_total`.
-3. Se D-03/D-04 permitirem compensação parcial, controlar parcelas e soma acumulada sob lock; uma unicidade simples por origem só serve para compensação integral única.
+2. Se D-03/D-04 autorizarem, compensação deve ser evento append-only em `invite_consumption_compensation_events`, referenciar o `link_generated` original por FK tipada, preservar ambos os registros e nunca aumentar `released_total`.
+3. Cada convidado/grupo consome exatamente uma unidade indivisível; “compensação parcial” significa selecionar alguns convites dentre vários, não fracionar uma unidade. Índice único parcial impede compensação duplicada por origem; eventual reversão é novo evento tipado.
 4. Compra/aditivo deve criar snapshot contratual próprio; não usar compensação.
 5. Correção de projeção não cria quota.
 6. Idempotência deve comparar escopo e hash canônico calculado no servidor; mesma chave com conteúdo divergente retorna conflito.
 
 | Tema | Estado |
 |---|---|
-| INT-04 — semântica de ledger/compensação | ABERTO; depende de harmonização e decisão sobre compensação parcial |
+| INT-04 — semântica de ledger/compensação | DESENHO TÉCNICO ESPECIFICADO; validação no schema real/testes locais pendentes; execução bloqueada por D-03/D-04 |
 | INT-05 — idempotência financeira | ABERTO; falta fechar cardinalidade de recebimentos e contrato de hash |
 | D-03/D-04 | PENDENTES; compensação não autorizada |
 | Capabilities separadas | PENDENTES de governança; não criar grants |
-| Novos testes LEDGER/IDEMP/RECON | Propostos; pendentes de implementação e execução |
+| Novos testes LEDGER/IDEMP/RECON/COMP | Propostos; pendentes de implementação e execução |
 
 A matriz complementar foi adicionada à seção 7 de `PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md`. Nenhum dos testes novos está aprovado ou executado.
 
