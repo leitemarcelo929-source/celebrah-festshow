@@ -1,7 +1,7 @@
 # Revisão cruzada do schema — Painel do Cliente
 
 **Status:** revisão estática e conferência remota somente leitura concluídas; migration ainda não criada.  
-**Base:** migrations reais da branch `feature/painel-cliente-mvp`, modelo físico, contrato transacional, permissões, plano de testes e introspecção somente leitura do projeto Supabase CELEBRAH FESTSHOW em 22/12/2026.  
+**Base:** migrations reais da branch `feature/painel-cliente-mvp`, modelo físico, contrato transacional, permissões, plano de testes e introspecção somente leitura do projeto Supabase CELEBRAH FESTSHOW em 22/12/2026. **Atualização posterior:** D-02 foi aprovada em 23/12/2026; a primeira geração do link pelo servidor consome uma unidade por convidado/grupo. Esta aprovação não altera o fato de que a migration ainda não foi criada.  
 **Regra de segurança:** nenhuma alteração foi feita no banco remoto; a consulta limitou-se à leitura de metadados de projeto, tabelas, colunas, constraints e histórico de migrations.
 
 ## 1. Estrutura existente confirmada
@@ -73,7 +73,7 @@ Criar histórico append-only `order_payment_events` com pedido, marco (sinal/sal
 - `invite_quota_contracts`: quanto foi contratado em cada pedido, incluindo separadamente o brinde único se este for o pedido inicial do evento.
 - `invite_quota_accounts`: linha estável de lock por evento, agregando todos os pedidos e projeções controladas (`released_total`, estágio, timestamps/atores das liberações; demais projeções somente se houver fonte de verdade clara). Não possui `order_id`; cada contrato, pagamento e lançamento do ledger mantém seu pedido de origem.
 - `invite_quota_ledger`: concessões efetivamente liberadas e ajustes autorizados, append-only, com idempotência por evento para o brinde único.
-- Histórico de consumo: não deve ser ativado até D-02 definir o marco comercial. A quota inicial/final pode ser construída sem ativar consumo.
+- Histórico de geração/consumo do link: D-02 definiu o marco comercial em 23/12/2026; a quota inicial/final pode ser construída sem ativar o consumo. A operação de geração do link permanece sujeita à revisão técnica, idempotência, concorrência e autorização.
 
 Não lançar no ledger os 100 base, brinde e blocos adicionais como se já estivessem liberados. A primeira concessão é 20 após prontidão e corresponde ao brinde único da contratação inicial. A quitação do pedido inicial libera somente os 100 restantes desse snapshot; a quitação de cada pedido adicional libera somente a quantidade adicional daquele próprio snapshot. A conta e a visão acumulada são por evento, mas a elegibilidade de liberação e o registro financeiro são por pedido. Compras adicionais no mesmo evento não recebem novo brinde.
 
@@ -93,7 +93,7 @@ Não mapear automaticamente role `owner` ou `admin` para poder financeiro. Se a 
 
 ## 3. Decisões comerciais que continuam como gates
 
-- D-02: marco exato que consome convite; não criar função de consumo ativa nem teste E2E que pressuponha a resposta.
+- D-02: aprovada em 23/12/2026 — primeira geração do link pelo servidor consome uma unidade; não criar função de consumo ativa nem teste E2E antes da revisão técnica e autorização.
 - D-03/D-04: política e autoridade de compensação de quota; manter ajuste/estorno bloqueados.
 - D-05: reativação de acesso/convite; não implementar reativação automática.
 - D-06: canal e processo seguro de primeiro acesso; a tabela de vínculo pode existir, mas o envio de convite de Auth não pode ser ativado sem a decisão e configuração.
@@ -110,7 +110,7 @@ Essas decisões não impedem criar o snapshot contratual, a estrutura de pagamen
 5. Inspecionar logs e resultados de jobs; corrigir falhas antes de avançar.
 6. Implementar funções transacionais de sinal, prontidão, tranche de 20 e quitação/liberação final, com capability explícita e idempotência.
 7. Só depois integrar Auth/Storage e o fluxo de provisionamento de contratantes.
-8. Deixar consumo de convites, revogação, reenvio e reativação desabilitados até resolver os gates comerciais correspondentes.
+8. Implementar geração/consumo inicial do link somente após revisão técnica, testes e autorização; manter revogação/compensação/novo link após revogação bloqueados até D-03/D-04/D-05.
 9. Testar dois eventos no mesmo tenant e eventos de tenants diferentes, com usuários cliente e equipe.
 10. Nenhuma migration remota, deploy, custo, publicação ou merge sem autorização explícita.
 
