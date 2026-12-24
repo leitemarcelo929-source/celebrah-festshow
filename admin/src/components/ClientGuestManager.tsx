@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Entitlement = {
   base_limit: number;
+  bonus_limit: number;
   additional_limit: number;
   total_limit: number;
   registered_guests: number;
@@ -212,7 +213,7 @@ export default function ClientGuestManager({ client, eventId, onChanged, eventTi
     <section className="client-guests-section">
       <div className="client-guests-heading"><div><div className="auth-eyebrow">ORGANIZAÇÃO DA FESTA</div><h2>Lista de convidados</h2><p>Cadastre e atualize os contatos. A confirmação de presença é registrada pelo próprio convidado. Para quem ainda não respondeu, prepare um lembrete individual pelo WhatsApp.</p></div><span>{guests.length} {guests.length === 1 ? "convidado" : "convidados"}</span></div>
       {entitlement && <div className="client-guest-entitlement" aria-live="polite">
-        <strong>Limite inicial: 100 convidados + 20 bônus CELEBRAH</strong><span>Capacidade atual: {entitlement.total_limit} convidados</span>
+        <strong>{entitlement.base_limit} convidados contratados + {entitlement.bonus_limit} bônus CELEBRAH</strong><span>Capacidade atual: {entitlement.total_limit} convidados</span>
         <span>{entitlement.registered_guests} cadastrados · {entitlement.remaining_guests} vagas disponíveis</span>
         {entitlement.pending_addons > 0 && <span>{entitlement.pending_addons} solicitação(ões) de adicional aguardando confirmação.</span>}
       </div>}
