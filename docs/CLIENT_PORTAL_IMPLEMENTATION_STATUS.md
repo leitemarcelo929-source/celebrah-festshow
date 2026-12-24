@@ -59,10 +59,10 @@ As etapas 1 a 7 estão implementadas na branch. A validação anterior aprovou 2
 - Testes do frontend: **29/29 em 8 arquivos aprovados**.
 - Build do painel administrativo: aprovado.
 - Type-check Deno das Edge Functions e dos testes E2E: aprovado.
-- Migrações aplicadas somente no banco Supabase local do CI na execução anterior; a nova alteração de separação 100/20 aguarda nova execução.
+- Migrações aplicadas somente no banco Supabase local do CI na execução anterior; a migration incremental 20261224010000 foi validada no CI 51685007588.
 - Auth CAPTCHA E2E: **5/5 verificações aprovadas**.
 - Portal HTTP E2E: **53/53 verificações aprovadas na execução anterior**; o código alterado para a nova regra aguarda nova execução, incluindo isolamento entre empresas/eventos, CRUD, limite inicial, adicionais de 30/50/100, quantidade personalizada de +500, ativação e capacidade acima do antigo teto de 320.
-- pgTAP: **194 testes em 7 arquivos aprovados na execução anterior**; a suíte alterada para validar base 100 + bônus 20 aguarda nova execução.
+- pgTAP: **194 testes em 7 arquivos aprovados na execução anterior**; a suíte alterada para validar base 100 + bônus 20 foi aprovada no CI 51685007588.
 - Job principal: sucesso; ambiente Supabase local encerrado ao final.
 - A repetição da execução push confirmou sucesso integral; a tentativa 1 havia falhado no teste HTTP inicial, e a tentativa 2 passou sem alterações adicionais no código.
 - Artefato do relatório: consultar a execução [48978850746](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48978850746).
@@ -96,9 +96,14 @@ A aprovação do CI significa validação automatizada no ambiente isolado; não
 - Exportação CSV em ordem alfabética, respeitando os filtros aplicados, com dados de contato, RSVP, situação de envio e data/hora do registro.
 - Controle manual individual: registrar envio ou reenvio, com data/hora e trilha de auditoria no banco. O registro depende da ação do contratante e não comprova entrega pelo WhatsApp.
 - Preparação de lembrete individual para convidados com RSVP pendente: abre WhatsApp com texto pré-preenchido. O contratante revisa e envia manualmente; não há disparo automático nem confirmação de entrega.
-- CI anterior [48978850746, tentativa 2](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48978850746): **29/29 testes frontend**, build aprovado, type-check Deno aprovado, **5/5 Auth CAPTCHA E2E**, **53/53 Portal HTTP E2E** e todas as suítes pgTAP aprovadas. Essa execução precede a separação atual de 100 convidados contratados +20 bônus; a nova versão aguarda CI.
+- CI anterior [48978850746, tentativa 2](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48978850746): **29/29 testes frontend**, build aprovado, type-check Deno aprovado, **5/5 Auth CAPTCHA E2E**, **53/53 Portal HTTP E2E** e todas as suítes pgTAP aprovadas. Essa execução precede a separação atual de 100 convidados contratados +20 bônus; a nova versão foi aprovada no CI da execução 51685007588.
 - A primeira tentativa apresentou falha transitória no fluxo HTTP; a repetição completa terminou com sucesso no mesmo commit.
 
 ## Roteiro de homologação
 
 O checklist de bloqueios de ambiente, configuração e testes operacionais está em `docs/CLIENT_PORTAL_HOMOLOGATION_CHECKLIST.md`. A homologação segue pendente até existir projeto Supabase dedicado e configuração segura; nenhum projeto remoto foi alterado.
+
+
+## Correção de histórico de migrations (24/12/2026)
+
+A migration histórica `20261211010000_guest_addon_entitlements.sql` foi restaurada para seu conteúdo original. A regra 100 +20 e os blocos +30/+50/+100 agora são aplicados por uma migration incremental nova: `20261224010000_guest_entitlements_100_plus_20.sql`. A migration nova interrompe a atualização se encontrar convidados ou adicionais legados que excedam a capacidade resultante, exigindo reconciliação explícita em vez de reduzir capacidade silenciosamente. A execução de CI anterior (#863) aprovou a versão anterior da branch; esta correção incremental precisa de uma nova execução de CI antes de ser considerada validada.
