@@ -19,7 +19,7 @@
 | CRUD-03 | Edição de convite enviado preserva estado e cota | Persistência apenas em localStorage no protótipo |
 | RSVP-03 | RSVP de rascunho não altera indicadores de enviados | Sem sincronização com backend |
 | WA-02 | URL de WhatsApp recebe mensagem codificada | Não comprova abertura, envio ou entrega pelo WhatsApp |
-| WA-03 | Fluxo aberto sem confirmação mantém rascunho e saldo | Simula o retorno do usuário; não integra com WhatsApp real |
+| WA-03 | Teste legado do protótipo: fluxo aberto sem confirmação mantém rascunho e saldo | Simulação localStorage; não representa a regra comercial aprovada D-02 e não valida backend |
 | WA-04 | Telefone local brasileiro recebe prefixo 55 no link | Regra demonstrativa para números de 10/11 dígitos; outros países não são inferidos |
 
 
@@ -30,9 +30,9 @@
 | DB-03 | `invite_quota_ledger.source_key` + unicidade | Coberto por chave única por pedido/regra |
 | DB-04 | `invite_quota_ledger` | Exige função interna, referência do bloco e ator |
 | DB-05, DB-16 | ledger + grants/RLS | Cliente sem escrita direta; validar também RPCs e privilégios herdados |
-| DB-06, DB-07, DB-08 | `guests` + `invite_delivery_events` | Rascunho não consome; primeiro compartilhamento consome 1 por grupo |
+| DB-06, DB-07, DB-08 | `guests` + histórico de geração/consumo do link | Rascunho não consome; primeira geração do link pelo servidor consome 1 por convidado/grupo; abrir/copiar/reutilizar o mesmo link não consome novamente |
 | DB-09 | `guests.rsvp` | RSVP não altera saldo |
-| DB-10 | chave de idempotência + histórico | Retentativa não pode duplicar consumo |
+| DB-10 | chave de idempotência + identidade única do consumo por evento/convidado | Retentativa ou concorrência não pode duplicar o consumo inicial, mesmo com chaves de requisição distintas |
 | DB-11 | função transacional + ledger | Falha sem saldo deve deixar estado e auditoria intactos |
 | DB-12, DB-13, DB-14 | histórico + função interna | Revogação sem estorno automático; estorno exige autorização e motivo |
 | DB-15 | transação da função | Consumo, projeção e histórico precisam confirmar ou reverter juntos |
@@ -66,6 +66,27 @@
 | PAY-08 | Tentar liberar saldo sem referência/registro administrativo válido | Operação recusada sem alterar quota | A implementar |
 | PAY-09 | Pacote-base total de 120 | 20 iniciais + 100 após quitação; total não ultrapassa 120 | A implementar |
 | PAY-10 | Pedido com blocos adicionais contratados | Blocos entram no cálculo da parcela final conforme pedido | A implementar |
+
+## 1E. D-02 aprovada — geração do link e consumo idempotente (23/12/2026)
+
+A decisão comercial D-02 foi aprovada expressamente: **a unidade é consumida na primeira geração do link pelo servidor**, não na confirmação posterior de compartilhamento pelo usuário. O registro está no comentário do PR #21. Esta seção atualiza a semântica esperada; não declara a implementação pronta.
+
+| ID proposto | Cenário obrigatório | Resultado esperado | Estado |
+|---|---|---|---|
+| D02-01 | Primeira geração do link individual | Um consumo registrado no servidor | A implementar |
+| D02-02 | Primeira geração do link familiar/grupo com várias pessoas | Um consumo, independentemente de `party_size` | A implementar |
+| D02-03 | Abrir, consultar, copiar, atualizar página ou reutilizar o mesmo link válido | Nenhum consumo adicional | A implementar |
+| D02-04 | Reenvio do mesmo link válido | Nenhum consumo adicional | A implementar |
+| D02-05 | Duas chamadas simultâneas para gerar o link do mesmo convidado/grupo | Um único consumo inicial e um link válido consistente | A implementar |
+| D02-06 | Dois convidados diferentes disputam a última unidade | Apenas uma geração autorizada; a outra é bloqueada sem saldo negativo | A implementar |
+| D02-07 | Falha durante a geração do link | Nenhum consumo confirmado; transação revertida | A implementar |
+| D02-08 | Retentativa com a mesma chave idempotente e mesmo payload | Retorna o resultado original, sem duplicar link/consumo | A implementar |
+| D02-09 | Mesma chave idempotente com payload diferente | Conflito explícito, sem mutação | A implementar |
+| D02-10 | Cota não liberada ou esgotada, inclusive bloqueio após os 20 iniciais | Servidor não gera/libera link nem registra consumo | A implementar |
+| D02-11 | Cliente tenta forjar IDs de evento, pedido, tenant ou convidado | Servidor valida vínculo e escopo; operação negada | A implementar |
+| D02-12 | Interface após gerar link | Informa “link gerado/disponibilizado”; não afirma envio, entrega ou leitura no WhatsApp | A implementar |
+
+**Distinção de evidência:** os testes WA-03 e outros testes do protótipo em localStorage são apenas testes legados de interface. Não comprovam a regra aprovada nem o consumo no servidor. Os 102 testes pgTAP históricos também não cobrem esta implementação futura.
 
 ## 2. Ajustes necessários no plano de testes
 
