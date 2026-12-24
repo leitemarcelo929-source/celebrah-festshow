@@ -1,6 +1,6 @@
 # Painel do Cliente — registro de decisões pendentes e padrões recomendados
 
-**Status:** documento de decisão; recomendações técnicas não equivalem a aprovação comercial.  
+**Status:** documento de decisão; D-02 foi aprovada em 23/12/2026; recomendações técnicas relativas às demais decisões não equivalem a aprovação comercial. Trechos datados de 22/12 que indicam D-02 pendente são registros históricos e foram superados pela aprovação posterior.  
 **Branch:** `feature/painel-cliente-mvp`  
 **Objetivo:** separar o que já está definido do que precisa de decisão antes das migrations e do Auth real.
 
@@ -55,13 +55,13 @@ Regra aprovada em 22/12/2026: o sinal autoriza iniciar a produção, mas não li
 
 Na contratação inicial, os 20 de brinde são adicionais aos 100 contratados, formando a cota total de 120. A primeira liberação de 20 corresponde a esse benefício; o saldo de 100 é liberado após a quitação. Compras adicionais no mesmo evento não recebem novo brinde.
 
-### D-02 — O que significa “convite enviado” para consumir uma unidade?
+### D-02 — Marco de consumo do convite — APROVADA EM 23/12/2026
 
-**Recomendação para MVP:** o painel abre o compartilhamento do WhatsApp e, depois, pede confirmação explícita “Compartilhei o convite”. A confirmação registra o compartilhamento declarado pelo usuário, não a entrega técnica da mensagem.
+A cota é consumida no momento em que o servidor gera o link de compartilhamento, independentemente de o contratante enviar a mensagem pelo WhatsApp. Um convite individual consome uma unidade; um convite familiar/grupo também consome uma unidade, independentemente do número de pessoas vinculadas.
 
-**Limite de comunicação:** a interface deve dizer “compartilhamento confirmado” ou “marcado como enviado”; nunca “WhatsApp entregou” sem integração que comprove isso.
+Abrir, consultar, copiar, atualizar a página ou reutilizar/reenviar o mesmo link válido não consome novamente. A primeira geração deve ser registrada no servidor com chave idempotente e proteção contra concorrência. A geração não comprova envio, entrega ou leitura pelo WhatsApp; a interface deve dizer “link gerado/disponibilizado”.
 
-**Por que bloqueia:** determina o momento do consumo e a experiência do cliente.
+A aprovação comercial não autoriza por si só migration, RPC, policy, grant, Auth, deploy, publicação ou merge. A implementação depende de revisão técnica, testes de idempotência/concorrência, validação de saldo liberado e autorização específica.
 
 ### D-03 — Revogar um convite já compartilhado devolve a unidade?
 
@@ -91,7 +91,7 @@ Na contratação inicial, os 20 de brinde são adicionais aos 100 contratados, f
 
 1. Criar uma entidade estável de conta de cota por evento, agregando pedidos iniciais e adicionais, com chave única e bloqueável. Ela será o ponto de serialização para impedir dois consumos simultâneos do último crédito.
 2. Usar ledger append-only para concessões e compensações; não permitir atualização/exclusão direta por papéis do cliente.
-3. Preparar a especificação de consumo inicial único por convidado/grupo, mas **não criar função, trigger, policy ou grant de consumo até D-02 ser aprovada**; quando aprovada, proteger o primeiro consumo por restrição de unicidade além da chave de idempotência.
+3. D-02 está aprovada: preparar a especificação de geração/consumo único por convidado/grupo, protegida por unicidade de negócio além da chave de idempotência. Não implementar/ativar antes da revisão técnica e autorização específica.
 4. Separar tentativa de reenvio de consumo inicial.
 5. Impedir que o frontend defina tenant, evento, pedido, usuário executor, saldo ou estado de entrega.
 6. Arquivar convidados com histórico; não excluir fisicamente registros que já tenham eventos de compartilhamento.
@@ -120,7 +120,9 @@ Não confiar em `SELECT SUM(...)` sem bloqueio estável: duas requisições conc
 
 ## 6. Portões antes de migrations
 
-- [x] D-01 — marco comercial e liberação faseada da quota: aprovado em 22/12/2026. D-02 a D-06 permanecem em aberto conforme descrito acima.
+- [x] D-01 — marco comercial e liberação faseada da quota: aprovado em 22/12/2026.
+- [x] D-02 — consumo na primeira geração do link pelo servidor: aprovado em 23/12/2026. Implementação ainda depende de revisão técnica e autorização.
+- [ ] D-03 a D-06 — permanecem em aberto conforme descrito acima.
 - [ ] Conferir o esquema atual e as migrations existentes no branch de trabalho.
 - [ ] Fechar nomes, FKs, constraints, índices e estratégia de projeção de estado.
 - [ ] Criar migration somente após revisão do modelo e do contrato.
@@ -132,13 +134,13 @@ Não confiar em `SELECT SUM(...)` sem bloqueio estável: duas requisições conc
 
 ## 7. Próxima execução técnica
 
-A próxima atividade segura é consolidar o modelo físico com a entidade estável de quota e as constraints de consumo único, e preparar o esqueleto de migrations **sem aplicar em banco remoto**. D-01 está resolvida e deve ser tratada como regra comercial aprovada. D-02 a D-06 continuam pendentes; nenhuma recomendação associada a elas deve ser tratada como regra aprovada até confirmação.
+A próxima atividade segura é consolidar o modelo físico com a entidade estável de quota e as constraints de consumo único, e preparar o esqueleto de migrations **sem aplicar em banco remoto**. D-01 está resolvida e deve ser tratada como regra comercial aprovada. D-02 está aprovada comercialmente; D-03 a D-06 continuam pendentes. A aprovação de D-02 não autoriza implementação nem altera os gates de segurança.
 
 ### D-01 — Marco comercial e liberação faseada da cota — RESOLVIDA
 
 A regra de liberação faseada está detalhada na seção 1A. Comercialmente, a contratação inicial é 100 convites pagos +20 de brinde único por evento =120. O sinal autoriza produção; convite e painel prontos liberam 20 iniciais; após o consumo, o envio é bloqueado até quitação administrativa; a equipe libera o saldo restante. Compras adicionais no mesmo evento não repetem o brinde.
 
-D-01 não é mais uma pendência. A composição comercial 100 +20 de brinde único por evento e a ausência de novo brinde em compras adicionais também estão aprovadas. Permanecem pendentes D-02 a D-06, que não devem ser implementadas como regras comerciais definitivas sem decisão explícita.
+D-01 não é mais uma pendência. A composição comercial 100 +20 de brinde único por evento e a ausência de novo brinde em compras adicionais também estão aprovadas. D-02 foi aprovada em 23/12/2026. Permanecem pendentes D-03 a D-06, que não devem ser implementadas como regras comerciais definitivas sem decisão explícita.
 
 
 ## 6. Precedência dos bloqueios — revisão 22/12/2026
@@ -146,7 +148,7 @@ D-01 não é mais uma pendência. A composição comercial 100 +20 de brinde ún
 Para evitar que requisitos técnicos genéricos sejam interpretados como autorização comercial:
 
 - D-01 está resolvida; sua regra faseada descrita na seção 1A prevalece.
-- D-02 continua pendente. O requisito técnico de consumo da seção 3 é somente preparação documental; nenhum consumo pode ser implementado ou ativado antes da aprovação.
+- D-02 foi aprovada em 23/12/2026: primeira geração do link pelo servidor consome uma unidade por convidado/grupo; reuso do mesmo link não consome novamente. A implementação continua bloqueada até revisão técnica e autorização específica.
 - D-03 e D-05 bloqueiam revogação com efeito sobre quota e reativação. D-04 bloqueia qualquer ajuste/compensação de quota.
 - D-06 bloqueia convite Auth, onboarding e provisionamento real do contratante até definição do canal e fluxo seguro.
 - A governança de capabilities internas também precisa ser aprovada; cargos genéricos não concedem poderes financeiros ou de quota.
