@@ -3,12 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Entitlement = {
   base_limit: number;
+  bonus_limit: number;
   additional_limit: number;
   total_limit: number;
   registered_guests: number;
   remaining_guests: number;
   base_price_cents: number;
-  price_20_cents: number | null;
+  price_30_cents: number | null;
   price_50_cents: number | null;
   price_100_cents: number | null;
   pending_addons: number;
@@ -212,7 +213,7 @@ export default function ClientGuestManager({ client, eventId, onChanged, eventTi
     <section className="client-guests-section">
       <div className="client-guests-heading"><div><div className="auth-eyebrow">ORGANIZAÇÃO DA FESTA</div><h2>Lista de convidados</h2><p>Cadastre e atualize os contatos. A confirmação de presença é registrada pelo próprio convidado. Para quem ainda não respondeu, prepare um lembrete individual pelo WhatsApp.</p></div><span>{guests.length} {guests.length === 1 ? "convidado" : "convidados"}</span></div>
       {entitlement && <div className="client-guest-entitlement" aria-live="polite">
-        <strong>Limite contratado: {entitlement.total_limit} convidados</strong>
+        <strong>{entitlement.base_limit} convidados contratados + {entitlement.bonus_limit} bônus CELEBRAH</strong><span>Capacidade atual: {entitlement.total_limit} convidados</span>
         <span>{entitlement.registered_guests} cadastrados · {entitlement.remaining_guests} vagas disponíveis</span>
         {entitlement.pending_addons > 0 && <span>{entitlement.pending_addons} solicitação(ões) de adicional aguardando confirmação.</span>}
       </div>}
@@ -222,8 +223,8 @@ export default function ClientGuestManager({ client, eventId, onChanged, eventTi
         <div className="client-guest-form-title">Limite de convidados atingido</div>
         <p>Para cadastrar mais pessoas, solicite um bloco adicional. Os novos lugares serão liberados após a confirmação da contratação pela CELEBRAH.</p>
         <div className="client-guest-form-actions">
-          <button type="button" className="client-guest-save" disabled={requestingAddon !== null || entitlement.price_20_cents === null} onClick={() => void requestAddon(20)}>
-            {requestingAddon === 20 ? "Enviando…" : `Solicitar +20 · ${entitlement.price_20_cents === null ? "Preço indisponível" : (entitlement.price_20_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}
+          <button type="button" className="client-guest-save" disabled={requestingAddon !== null || entitlement.price_30_cents === null} onClick={() => void requestAddon(30)}>
+            {requestingAddon === 30 ? "Enviando…" : `Solicitar +30 · ${entitlement.price_30_cents === null ? "Preço indisponível" : (entitlement.price_30_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}
           </button>
           <button type="button" className="client-guest-save" disabled={requestingAddon !== null || entitlement.price_50_cents === null} onClick={() => void requestAddon(50)}>
             {requestingAddon === 50 ? "Enviando…" : `Solicitar +50 · ${entitlement.price_50_cents === null ? "Preço indisponível" : (entitlement.price_50_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}

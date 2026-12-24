@@ -63,8 +63,8 @@ O segredo `SUPABASE_SERVICE_ROLE_KEY` deve existir somente no ambiente server-si
 | HML-10 | Buscar, filtrar e exportar CSV | Lista alfabética coerente com filtros | Não executado |
 | HML-11 | Registrar envio/reenvio | Registro manual com data/hora; sem afirmar entrega | Não executado |
 | HML-12 | Preparar lembrete WhatsApp | Abre mensagem individual para revisão e envio manual | Não executado |
-| HML-13 | Cadastrar 150 convidados | 150 aceitos; convidado 151 bloqueado | Não executado |
-| HML-14 | Solicitar adicional de 20/50/100 | Solicitação pendente; vagas ainda bloqueadas | Não executado |
+| HML-13 | Cadastrar 120 convidados | 100 incluídos +20 bônus; 120 aceitos; convidado 121 bloqueado | Não executado |
+| HML-14 | Solicitar adicional de 30/50/100 | Solicitação pendente; vagas ainda bloqueadas | Não executado |
 | HML-15 | Equipe autorizada ativa adicional | Capacidade aumenta pelo bloco contratado | Não executado |
 | HML-16 | Repetir com quantidade personalizada +500 | Cálculo e capacidade conferidos; sem teto fixo | Não executado |
 | HML-17 | Duas contas e dois eventos | Cada contratante enxerga somente seu evento | Não executado |

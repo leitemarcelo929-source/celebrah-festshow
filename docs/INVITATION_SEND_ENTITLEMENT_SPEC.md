@@ -5,9 +5,9 @@
 
 ## Regra comercial aprovada
 
-- O pacote inicial inclui **150 convidados cadastrados**.
-- Ao atingir 150 convidados, o contratante precisa adquirir um bloco adicional antes de cadastrar o convidado 151.
-- As opções rápidas são de **20, 50 ou 100 convidados**. Para necessidades acima de 100, o contratante pode informar uma quantidade personalizada, sem teto máximo comercial fixo.
+- O pacote inclui **100 convidados contratados + 20 convidados bônus CELEBRAH**, totalizando 120 convidados disponíveis desde o início.
+- Ao atingir 120 convidados, o contratante precisa adquirir e ativar um bloco adicional antes do próximo cadastro.
+- As opções rápidas são de **30, 50 ou 100 convidados**. Para necessidades acima de 100, o contratante pode informar uma quantidade personalizada, sem teto máximo comercial fixo.
 - Cada bloco comprado aumenta o limite total pelo número exato de convidados adquirido. Os blocos podem ser contratados novamente conforme a necessidade.
 - Sem adicional contratado e ativado, o servidor bloqueia novos cadastros acima do limite vigente.
 - O limite deve ser conferido no servidor, nunca apenas no navegador. A operação precisa ser atômica para impedir que cadastros simultâneos ultrapassem o limite.
@@ -18,12 +18,12 @@ O preço-base é o preço contratado do pacote, congelado no pedido. A fórmula 
 
 | Bloco adicional | Desconto | Fórmula | Fator do proporcional |
 |---:|---:|---|---:|
-| 20 convidados | 0% | (preço-base ÷ 100) × 20 | 100% |
+| 30 convidados | 0% | (preço-base ÷ 100) × 30 | 100% |
 | 50 convidados | 15% | (preço-base ÷ 100) × 50 × 85% | 85% |
 | 100 convidados ou quantidade personalizada acima de 100 | 30% | (preço-base ÷ 100) × quantidade × 70% | 70% |
 
 Exemplo ilustrativo com preço-base de R$ 200,00:
-- 20 convidados: R$ 40,00.
+- 30 convidados: R$ 60,00.
 - 50 convidados: R$ 85,00.
 - 100 convidados: R$ 140,00.
 - 500 convidados adicionais: R$ 700,00.
@@ -32,13 +32,13 @@ Esses valores são apenas exemplos matemáticos. Os preços-base reais dos pacot
 
 ## Capacidade após cada contratação
 
-- Pacote inicial: 150.
-- Inicial + adicional de 20: 170.
-- Inicial + adicional de 50: 200.
-- Inicial + adicional de 100: 250.
+- Pacote inicial: 100 + 20 bônus = 120.
+- Inicial + adicional de 30: 150.
+- Inicial + adicional de 50: 170.
+- Inicial + adicional de 100: 220.
 - Contratações adicionais posteriores somam suas quantidades ao limite anterior.
 
-O portal deve apresentar o limite vigente e a quantidade já cadastrada. Ao atingir o limite, deve permitir contratar +20, +50, +100 ou informar qualquer quantidade acima de 100, mantendo 30% de desconto nesta última faixa. Não deve permitir cadastro excedente até que a contratação adicional esteja registrada e ativada pela equipe.
+O portal deve apresentar o limite vigente e a quantidade já cadastrada. O limite inicial é 120 (100 incluídos +20 bônus CELEBRAH). Ao atingir o limite, deve permitir contratar +30, +50, +100 ou informar qualquer quantidade acima de 100, mantendo 30% de desconto nesta última faixa. Não deve permitir cadastro excedente até que a contratação adicional esteja registrada e ativada pela equipe.
 
 ## O que conta como convidado
 
@@ -50,7 +50,7 @@ O portal deve apresentar o limite vigente e a quantidade já cadastrada. Ao atin
 
 ## Snapshot contratual e ativação
 
-- O pedido deve preservar snapshot imutável do pacote, preço-base em centavos, quantidade inicial incluída (150), parâmetros do adicional escolhido, quantidade adicional, desconto, valor calculado e limite resultante.
+- O pedido deve preservar snapshot imutável do pacote, preço-base em centavos, 100 convidados incluídos +20 bônus CELEBRAH (120 iniciais), parâmetros do adicional escolhido, quantidade adicional, desconto, valor calculado e limite resultante.
 - O preço-base usado no cálculo é o do pedido original; alterações posteriores no catálogo não recalculam contratos antigos.
 - Cada adicional precisa de registro próprio, vinculado ao tenant, evento e pedido, com quantidade, preço, fórmula, status e histórico.
 - A capacidade adicional só é liberada depois de a equipe registrar a contratação como confirmada/ativa conforme o fluxo comercial aprovado.
@@ -58,10 +58,14 @@ O portal deve apresentar o limite vigente e a quantidade já cadastrada. Ao atin
 - Não presumir pagamento online nem executar cobrança automática: o fluxo de pagamento/baixa ainda precisa ser integrado e testado.
 - Mudança posterior deve gerar revisão comercial auditável; nunca sobrescrever silenciosamente pedido pago.
 
-## Implementação adicionada na branch\n\nA migração de desenvolvimento adiciona snapshots privados de capacidade por evento e registros de adicionais solicitados/confirmados. O portal consulta o limite e os valores calculados; o contratante pode solicitar um adicional, mas a capacidade só aumenta após a equipe ativá-lo por endpoint autenticado. A criação de convidado verifica o limite no servidor e bloqueia excesso com serialização por evento. A validação automatizada ainda está pendente.\n\n## Requisitos técnicos antes de ativar
+## Implementação na branch de desenvolvimento
+
+O snapshot do evento separa `base_guest_limit = 100` (convidados contratados) e `bonus_guest_limit = 20` (bônus CELEBRAH). A capacidade inicial calculada é 120; adicionais ativos são somados a esse total. O portal recebe os dois valores separadamente, apresenta a composição do limite e mantém a validação no servidor. A solicitação de adicional não libera vagas até a ativação pela equipe. Os testes foram atualizados, mas precisam ser executados novamente no CI após esta alteração.
+
+## Requisitos técnicos antes de ativar
 
 1. Implementar cálculo server-side em centavos inteiros, sem ponto flutuante.
-2. Implementar fonte de verdade do limite por evento, com 150 iniciais mais adicionais confirmados.
+2. Implementar fonte de verdade do limite por evento, com 120 iniciais (100 +20 bônus) mais adicionais confirmados.
 3. Fazer a verificação e inserção do convidado de forma transacional/concorrente-segura.
 4. Registrar snapshot e auditoria de cada adicional.
 5. Impedir que o contratante altere o próprio limite ou marque um adicional como pago/ativo.
@@ -72,17 +76,17 @@ O portal deve apresentar o limite vigente e a quantidade já cadastrada. Ao atin
 
 ## Testes obrigatórios
 
-- Pacote inicial permite exatamente 150 registros ativos.
-- Tentativa de cadastrar o 151º sem adicional é bloqueada.
-- Adicional de 20 libera exatamente até 170.
-- Adicional de 50 libera exatamente até 200.
-- Adicional de 100 libera exatamente até 250.
+- Pacote inicial permite exatamente 120 registros ativos (100 +20 bônus).
+- Tentativa de cadastrar o 121º sem adicional é bloqueada.
+- Adicional de 30 libera exatamente até 150.
+- Adicional de 50 libera exatamente até 170.
+- Adicional de 100 libera exatamente até 220.
 - Quantidade personalizada de 500, após as contratações anteriores, soma +500 ao limite vigente.
 - Mais de um adicional soma corretamente os limites e preserva cada snapshot.
 - Quantidade personalizada acima de 100 (ex.: +500) mantém 30% de desconto e não encontra teto fixo de capacidade.
 - Sem ativação/confirmacão do adicional, o limite não aumenta.
 - Contratante não consegue ativar adicional nem alterar preço/limite.
-- Valores de exemplo: base R$ 200,00 resulta em R$ 40,00 / R$ 85,00 / R$ 140,00.
+- Valores de exemplo: base R$ 200,00 resulta em R$ 60,00 (+30) / R$ 85,00 (+50) / R$ 140,00 (+100).
 - Arredondamento em centavos para preços-base com frações que exijam arredondamento.
 - Contagem não multiplica por `party_size`.
 - RSVP, lembrete e reenvio não alteram a contagem.
