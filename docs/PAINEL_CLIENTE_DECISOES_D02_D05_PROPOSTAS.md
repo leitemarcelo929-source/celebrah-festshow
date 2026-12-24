@@ -17,13 +17,12 @@
 
 ## 2. D-02 — Marco que consome um convite
 
-<badge></badge>
 **DECISÃO COMERCIAL APROVADA EM 23/12/2026.** A cota é consumida no momento em que o servidor gera o link de compartilhamento do convite, independentemente de o contratante efetivamente enviar a mensagem pelo WhatsApp.
 
 ### Regra aprovada
 1. A primeira geração do link de compartilhamento de um convite individual consome uma unidade.
 2. A primeira geração do link de um convite familiar/grupo consome uma unidade, independentemente do número de pessoas vinculadas (`party_size`).
-3. O servidor deve registrar a geração e o consumo como uma operação consistente, com evento, evento/tenant/pedido, convidado ou grupo, ator, instante e chave idempotente.
+3. O servidor deve registrar a geração e o consumo como uma operação consistente, com evento de geração, tenant, pedido e convidado ou grupo, ator, instante e chave idempotente.
 4. Abrir, consultar, copiar, atualizar a página ou reutilizar/reenviar o mesmo link válido não pode gerar novo consumo.
 5. A geração do link não prova que o usuário enviou a mensagem pelo WhatsApp, nem que ela foi entregue ou lida. A interface deve usar linguagem como “link gerado” ou “link disponibilizado”.
 6. A operação deve validar no servidor o vínculo do contratante ao evento, o estado do evento e a quota efetivamente liberada. IDs enviados pelo navegador não são autoridade.
