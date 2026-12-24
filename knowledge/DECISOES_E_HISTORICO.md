@@ -76,6 +76,17 @@ E quatro adicionais em avaliação:
 - Proteções de snapshots/ciclo de vida e reconciliação de totais integradas à `main` pela PR #6.
 - Nenhuma migration aplicada a projeto Supabase remoto/produção.
 
+### 22/12/2026 — regra comercial de liberação faseada do Painel do Cliente
+- O sinal recebido autoriza iniciar a produção do convite; não libera a quota completa.
+- Quando o convite e o painel estiverem prontos, a equipe CELEBRAH libera 20 convites iniciais.
+- Os 20 fazem parte da quota total contratada, não são adicionais. No pacote-base de 120 (100 + Meta CELEBRAH +20), ficam 20 na etapa inicial e 100 após a quitação do saldo.
+- Depois de consumir os 20, novos compartilhamentos são bloqueados até que um membro da equipe com permissão financeira registre a quitação do saldo.
+- A confirmação deve guardar pedido/evento, operador, data/hora e referência mínima, e liberar o restante em operação idempotente e auditável.
+- O cliente não pode confirmar pagamento ou alterar quota. Rascunhos e convidados são preservados durante o bloqueio.
+- A decisão está documentada em `docs/PAINEL_CLIENTE_DECISION_REGISTER.md`, `docs/PAINEL_CLIENTE_MVP.md`, `docs/PAINEL_CLIENTE_PHYSICAL_DATA_MODEL.md`, `docs/PAINEL_CLIENTE_FUNCTIONS_AND_PERMISSIONS.md`, `docs/PAINEL_CLIENTE_DATA_CONTRACT.md` e `docs/ADMIN_PANEL_SPEC.md`.
+- O protótipo do cliente foi ajustado para simular a tranche inicial e a quota completa; a validação automatizada dessa alteração está em execução. Não é portal operacional.
+- O schema atual ainda não tem histórico estruturado de pagamentos nem quota faseada. Nenhuma migration remota, publicação ou merge foi autorizado.
+
 ## 6. Regras de segurança, privacidade e operação
 
 - Minimizar coleta de dados; cuidado reforçado com dados e imagens de crianças.

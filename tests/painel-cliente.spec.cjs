@@ -1,0 +1,178 @@
+const { test, expect } = require('@playwright/test');
+
+test.beforeEach(async ({ page }, testInfo) => {
+  page.on('pageerror', error => console.log('BROWSER_PAGE_ERROR:', error.stack || error.message));
+  page.on('console', message => { if (message.type() === 'error') console.log('BROWSER_CONSOLE_ERROR:', message.text()); });
+  page.on('dialog', dialog => dialog.accept());
+  // Cada teste começa com dados isolados; o caso de cota cheia recebe uma fixture própria.
+  if (testInfo.title === 'cota esgotada impede novo envio, mas mantém o rascunho' || testInfo.title === 'tranche inicial de 20 esgotada bloqueia compartilhamento e preserva rascunho') {
+    const fixtureSize = testInfo.title === 'tranche inicial de 20 esgotada bloqueia compartilhamento e preserva rascunho' ? 20 : 120;
+    const releasedQuota = fixtureSize;
+    const fullQuota = Array.from({ length: fixtureSize }, (_, i) => ({
+      id: i + 1,
+      name: 'Convidado fictício ' + (i + 1),
+      phone: '',
+      count: 1,
+      rsvp: 'pending',
+      delivery: 'sent'
+    }));
+    await page.addInitScript(({ data, released }) => { window.CELEBRAH_DEMO_RELEASED_QUOTA = released; localStorage.setItem('celebrah_painel_cliente_demo_v1', JSON.stringify(data)); }, { data: fullQuota, released: releasedQuota });
+  } else {
+    await page.addInitScript(() => { window.CELEBRAH_DEMO_RELEASED_QUOTA = 20; localStorage.removeItem('celebrah_painel_cliente_demo_v1'); });
+  }
+  await page.goto('/prototipos/painel-cliente/');
+});
+
+test('explica a liberação faseada e diferencia saldo bloqueado', async ({ page }) => {
+  await expect(page.locator('#releasedQuota')).toHaveText('20');
+  await expect(page.locator('#releasedUsed')).toHaveText('3');
+  await expect(page.locator('#availableNow')).toHaveText('17');
+  await expect(page.locator('#blockedQuota')).toHaveText('100');
+});
+
+test('aplica o tema do evento sem alterar a estrutura reutilizável do painel', async ({ page }) => {
+  await expect(page.locator('#themeLabel')).toHaveText('TEMA DO EVENTO · MINECRAFT');
+  await expect(page.locator('h1')).toContainText('Seu evento, organizado em um só lugar.');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'minecraft');
+});
+
+test('mostra a cota contando somente convites enviados', async ({ page }) => {
+  await expect(page.locator('#quota')).toHaveText('120');
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('17');
+  await expect(page.locator('#people')).toHaveText('9');
+  await expect(page.locator('#confirmed')).toHaveText('4');
+});
+
+test('rascunho familiar não consome cota e compartilhamento fica bloqueado sem link individual', async ({ page }) => {
+  await page.getByRole('button', { name: '+ Novo convite' }).click();
+  await page.locator('#guestName').fill('Família Teste QA');
+  await page.locator('#count').fill('4');
+  await page.getByRole('button', { name: 'Salvar convite' }).click();
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#people')).toHaveText('13');
+  const row = page.locator('tr').filter({ hasText: 'Família Teste QA' });
+  await expect(row).toContainText('Rascunho');
+  await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
+  await expect(page.getByText('Cada convidado precisará de um link individual válido')).toBeVisible();
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('17');
+});test('contratante não altera RSVP; resposta pertence ao convidado', async ({ page }) => {
+  await expect(page.locator('#rsvp')).toHaveCount(0);
+  const row = page.locator('tr').filter({ hasText: 'Ana Exemplo' });
+  await expect(row).toContainText('Aguardando');
+  await expect(page.locator('#confirmed')).toHaveText('4');
+  await expect(page.locator('#used')).toHaveText('3');
+});test('convite enviado não pode voltar a rascunho nem ser excluído pelo contratante', async ({ page }) => {
+  const row = page.locator('tr').filter({ hasText: 'Família Silva' });
+  await expect(row).toContainText('Enviado');
+  await expect(row.getByRole('button', { name: 'Voltar a rascunho' })).toHaveCount(0);
+  await expect(row.getByRole('button', { name: 'Excluir' })).toHaveCount(0);
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('17');
+});
+
+test('rascunho pode ser excluído sem alterar o consumo da cota', async ({ page }) => {
+  const row = page.locator('tr').filter({ hasText: 'Pedro Demonstração' });
+  await row.getByRole('button', { name: 'Excluir' }).click();
+  await expect(row).toHaveCount(0);
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('17');
+});
+
+
+test('cota esgotada impede novo envio, mas mantém o rascunho', async ({ page }) => {
+  await expect(page.locator('#used')).toHaveText('120');
+  await expect(page.locator('#remaining')).toHaveText('0');
+  await page.getByRole('button', { name: '+ Novo convite' }).click();
+  await page.locator('#guestName').fill('Família Sem Cota');
+  await page.locator('#count').fill('3');
+  await page.getByRole('button', { name: 'Salvar convite' }).click();
+
+  const row = page.locator('tr').filter({ hasText: 'Família Sem Cota' });
+  await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
+  await expect(row).toContainText('Rascunho');
+  await expect(page.locator('#used')).toHaveText('120');
+  await expect(page.locator('#remaining')).toHaveText('0');
+});
+
+test('nome informado é exibido como texto, sem executar HTML', async ({ page }) => {
+  const payload = '<img src=x onerror=alert(1)>';
+  await page.getByRole('button', { name: '+ Novo convite' }).click();
+  await page.locator('#guestName').fill(payload);
+  await page.getByRole('button', { name: 'Salvar convite' }).click();
+
+  const row = page.locator('tr').filter({ hasText: payload });
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('img')).toHaveCount(0);
+  await expect(page.locator('#used')).toHaveText('3');
+});
+
+test('editar convite enviado preserva o estado e o consumo da cota', async ({ page }) => {
+  const row = page.locator('tr').filter({ hasText: 'Ana Exemplo' });
+  await row.getByRole('button', { name: 'Editar' }).click();
+  await page.locator('#guestName').fill('Ana Exemplo Atualizada');
+  await page.getByRole('button', { name: 'Salvar alterações' }).click();
+
+  const updated = page.locator('tr').filter({ hasText: 'Ana Exemplo Atualizada' });
+  await expect(updated).toContainText('Enviado');
+  await expect(updated.getByRole('button', { name: 'Excluir' })).toHaveCount(0);
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('17');
+});
+
+test('RSVP de rascunho permanece aguardando resposta até ação do convidado', async ({ page }) => {
+  await expect(page.locator('#rsvp')).toHaveCount(0);
+  const row = page.locator('tr').filter({ hasText: 'Pedro Demonstração' });
+  await expect(row).toContainText('Aguardando');
+  await expect(page.locator('#confirmed')).toHaveText('4');
+  await expect(page.locator('#pendingText')).toHaveText('1 convite aguardando resposta');
+  await expect(page.locator('#used')).toHaveText('3');
+});test('não oferece envio genérico com marcador de link fictício', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Abrir WhatsApp' })).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('[LINK DO CONVITE]');
+  await expect(page.locator('body')).toContainText('Cada convidado precisará de um link individual válido');
+});test('rascunho permanece sem consumo enquanto o link individual não existe', async ({ page }) => {
+  const row = page.locator('tr').filter({ hasText: 'Pedro Demonstração' });
+  await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
+  await expect(row).toContainText('Rascunho');
+  await expect(page.locator('#used')).toHaveText('3');
+  await expect(page.locator('#remaining')).toHaveText('17');
+});test('telefone cadastrado não libera compartilhamento sem link individual válido', async ({ page }) => {
+  await page.getByRole('button', { name: '+ Novo convite' }).click();
+  await page.locator('#guestName').fill('Contato QA');
+  await page.locator('#phone').fill('(21) 99999-0002');
+  await page.getByRole('button', { name: 'Salvar convite' }).click();
+  const row = page.locator('tr').filter({ hasText: 'Contato QA' });
+  await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
+  await expect(row).toContainText('Rascunho');
+  await expect(page.locator('#used')).toHaveText('3');
+});test('tranche inicial de 20 esgotada bloqueia compartilhamento e preserva rascunho', async ({ page }) => {
+  await expect(page.locator('#quota')).toHaveText('120');
+  await expect(page.locator('#used')).toHaveText('20');
+  await expect(page.locator('#remaining')).toHaveText('0');
+  await page.getByRole('button', { name: '+ Novo convite' }).click();
+  await page.locator('#guestName').fill('Família Aguardando Saldo');
+  await page.locator('#count').fill('2');
+  await page.getByRole('button', { name: 'Salvar convite' }).click();
+
+  const row = page.locator('tr').filter({ hasText: 'Família Aguardando Saldo' });
+  await expect(row.getByRole('button', { name: 'Link pendente' })).toBeDisabled();
+  await expect(row).toContainText('Rascunho');
+  await expect(page.locator('#used')).toHaveText('20');
+  await expect(page.locator('#remaining')).toHaveText('0');
+  await expect(page.locator('#quotaGate')).toContainText('aguardam a confirmação do saldo');
+});
+
+test('discrimina 100 contratados, 20 de brinde único e adicionais sem novo brinde', async ({ page }) => {
+  await expect(page.locator('#baseContracted')).toHaveText('100');
+  await expect(page.locator('#welcomeGift')).toHaveText('+20');
+  await expect(page.locator('#additionalBought')).toHaveText('0');
+  await expect(page.locator('#eventTotal')).toHaveText('120');
+  await expect(page.locator('#quotaTitle')).toContainText('Minha cota de convites');
+  await expect(page.locator('#quotaGate')).toContainText('20 convites de brinde liberados');
+  await expect(page.locator('.quota-breakdown')).toContainText('uma única vez na contratação inicial');
+  await expect(page.locator('.quota-breakdown')).toContainText('Adicionais padrão: +30, +50 ou +100 convites');
+  await expect(page.locator('.quota-breakdown')).toContainText('negociar um valor justo');
+  await expect(page.locator('.quota-breakdown')).toContainText('brinde de 20 não é concedido novamente');
+});

@@ -71,3 +71,32 @@ A gestão de vínculos e os registros de auditoria ficam restritos ao servidor. 
 3. Implementar políticas de Storage conforme `docs/STORAGE_SECURITY_SPEC.md` antes de habilitar uploads.
 4. Implementar clientes, eventos e pedidos no painel, mantendo RLS e testes CRUD por papel.
 5. Adicionar convites, RSVP e lembretes por endpoints server-side e testes ponta a ponta.
+
+
+## Ciclo operacional de produção e entrega — 22/12/2026
+
+O fluxo ponta a ponta, gates, separação de estados e lacunas da tabela `production_tasks` estão documentados em `docs/PRODUCTION_LIFECYCLE_AND_DELIVERY_GATES.md`. A tabela atual permanece um controle genérico de tarefas, não uma máquina de estados nem evidência de prontidão. O documento é proposta; não representa implementação nem autoriza publicação ou alteração de banco.
+
+
+## Central de Projetos por Cliente — 22/12/2026
+
+A especificação funcional e a matriz de lacunas estão em `docs/CENTRAL_CLIENT_PROJECTS_SPEC.md`. A Central organiza por contratação/evento os registros já existentes (`clients`, `events`, `orders`, `media_assets`, `production_tasks`, `invitations` e `activity_logs`) e identifica lacunas de briefing versionado, materiais categorizados, artefatos/revisões, comentários, aprovações e entregas.
+
+Não criar tabelas duplicadas de cliente, evento, arquivo ou tarefa. O documento é proposta; não representa implementação, não altera o modelo físico e não autoriza migrations, Storage, Auth, deploy ou publicação.
+
+
+## Modelo técnico integrado da Central — 22/12/2026
+
+O grafo de dados, as regras de escopo e a sequência de implementação da Central estão em `docs/CENTRAL_CLIENT_PROJECTS_INTEGRATED_DATA_MODEL.md`. A decisão arquitetural é usar `events` como workspace e `orders` como unidade comercial, sem criar uma tabela genérica `projects` que duplique a identidade do evento. Um evento pode agregar mais de um pedido, preservando snapshots e obrigações por pedido.
+
+Novas entidades de briefing, revisões, aprovações e entregas, se necessárias após revisão, devem usar FKs compostas tenant/evento e pedido quando aplicável. Integridade pedido–evento–cliente é pré-requisito. Esta é especificação documental; não há migration nem alteração de banco.
+
+## CELEBRAH RELACIONAMENTO — CRM de contratantes — 23/12/2026
+
+A especificação `docs/CELEBRAH_RELACIONAMENTO_CRM_SPEC.md` define o módulo de relacionamento comercial com contratantes. O cadastro mestre continua sendo `clients`; não criar cadastro duplicado de pessoas. O CRM organiza preferências, datas especiais fornecidas voluntariamente, tarefas internas e, em fase posterior, consentimentos e registros de comunicação.
+
+O CRM é um domínio lógico separado de eventos, convidados, convites, pagamentos e cotas. O destino previsto é o projeto Supabase cloud dedicado à CELEBRAH, ainda não criado/configurado; não usar o projeto independente `convite-minecraft`. Separar tabelas, políticas, capabilities e funções por domínio, com RLS e integridade tenant/cliente.
+
+A primeira fase recomendada é uma agenda interna manual, sem disparo automático. Mensagens promocionais exigem autorização/base legal apropriada por finalidade e canal, registro auditável, lista de supressão e descadastramento. Datas de crianças não são requisito e não devem ser copiadas da lista de convidados. A integração com provedores, campanhas e envio real fica para fase posterior e aprovação específica.
+
+Esta inclusão é documental: não cria tabelas, migrations, Auth, RLS, integrações, automações ou envios; não autoriza custos, deploy, merge ou publicação.

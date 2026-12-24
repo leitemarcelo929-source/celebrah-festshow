@@ -109,3 +109,32 @@ Esses módulos só entram depois de especificação própria, implementação, t
 ## Regra de lançamento
 
 O painel só poderá ser considerado operacional após autenticação, permissões, isolamento multiempresa, operações CRUD, auditoria, testes mobile e regressão terem sido verificados em ambiente executável. Até lá, esta especificação é apenas planejamento versionado.
+
+
+## 7. Confirmação financeira e liberação faseada — requisito aprovado em 22/12/2026
+
+O painel interno deverá ter uma área de pagamento vinculada ao pedido/evento, separada da visão do contratante. O fluxo mínimo:
+
+1. Registrar o recebimento do sinal com ator e timestamp; isso autoriza o início da produção, mas não libera a quota integral.
+2. Quando convite e painel estiverem prontos, um operador CELEBRAH autorizado registra esse marco e o sistema concede exatamente 20 convites iniciais uma única vez.
+3. Após o consumo dos 20, o painel do cliente bloqueia novos compartilhamentos e preserva os rascunhos.
+4. Um usuário interno com permissão financeira específica confirma o recebimento do saldo, informando referência/observação mínima. A confirmação concede a parcela restante contratada em operação idempotente.
+5. Ações, ator, pedido/evento, timestamp, referência e concessões resultantes devem ser auditáveis. Contratante e operador sem permissão financeira não podem confirmar quitação.
+
+**Limite atual:** o schema existente tem apenas status gerais de pedido e não contém trilha estruturada de pagamentos nem entitlement do Painel do Cliente. Portanto, esta seção é requisito de projeto, não funcionalidade já disponível. A implementação deve aguardar o modelo físico, as policies e os testes de segurança; nenhuma alteração remota é autorizada.
+
+
+## 8. Ciclo de produção e entrega — referência de processo
+
+O processo de entrada, briefing, proposta, contratação, sinal, produção, QA, liberação de 20, prévia, correções, publicação e encerramento está detalhado em `docs/PRODUCTION_LIFECYCLE_AND_DELIVERY_GATES.md`.
+
+A interface deverá separar estado do pedido, estado financeiro, tarefas, revisão do convite, QA do painel, quota e entrega. Não usar um status genérico para representar esses domínios. A tabela atual `production_tasks` não prova prontidão, não registra revisão/QA e ainda possui escrita por roles genéricas; não deve ser usada como gate CAP-06. Nenhuma etapa exige aceite formal do contratante para a tranche inicial além das regras comerciais já aprovadas.
+
+
+## 9. Central de Projetos por Cliente — proposta documental
+
+A Central deverá reunir, por evento e pedido, briefing, materiais, tarefas, versões de artefatos, revisões, aprovações e entregas. A especificação e a matriz de lacunas estão em `docs/CENTRAL_CLIENT_PROJECTS_SPEC.md`.
+
+A Central deve reutilizar clientes, eventos, pedidos, arquivos, convites, tarefas e auditoria já existentes; não duplicar essas entidades. Briefing estruturado, versões de artefatos, comentários, aprovações e entregas ainda não foram localizados como estruturas completas no schema. A interface não pode apresentar essas capacidades como funcionais antes da implementação e QA.
+
+O acesso do contratante permanece limitado ao pedido/evento autorizado e depende do modelo específico do portal; não adicionar contratantes a `memberships` como atalho. Upload permanece desabilitado até implementar e testar Storage privado. A Central não pode alterar pagamentos, quota ou estados financeiros por conclusão de tarefas.
