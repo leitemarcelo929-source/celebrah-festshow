@@ -21,7 +21,7 @@ As etapas 1 a 7 estão implementadas na branch. A validação mais recente aprov
 | 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados em HTTP E2E |
 | 5 | Consulta das confirmações | Implementada e aprovada em pgTAP/HTTP E2E |
 | 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP/HTTP E2E |
-| 7 | Limite inicial de 100 +20 bônus (120 total) e adicionais de 20/50/100 ou quantidade personalizada acima de 100 | Implementada e aprovada no CI 48978850746 |
+| 7 | Limite inicial de 100 +20 bônus (120 total) e adicionais de 30/50/100 ou quantidade personalizada acima de 100 | Implementada e aprovada no CI 48978850746 |
 
 ## Regra comercial aprovada para a etapa 7
 
@@ -61,7 +61,7 @@ As etapas 1 a 7 estão implementadas na branch. A validação mais recente aprov
 - Type-check Deno das Edge Functions e dos testes E2E: aprovado.
 - Migrações aplicadas somente no banco Supabase local do CI: aprovado.
 - Auth CAPTCHA E2E: **5/5 verificações aprovadas**.
-- Portal HTTP E2E: **53/53 verificações aprovadas**, incluindo isolamento entre empresas/eventos, CRUD, limite inicial, adicionais de 20/50/100, quantidade personalizada de +500, ativação e capacidade acima do antigo teto de 320.
+- Portal HTTP E2E: **53/53 verificações aprovadas**, incluindo isolamento entre empresas/eventos, CRUD, limite inicial, adicionais de 30/50/100, quantidade personalizada de +500, ativação e capacidade acima do antigo teto de 320.
 - pgTAP: **194 testes em 7 arquivos aprovados**, incluindo as suítes de acesso ao portal e adicionais.
 - Job principal: sucesso; ambiente Supabase local encerrado ao final.
 - A repetição da execução push confirmou sucesso integral; a tentativa 1 havia falhado no teste HTTP inicial, e a tentativa 2 passou sem alterações adicionais no código.
@@ -74,7 +74,7 @@ A aprovação do CI significa validação automatizada no ambiente isolado; não
 ## Próximas verificações antes da liberação
 
 1. Revisar visualmente o portal do contratante e o painel interno com usuários de teste.
-2. Executar o fluxo completo: atingir 120 (100 +20 bônus), solicitar adicional, confirmar pela equipe e cadastrar o convidado 151.
+2. Executar o fluxo completo: atingir 120 (100 +20 bônus), solicitar adicional, confirmar pela equipe e cadastrar o convidado 121.
 3. Repetir o fluxo para blocos de 30, 50 e 100 e quantidades personalizadas acima de 100 (incluindo +500), conferindo os valores a partir de preços-base comerciais aprovados.
 4. Validar recuperação de senha, convite, revogação e isolamento com duas contas e dois eventos em homologação.
 5. Só depois da aprovação operacional decidir sobre configuração no Supabase remoto e publicação.
