@@ -146,4 +146,4 @@ A proposta D-05 atual refere-se à reativação de **convite revogado**. Trechos
 
 O desenho técnico INT-04 foi especificado no documento `PAINEL_CLIENTE_LEDGER_COMPENSATION_IDEMPOTENCY_REVIEW.md`: concessão, consumo e compensação ficam em domínios separados; compensação é unitária, tipada, append-only e não duplicável. A validação no schema real e os testes locais continuam pendentes; D-03/D-04 bloqueiam sua ativação. O documento `docs/PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md` registra os invariantes e casos de QA propostos.
 
-**Estado:** harmonização semântica documentada; INT-04 ainda não está tecnicamente fechado; D-03/D-04/D-05 permanecem pendentes; nenhum SQL/migration foi criado.
+**Estado:** INT-04 está tecnicamente especificado em documentação; validação no schema real e testes locais pendentes; D-03/D-04/D-05 permanecem pendentes; nenhum SQL/migration foi criado.
