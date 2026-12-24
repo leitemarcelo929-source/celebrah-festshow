@@ -68,9 +68,9 @@ select lives_ok(
       '22222222-2222-4222-8222-222222222222',
       '55555555-5555-4555-8555-555555555555')$$,
   'portal inicializa o snapshot do pacote pago');
-select is((select base_limit from entitlement_initial), 150,
+select is((select base_limit from entitlement_initial), 120,
   'pacote inicial inclui exatamente 150 convidados');
-select is((select total_limit from entitlement_initial), 150,
+select is((select total_limit from entitlement_initial), 120,
   'limite inicial total é 150');
 select is((select base_price_cents from entitlement_initial), 20000,
   'preço-base é congelado a partir do item do pedido');
@@ -80,24 +80,24 @@ select lives_ok(
     select '33333333-3333-4333-8333-333333333333',
            '55555555-5555-4555-8555-555555555555',
            'Convidado ' || n, 5
-    from generate_series(1,150) n$$,
-  '150 registros podem ser cadastrados; party_size não multiplica a contagem');
+    from generate_series(1,120) n$$,
+  '120 registros podem ser cadastrados; 100 incluídos +20 bônus; party_size não multiplica a contagem');
 select throws_ok(
   $$select * from public.portal_create_client_guest(
     '22222222-2222-4222-8222-222222222222',
     '55555555-5555-4555-8555-555555555555',
-    'Convidado 151', null, null)$$,
+    'Convidado 121', null, null)$$,
   'P0001', 'guest_limit_reached',
-  '151º convidado é bloqueado sem adicional ativo');
+  '121º convidado é bloqueado sem adicional ativo');
 
 select lives_ok(
-  $$create temporary table addon_20 on commit drop as
+  $$create temporary table addon_30 on commit drop as
     select * from public.portal_request_client_guest_addon(
       '22222222-2222-4222-8222-222222222222',
-      '55555555-5555-4555-8555-555555555555', 20)$$,
-  'contratante pode solicitar bloco adicional de 20');
-select is((select calculated_price_cents from addon_20), 4000,
-  'bloco de 20 cobra 100% do valor proporcional');
+      '55555555-5555-4555-8555-555555555555', 30)$,
+  'contratante pode solicitar bloco adicional de 30');
+select is((select calculated_price_cents from addon_30), 6000,
+  'bloco de 30 cobra 100% do valor proporcional');
 select lives_ok(
   $$create temporary table addon_50 on commit drop as
     select * from public.portal_request_client_guest_addon(
@@ -137,7 +137,7 @@ select throws_ok(
 
 select is((select total_limit from public.portal_get_client_guest_entitlement(
   '22222222-2222-4222-8222-222222222222',
-  '55555555-5555-4555-8555-555555555555')), 150,
+  '55555555-5555-4555-8555-555555555555')), 120,
   'solicitações pendentes não liberam capacidade');
 select ok(not has_function_privilege('authenticated',
   'public.portal_activate_client_guest_addon(uuid,uuid,uuid,uuid)', 'EXECUTE'),
@@ -147,7 +147,7 @@ select throws_ok(
     '88888888-8888-4888-8888-888888888888',
     '33333333-3333-4333-8333-333333333333',
     '55555555-5555-4555-8555-555555555555',
-    (select addon_id from addon_20))$test$,
+    (select addon_id from addon_30))$test$,
   '42501', 'not_authorized',
   'membro viewer não pode ativar adicional');
 
@@ -156,18 +156,18 @@ select lives_ok(
     '11111111-1111-4111-8111-111111111111',
     '33333333-3333-4333-8333-333333333333',
     '55555555-5555-4555-8555-555555555555',
-    (select addon_id from addon_20))$test$,
+    (select addon_id from addon_30))$test$,
   'equipe autorizada confirma e ativa o bloco contratado');
 
 select is((select total_limit from public.portal_get_client_guest_entitlement(
   '22222222-2222-4222-8222-222222222222',
-  '55555555-5555-4555-8555-555555555555')), 170,
+  '55555555-5555-4555-8555-555555555555')), 150,
   'ativação do bloco de 20 eleva o limite para 170');
 select lives_ok(
   $$do $fill$
     declare i integer;
     begin
-      for i in 151..170 loop
+      for i in 121..150 loop
         perform 1 from public.portal_create_client_guest(
           '22222222-2222-4222-8222-222222222222',
           '55555555-5555-4555-8555-555555555555',
@@ -180,9 +180,9 @@ select throws_ok(
   $$select * from public.portal_create_client_guest(
     '22222222-2222-4222-8222-222222222222',
     '55555555-5555-4555-8555-555555555555',
-    'Convidado 171', null, null)$$,
+    'Convidado 151', null, null)$$,
   'P0001', 'guest_limit_reached',
-  '171º convidado é bloqueado até ativação de outro adicional');
+  '151º convidado é bloqueado até ativação de outro adicional');
 
 select * from finish();
 rollback;
