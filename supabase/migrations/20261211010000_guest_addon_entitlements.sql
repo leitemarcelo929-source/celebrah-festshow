@@ -125,7 +125,7 @@ begin
     tenant_id, client_id, event_id, base_order_id, base_order_item_id,
     base_guest_limit, base_price_snapshot_cents
   ) values (
-    p_tenant_id, p_client_id, p_event_id, v_order_id, v_order_item_id, 150, v_base_price
+    p_tenant_id, p_client_id, p_event_id, v_order_id, v_order_item_id, 120, v_base_price
   )
   on conflict (tenant_id, event_id) do nothing;
 
@@ -233,7 +233,7 @@ declare
   v_registered bigint;
   v_current_limit integer;
 begin
-  if p_block_size is null or p_block_size < 20 or (p_block_size not in (20, 50, 100) and p_block_size <= 100) then
+  if p_block_size is null or p_block_size < 30 or (p_block_size not in (30, 50, 100) and p_block_size <= 100) then
     raise exception using errcode = '22023', message = 'invalid_guest_addon_size';
   end if;
 
