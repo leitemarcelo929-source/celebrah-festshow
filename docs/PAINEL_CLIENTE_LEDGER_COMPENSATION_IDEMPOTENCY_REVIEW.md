@@ -6,7 +6,7 @@
 
 ## 1. Objetivo e limites
 
-Fechar os riscos documentados em INT-04/INT-05 relativos à semântica do ledger, origem contratual, compensações, ajustes e idempotência. Esta revisão não ativa consumo, revogação, compensação, reembolso ou ajuste de quota. D-02, D-03, D-04 e governança de capabilities continuam pendentes.
+Fechar os riscos documentados em INT-04/INT-05 relativos à semântica do ledger, origem contratual, compensações, ajustes e idempotência. Esta revisão não ativa consumo, revogação, compensação, reembolso ou ajuste de quota. D-02 foi aprovada em 23/12/2026; D-03/D-04 e a governança de capabilities continuam pendentes.
 
 Não foram alterados banco remoto, Auth, policies, grants, RPCs, migrations, deploy, publicação ou estado de merge.
 
@@ -79,9 +79,9 @@ Requisitos de representação:
 | Operação | Origem autorizadora | Efeito contábil | Estado |
 |---|---|---|---|
 | Liberação inicial de 20 | snapshot inicial + sinal + evidência de prontidão | concessão no ledger | Regra D-01 aprovada; fundação ainda não implementada |
-| Liberação final do pedido inicial | snapshot inicial + quitação válida + gate D-02 | concessão no ledger | D-02 e capabilities ainda bloqueiam ativação |
+| Liberação final do pedido inicial | snapshot inicial + quitação válida + gate de pagamento/capability | concessão no ledger | D-02 aprovada; ativação depende da fundação e capabilities |
 | Liberação de adicional | snapshot adicional + quitação daquele pedido | concessão no ledger | Regra comercial aprovada; fundação ainda não implementada |
-| Consumo de convite | evento de compartilhamento conforme D-02 | histórico de consumo separado | D-02 pendente |
+| Consumo de convite | primeira geração do link pelo servidor conforme D-02 | histórico de geração/consumo separado | D-02 aprovada; implementação sujeita a revisão técnica e autorização |
 | Compensação de consumo | evento de consumo elegível + política D-03/D-04 | crédito/compensação rastreável no cálculo de consumo líquido | Bloqueada |
 | Compra/aditivo comercial | novo snapshot/aditivo aprovado | aumenta contratado; só vira liberado após condição financeira | Não é compensação |
 | Correção técnica de projeção | fontes históricas reconciliadas + autorização própria | corrige projeção; não cria entitlement | Operação ainda não especificada |
@@ -99,7 +99,7 @@ Para cada evento, reconciliar no mínimo:
 - `net_consumed_total = gross_consumed_total - compensated_consumption_total`;
 - `available_to_send = released_total - net_consumed_total`.
 
-As fórmulas acima são uma proposta de reconciliação e dependem de D-02/D-03/D-04 para a ativação de consumo/compensação. Não permitir valor negativo, concessão acima do contratado ou compensação acima do consumo elegível. Divergência bloqueia nova liberação/consumo e exige revisão auditável; nunca corrigir saldo com UPDATE manual.
+As fórmulas acima são uma proposta de reconciliação. D-02 está aprovada para o marco de consumo; a ativação depende de implementação/testes autorizados. Compensação depende de D-03/D-04. Não permitir valor negativo, concessão acima do contratado ou compensação acima do consumo elegível. Divergência bloqueia nova liberação/consumo e exige revisão auditável; nunca corrigir saldo com UPDATE manual.
 
 **Importante:** compensação de consumo não deve aumentar `released_total`; ela reduz o consumo líquido elegível. Assim, não se confunde com uma nova concessão comercial.
 
@@ -112,7 +112,7 @@ Cada operação mutável deve ter chave idempotente estável, escopo documentado
 - Sinal/quitação: tenant + pedido + marco financeiro + chave.
 - Concessão inicial: tenant + evento + origem `initial-20`.
 - Liberação final/adicional: tenant + snapshot contratual + marco de liberação.
-- Consumo: tenant + evento + convidado/grupo + operação de consumo, além da restrição de unicidade do primeiro consumo quando D-02 for aprovada.
+- Consumo: tenant + evento + convidado/grupo + operação de consumo, além da restrição de unicidade do primeiro consumo na primeira geração do link, conforme D-02 aprovada.
 - Compensação: tenant + evento + consumo original + chave da operação de compensação.
 - Aditivo/compra adicional: pedido/snapshot próprio e marco de pagamento/liberação; não compartilhar chave com compensação.
 
