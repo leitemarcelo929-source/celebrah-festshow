@@ -64,7 +64,9 @@ event_contracted_total = SUM(order_quota_snapshots.base_quantity
 initial_release = 20
 initial_order_balance_release = initial_order_contracted_quantity - initial_order_released_quantity
 additional_order_release = additional_order_quantity - additional_order_released_quantity
-available_to_send = released_total - consumed_total
+gross_consumed_total = COUNT(valid link_generated)
+net_consumed_total = gross_consumed_total - COUNT(valid compensation) + COUNT(valid compensation_reversal)
+available_to_send = released_total - net_consumed_total
 ```
 
 Regras:
@@ -73,7 +75,8 @@ Regras:
 - `additional_quantity` soma apenas blocos adicionais efetivamente contratados e autorizados (+30/+50/+100), inclusive quando registrados em novos pedidos para o mesmo evento. Não inferir nenhum componente de `order_items.item_name_snapshot`.
 - A tranche inicial de 20 só pode ser criada uma única vez por evento e se o total agregado elegível for >=20. A restrição de unicidade deve usar o escopo do evento, não apenas o pedido.
 - A liberação de cada pedido nunca pode ser negativa nem ultrapassar o respectivo snapshot; a soma de todas as liberações nunca pode ultrapassar o total contratado agregado do evento.
-- Rascunhos não entram em `consumed_total`.
+- Rascunhos não entram em consumo. A primeira geração de link registra uma unidade indivisível; `party_size` não altera a quantidade.
+- Compensação/reversão, se D-03/D-04 autorizarem, é registrada fora do ledger de concessões, uma unidade por evento original, com FK tipada e append-only.
 - Um grupo/família é um convite; `party_size` é número de pessoas e não multiplica o consumo.
 - A fonte contábil é o ledger. Projeções são caches/visões controladas, reconciliáveis com o histórico. A conta bloqueável e a visão acumulada são por evento, mas a elegibilidade de cada liberação é validada por pedido/snapshot; quitar um pedido não libera outros pedidos ainda não pagos.
 
@@ -232,7 +235,7 @@ Pedido inicial: após o gate dos 20, liberar somente os 100 contratados restante
 - quitação: idempotência por pedido e marco de pagamento;
 - liberação final: única por snapshot/marco, vinculada ao mesmo snapshot;
 - adicional: chave de liberação vinculada ao próprio pedido/snapshot;
-- compensação: bloqueada até política aprovada; quando autorizada, novo registro apontando para lançamento original.
+- compensação: bloqueada até política aprovada; quando autorizada, novo registro em `invite_consumption_compensation_events`, apontando para o evento original `link_generated`, com `quantity = 1`.
 
 Repetição da mesma operação com o mesmo conteúdo retorna o resultado existente. Reutilização da mesma chave com pedido, evento, quantidade ou conteúdo divergente retorna `IDEMPOTENCY_CONFLICT`.
 
@@ -288,7 +291,7 @@ O identificador canônico conforme o catálogo interno é `payment.confirm_balan
 - Correção de projeção: recalcular a partir das fontes históricas. Não cria quota, consumo ou concessão.
 - Correção de recebimento financeiro: evento financeiro tipado que referencia o evento corrigido; não é compensação de consumo nem ajuste de quota.
 
-A proposta não define schema final de compensação nem aprova D-03/D-04 ou CAP-10. Não criar migration/RPC até fechar decisões, entidades e governança.
+O desenho documental de compensação está especificado em `PAINEL_CLIENTE_LEDGER_COMPENSATION_IDEMPOTENCY_REVIEW.md` e no modelo físico: entidade append-only tipada, unidade indivisível, unicidade por origem e reversão como novo evento. Isso não aprova D-03/D-04 ou CAP-10. Não criar migration/RPC até fechar decisões, entidades e governança.
 
 
 ## 14. Gate transacional de prontidão CAP-06 — 22/12/2026
