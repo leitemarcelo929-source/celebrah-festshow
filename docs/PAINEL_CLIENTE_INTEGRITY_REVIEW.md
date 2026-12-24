@@ -47,16 +47,18 @@ Esta revisão cruza o modelo físico, a análise de lacunas do schema, o desenho
 
 ### INT-04 — Semântica do ledger e compensações
 
-**Risco:** o modelo descreve quantidades positivas e usa tipos como `refund`, mas ainda precisa distinguir concessão original, compensação e eventual estorno de compensação. Sem referência tipada e regra de sinal, a reconciliação pode ficar ambígua.
+**Risco original:** o modelo misturava concessão, consumo, compensação e estorno, com referência polimórfica e sem unicidade suficiente.
 
-**Fechamento necessário:**
-- Definir tipos de lançamento permitidos e o significado de cada um.
-- Definir se compensação é crédito positivo separado, com referência obrigatória ao consumo/lançamento original, ou se haverá lançamento de débito explícito.
-- Impedir compensação acima do consumo elegível e impedir dupla compensação da mesma origem.
-- Manter ledger append-only; correção é novo lançamento auditado, nunca UPDATE/DELETE.
-- Não ativar compensações antes das decisões D-03/D-04.
+**Fechamento técnico proposto:**
+- `invite_quota_ledger` registra somente concessões efetivamente liberadas, com origem contratual tipada; não contém consumo, `refund` ou ajuste genérico.
+- `invite_delivery_events` registra geração/reuso/revogação do link; a primeira geração `link_generated` consome uma unidade indivisível por convidado/grupo/evento.
+- `invite_consumption_compensation_events` registra compensação/reversão fora do ledger de concessões, com FK tipada para o consumo original, `quantity = 1`, ator, motivo, timestamp, idempotência e correlação.
+- Índice único parcial impede compensar duas vezes a mesma origem; outro impede reverter duas vezes a mesma compensação.
+- “Compensação parcial” significa selecionar alguns convites dentre vários consumos, não fracionar a unidade de um convite individual/familiar.
+- Compensação/reversão são eventos append-only e não alteram o consumo original nem aumentam `released_total`; a projeção de consumo líquido é reconciliável e nunca negativa.
+- Compra adicional/aditivo continua sendo novo snapshot e fluxo financeiro próprio, nunca compensação.
 
-**Estado:** desenho contábil incompleto; D-03/D-04 continuam bloqueando a implementação.
+**Estado:** INT-04 está **tecnicamente especificado em documentação**, sujeito à validação contra o schema real e a testes locais. D-03/D-04 e governança de capability continuam bloqueando qualquer implementação/ativação de compensação. Não houve migration nem alteração de banco.
 
 ### INT-05 — Idempotência de eventos financeiros
 
@@ -126,7 +128,7 @@ D-01 permanece aprovada: 100 convites contratados +20 de brinde único na contra
 1. Confirmar as constraints reais das migrations existentes e a chave candidata de `orders(tenant_id, id, event_id)`.
 2. Fechar o modelo dos snapshots contratuais e da unicidade do brinde por evento.
 3. Resolver o ciclo de vida de `event_client_access` sem apagar histórico.
-4. Fechar a semântica contábil do ledger e eventos de pagamento, sem codificar decisões comerciais pendentes.
+4. Validar o desenho técnico INT-04 (ledger de concessões, histórico de consumo e compensação tipada) contra o schema real; manter execução de compensação bloqueada até D-03/D-04.
 5. Produzir matriz tabela-a-tabela de grants/RLS e testes negativos cross-event/cross-tenant.
 6. Obter checkout local, Supabase CLI e Docker; se algum faltar, parar antes da migration.
 7. Criar migration somente via Supabase CLI em banco local descartável e adicionar testes pgTAP de integridade, grants, RLS e concorrência.
@@ -142,6 +144,6 @@ D-01 permanece aprovada: 100 convites contratados +20 de brinde único na contra
 
 A proposta D-05 atual refere-se à reativação de **convite revogado**. Trechos que mencionam “reativação de acesso” não devem ser usados para inferir autorização sobre `event_client_access`. A revogação do convite, a revogação do vínculo do contratante e a reativação de cada um precisam permanecer separadas.
 
-O achado INT-04 permanece aberto: a futura especificação deve distinguir concessão, consumo, compensação e reversão; usar referência tipada ao consumo/lançamento original; impedir dupla compensação e compensação acima do consumo elegível; e preservar ledger append-only. O documento `docs/PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md` registra os invariantes e casos de QA propostos.
+O desenho técnico INT-04 foi especificado no documento `PAINEL_CLIENTE_LEDGER_COMPENSATION_IDEMPOTENCY_REVIEW.md`: concessão, consumo e compensação ficam em domínios separados; compensação é unitária, tipada, append-only e não duplicável. A validação no schema real e os testes locais continuam pendentes; D-03/D-04 bloqueiam sua ativação. O documento `docs/PAINEL_CLIENTE_D02_D05_TECHNICAL_GATES_AND_TEST_MATRIX.md` registra os invariantes e casos de QA propostos.
 
 **Estado:** harmonização semântica documentada; INT-04 ainda não está tecnicamente fechado; D-03/D-04/D-05 permanecem pendentes; nenhum SQL/migration foi criado.
