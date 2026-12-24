@@ -58,7 +58,11 @@ O portal deve apresentar o limite vigente e a quantidade já cadastrada. O limit
 - Não presumir pagamento online nem executar cobrança automática: o fluxo de pagamento/baixa ainda precisa ser integrado e testado.
 - Mudança posterior deve gerar revisão comercial auditável; nunca sobrescrever silenciosamente pedido pago.
 
-## Implementação na branch de desenvolvimento\n\nO snapshot do evento separa `base_guest_limit = 100` (convidados contratados) e `bonus_guest_limit = 20` (bônus CELEBRAH). A capacidade inicial calculada é 120; adicionais ativos são somados a esse total. O portal recebe os dois valores separadamente, apresenta a composição do limite e mantém a validação no servidor. A solicitação de adicional não libera vagas até a ativação pela equipe. Os testes foram atualizados, mas precisam ser executados novamente no CI após esta alteração.\n\n## Requisitos técnicos antes de ativar
+## Implementação na branch de desenvolvimento
+
+O snapshot do evento separa `base_guest_limit = 100` (convidados contratados) e `bonus_guest_limit = 20` (bônus CELEBRAH). A capacidade inicial calculada é 120; adicionais ativos são somados a esse total. O portal recebe os dois valores separadamente, apresenta a composição do limite e mantém a validação no servidor. A solicitação de adicional não libera vagas até a ativação pela equipe. Os testes foram atualizados, mas precisam ser executados novamente no CI após esta alteração.
+
+## Requisitos técnicos antes de ativar
 
 1. Implementar cálculo server-side em centavos inteiros, sem ponto flutuante.
 2. Implementar fonte de verdade do limite por evento, com 120 iniciais (100 +20 bônus) mais adicionais confirmados.
