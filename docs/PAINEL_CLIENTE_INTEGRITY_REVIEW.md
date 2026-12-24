@@ -89,12 +89,12 @@ Esta revisão cruza o modelo físico, a análise de lacunas do schema, o desenho
 **Risco:** unicidade genérica de `idempotency_key` impede repetição da mesma requisição, mas não necessariamente dois pedidos diferentes de consumo inicial para o mesmo convidado.
 
 **Fechamento necessário:**
-- Após aprovação de D-02, criar constraint que garanta no máximo um consumo inicial válido por convidado/evento, além da idempotência por requisição.
+- D-02 foi aprovada em 23/12/2026: criar constraint que garanta no máximo uma geração/consumo inicial válido por convidado/evento, além da idempotência por requisição.
 - Definir o ciclo de vida do consumo e sua relação com reenvio, revogação e estorno antes de criar índices parciais.
 - Bloquear a conta do evento antes de calcular saldo e gravar o evento.
-- Não implementar nem ativar consumo, compartilhamento ou reenvio enquanto D-02 permanecer pendente.
+- Não implementar/ativar geração/consumo do link antes de revisão técnica e autorização específica; reenvio do mesmo link válido não consome novamente. Novo link após revogação depende de D-03/D-04/D-05.
 
-**Estado:** bloqueado por D-02; D-05 também afeta o reenvio/reativação.
+**Estado:** D-02 aprovada comercialmente; implementação bloqueada por revisão técnica/autorização. D-05 também afeta emissão de novo link após revogação.
 
 ### INT-08 — Grants e RLS por evento
 
@@ -111,7 +111,7 @@ Esta revisão cruza o modelo físico, a análise de lacunas do schema, o desenho
 
 ## 2. Decisões comerciais e de governança que continuam bloqueando código
 
-- **D-02:** marco exato que consome convite; bloqueia consumo/compartilhamento e reenvio.
+- **D-02:** aprovada em 23/12/2026; primeira geração do link pelo servidor consome uma unidade. Implementação sujeita a revisão técnica/autorização.
 - **D-03:** se revogação devolve quota; bloqueia política de compensação.
 - **D-04:** quem pode corrigir quota; bloqueia capability e rotina de ajuste.
 - **D-05:** se convite revogado pode ser reativado; bloqueia reenvio/reativação.
