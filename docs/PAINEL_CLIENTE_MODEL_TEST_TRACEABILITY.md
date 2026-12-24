@@ -114,7 +114,7 @@ A decisão comercial D-02 foi aprovada expressamente: **a unidade é consumida n
 2. Definir constraints e índices, incluindo chave de entitlement/lock estável.
 3. Implementar vínculo de acesso e policies específicas por evento.
 4. Implementar ledger e concessões idempotentes.
-5. Implementar função transacional de confirmação de compartilhamento e projeção.
+5. Implementar função transacional de geração do link e registro do consumo/projeção.
 6. Implementar reenvio, revogação e estorno auditáveis.
 7. Criar pgTAP para autorização, integridade, grants e idempotência.
 8. Criar testes concorrentes com múltiplas conexões.
