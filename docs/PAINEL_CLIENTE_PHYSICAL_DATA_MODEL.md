@@ -11,7 +11,7 @@
 2. O vínculo do contratante é por pedido/evento, com `auth.users.id`, e não por tenant.
 3. A fonte de verdade do saldo é um ledger de concessões e ajustes; não um número editável no navegador.
 4. A fonte de verdade do consumo é um histórico append-only de operações; o estado atual do convidado pode ser uma projeção controlada.
-5. **Proposta condicionada a D-02:** cada grupo/destinatário que vier a ser confirmado como compartilhado poderá consumir uma unidade; `guests.party_size` conta pessoas, não convites. Esta regra não está aprovada nem pode ser ativada antes da decisão comercial.
+5. **D-02 aprovada em 23/12/2026:** a primeira geração do link pelo servidor consome uma unidade por convidado/grupo; `guests.party_size` conta pessoas, não convites. Abrir, consultar, copiar ou reutilizar o mesmo link válido não gera novo consumo. A aprovação comercial não substitui revisão técnica nem autorização de implementação.
 6. Operações de consumo e ajustes são feitas por funções server-side autorizadas. O cliente não recebe INSERT/UPDATE/DELETE direto nas tabelas de ledger.
 7. O marco comercial da liberação faseada está aprovado e descrito na seção 1B. O significado operacional de “enviado” e as demais decisões listadas na seção 11 ainda exigem fechamento antes da migration.
 
@@ -109,7 +109,7 @@ Histórico append-only de operações de compartilhamento/consumo associadas a u
 |---|---|---|
 | `id` | uuid PK | gerado no banco |
 | `tenant_id`, `event_id`, `guest_id` | uuid NOT NULL | escopo do convidado |
-| `operation` | text/enum | `share_confirmed`, `resend_requested`, `revoked` |
+| `operation` | text/enum | `link_generated`, `resend_requested`, `revoked` |
 | `idempotency_key` | text NOT NULL | chave fornecida pela operação cliente, validada no servidor |
 | `actor_user_id` | uuid nullable | usuário autenticado ou ator de serviço |
 | `related_event_id` | uuid nullable | operação anterior relacionada |
@@ -122,12 +122,12 @@ Histórico append-only de operações de compartilhamento/consumo associadas a u
 - Unicidade por escopo da chave de idempotência, por exemplo `(tenant_id, event_id, idempotency_key)`.
 - Índice `(tenant_id, event_id, guest_id, created_at)`.
 - Operações devem validar transições permitidas e acesso ativo ao evento.
-- `share_confirmed` poderá consumir uma unidade apenas após aprovação da decisão D-02; não codificar a recomendação como regra final antes disso.
-- `resend_requested` e seu efeito de quota dependem da definição final do fluxo de envio.
+- A primeira operação `link_generated` válida consome uma unidade por convidado/grupo, conforme D-02 aprovada; chamadas concorrentes e retentativas devem ser idempotentes e não duplicar o consumo.
+- `resend_requested` para o mesmo link válido não gera consumo adicional. A emissão de novo link após revogação depende de D-03/D-04/D-05.
 - `revoked` e eventual devolução de cota dependem da decisão D-03.
 - Não registrar `refund` nesse histórico de entrega: estorno financeiro e compensação de consumo são domínios distintos. Compensação de consumo permanece bloqueada até D-03/D-04.
 
-**Cuidado semântico:** o nome `share_confirmed` significa que a pessoa confirmou no painel que compartilhou/acionou o fluxo. Não significa que o WhatsApp entregou ou que o destinatário leu a mensagem.
+**Cuidado semântico:** `link_generated` registra que o servidor gerou/disponibilizou o link. Não prova que o usuário enviou a mensagem pelo WhatsApp, nem que ela foi entregue ou lida.
 
 ## 5. Estado atual do convidado
 
@@ -144,8 +144,8 @@ A tabela `guests` já guarda nome, telefone, RSVP e `party_size`. Duas opções:
 |---|---|---|
 | `client_event_context()` | retorna somente o evento/pedido autorizado do usuário | authenticated, leitura limitada |
 | `client_upsert_guest(...)` | cria/edita nome, telefone, party_size no evento autorizado | authenticated via validação de vínculo |
-| `client_confirm_share(...)` | **bloqueada até D-02**; após aprovação, valida vínculo, idempotência e cota; grava evento e projeção atomicamente | authenticated via função restrita, somente após decisão D-02 |
-| `client_request_resend(...)` | **bloqueada até D-02/D-05**; após aprovação, grava nova tentativa sem novo consumo | authenticated via validação de vínculo, somente após decisões pendentes |
+| `client_generate_invite_link(...)` | especificação permitida após D-02; implementação sujeita à revisão técnica e autorização; valida vínculo, idempotência e cota liberada; gera link e grava consumo/histórico atomicamente | authenticated via função restrita, com validação server-side de identidade e escopo |
+| `client_request_resend(...)` | reenvio do mesmo link válido não consome novamente; novo link após revogação depende de D-03/D-04/D-05 | authenticated via validação de vínculo e política de quota |
 | `staff_revoke_share(...)` | operação proposta; efeitos sobre cota e reativação bloqueados até aprovação de D-03/D-05 | papel interno autorizado, conforme matriz final |
 | `staff_compensate_invite_consumption(...)` (nome provisório) | operação bloqueada até D-03/D-04; se aprovada, compensa consumo original elegível fora do ledger de concessões | capability proposta `quota.compensate_consumption` (CAP-10); roles `owner/admin/operator` não concedem autorização implícita |
 
@@ -154,10 +154,10 @@ As funções que usarem `SECURITY DEFINER` devem ter `search_path` fixo, owner n
 ## 7. Cálculo e concorrência
 
 - `granted = SUM(invite_quota_ledger.quantity)`.
-- `consumed =` quantidade de convidados/grupos com primeira operação `share_confirmed` válida e ainda não compensada por estorno autorizado; **esta fórmula só pode ser ativada após D-02 aprovar o marco de consumo**.
+- `consumed =` quantidade de convidados/grupos com primeira operação `link_generated` válida e ainda não compensada por estorno autorizado; **a regra comercial está aprovada; a fórmula só pode ser ativada após implementação e testes técnicos autorizados**.
 - `remaining = granted - consumed`.
 - Rascunhos não entram em `consumed`.
-- Uma família com `party_size=4` representa 4 pessoas. A regra proposta de consumir 1 convite por grupo só pode ser ativada se for aprovada em D-02.
+- Uma família com `party_size=4` representa 4 pessoas. D-02 aprovada determina que o primeiro link gerado para o grupo consome uma unidade, independentemente de `party_size`.
 - A função de confirmação deve bloquear a linha estável de `invite_quota_accounts` dentro da transação antes de calcular saldo e registrar consumo. Se usar somente agregação de ledger, definir um mecanismo de lock estável por evento para evitar duas sessões consumirem a última unidade.
 - Chave de idempotência e unicidade do primeiro consumo impedem duplo clique/retentativa de criar segundo consumo.
 - Falha ao gravar auditoria deve reverter consumo e atualização de projeção.
@@ -180,7 +180,7 @@ A política atual de equipe continua tenant-scoped; o novo caminho de cliente n�
 ## 9. Decisões pendentes antes da migration
 
 1. **Marco comercial da cota:** resolvido. Sinal autoriza produção; 20 convites iniciais são liberados quando convite e painel estiverem prontos; após consumo dos 20, a equipe registra a quitação do saldo e libera o restante contratado. Modelar explicitamente as duas etapas e auditar a confirmação.
-2. **Ação que consome cota:** o contratante confirma no painel depois de acionar WhatsApp, ou o operador CELEBRAH confirma o compartilhamento? A interface deve descrever exatamente o que o sistema registra.
+2. **Marco de consumo:** D-02 aprovada — primeira geração do link pelo servidor. A interface deve dizer “link gerado/disponibilizado”, sem afirmar envio, entrega ou leitura pelo WhatsApp.
 3. **Reativação de acesso:** reativar o mesmo vínculo ou encerrar e criar novo vínculo auditável.
 4. **Correção de consumo:** definir quem pode autorizar estorno e em quais motivos/circunstâncias.
 5. **Estado de envio em `guests`:** confirmar Opção A (projeção controlada) ou B (derivado do ledger).
@@ -281,7 +281,7 @@ Para garantir que um pedido e evento não sejam combinados incorretamente, a mig
 ### Gates de implementação
 
 - `event_client_access`, snapshot contratual, `order_payment_events`, conta estável e ledger de concessões podem ser criados como fundação, com grants mínimos e policies negativas.
-- A função/consumo de convite permanece bloqueada até D-02.
+- D-02 está aprovada; a especificação de geração/consumo pode avançar. A implementação permanece condicionada à revisão técnica, idempotência, concorrência, saldo, isolamento e autorização.
 - Compensação/estorno permanece bloqueada até D-03/D-04.
 - Reativação permanece bloqueada até D-05.
 - Convite de Auth e comunicação de primeiro acesso permanecem bloqueados até D-06.
@@ -295,7 +295,7 @@ A regra D-01 da seção 1B é **aprovada e vigente**. Ela substitui qualquer for
 Os itens abaixo continuam como propostas, não decisões aprovadas:
 
 1. A Opção A da seção 5 (projeção de estado em guests) é apenas recomendação de desenho. Não criar colunas de estado de compartilhamento nem rotinas de projeção até decisão técnica registrada; o histórico append-only será a trilha de auditoria caso o fluxo seja aprovado.
-2. A unidade de consumo por destinatário/grupo e o tratamento de reenvio precisam ser aplicados conforme o registro de decisões. Não criar função, trigger, policy ou grant de consumo enquanto D-02 não estiver aprovada.
+2. A unidade de consumo por destinatário/grupo e o tratamento de reenvio precisam ser aplicados conforme o registro de decisões. Não criar/ativar função, trigger, policy ou grant de consumo antes de concluir a revisão técnica e receber autorização de implementação, apesar de D-02 já estar aprovada.
 3. Revogação, compensação de quota e reativação ficam bloqueadas até D-03, D-04 e D-05, respectivamente.
 4. A tabela de capacidades internas e seu fluxo de concessão/revogação não estão aprovados. Não inferir permissões a partir de owner, admin ou operator; manter operações financeiras, liberação de quota, ajuste e provisionamento fechadas por padrão.
 5. O primeiro acesso real do cliente permanece bloqueado até D-06, verificação de identidade, configuração segura do Auth e revisão do alerta de proteção contra senhas vazadas.
@@ -368,7 +368,7 @@ Invariantes:
 - falha em qualquer gravação obrigatória reverte a transação inteira;
 - projeções da conta reconciliam com ledger e histórico de consumo; não são fonte contábil independente.
 
-O consumo permanece em histórico próprio de compartilhamento e segue bloqueado até aprovação de D-02. Revogação, compensação e reativação seguem bloqueadas por D-03/D-04/D-05. Auth e provisionamento real seguem bloqueados por D-06 e governança de capabilities.
+O consumo permanece em histórico próprio de geração de link; D-02 está aprovada, mas a ativação segue condicionada à revisão técnica e autorização. Revogação, compensação e reativação seguem bloqueadas por D-03/D-04/D-05. Auth e provisionamento real seguem bloqueados por D-06 e governança de capabilities.
 
 ### 12.5 Testes negativos adicionais obrigatórios
 
