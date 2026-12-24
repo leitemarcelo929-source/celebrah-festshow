@@ -134,6 +134,15 @@ Todos os casos abaixo são **propostos, pendentes de implementação e execuçã
 | RECON-01 | Reconciliação completa | Projeções iguais às fontes históricas | QA |
 | RECON-02 | Divergência ou saldo negativo | Bloqueia nova operação mutável e gera alerta auditável | QA |
 
+| COMP-01 | Compensar um link_generated individual ou familiar/grupo | Uma unidade exata; party_size não altera quantidade | D-03/D-04 |
+| COMP-02 | Tentar compensar 0,5 ou mais de 1 unidade do mesmo consumo | Rejeição por constraint/validação | D-03/D-04 |
+| COMP-03 | Compensar dois convidados distintos do mesmo evento | Dois eventos de compensação independentes, se autorizados | D-03/D-04 |
+| COMP-04 | Repetir compensação da mesma origem com outra chave | Rejeição pela unicidade da origem | D-03/D-04 |
+| COMP-05 | Reverter compensação autorizada | Novo evento referencia a compensação original; histórico não é apagado | D-03/D-04 |
+| COMP-06 | Reverter a mesma compensação duas vezes | Segunda reversão rejeitada/idempotente | D-03/D-04 |
+| COMP-07 | Compensação sem capability, motivo ou vínculo de evento | Operação negada, sem alteração de saldo | D-03/D-04 |
+| COMP-08 | Compensação concorrente e geração de link no mesmo evento | Lock serializa operações; consumo líquido nunca fica negativo | D-02 + D-03/D-04 |
+
 **Gates preservados:** LEDGER-04 a LEDGER-10 dependem de D-03/D-04. Nenhum cenário autoriza compensação ou ajuste de quota. A unidade é indivisível; a decisão comercial define se e quando é permitido compensar um subconjunto de convites.
 
 
