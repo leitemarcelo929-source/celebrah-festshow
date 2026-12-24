@@ -56,7 +56,7 @@ O modelo diz que cada lançamento do ledger mantém referência ao snapshot, mas
 **Correção proposta:**
 - adicionar `quota_contract_id NOT NULL` nas concessões que liberam quantidade contratada;
 - FK composta que valide tenant, evento e snapshot/pedido;
-- separar referência de compensação: compensação deve apontar para o lançamento original, com motivo e autorização;
+- separar compensação de concessão: se D-03/D-04 autorizarem, a compensação aponta para o evento original `link_generated`, em entidade append-only própria, com motivo e capability verificados;
 - não usar um único campo polimórfico para representar snapshot, pedido, lançamento e evento financeiro sem tipo e FK verificável.
 
 A tranche inicial de 20 deve apontar para o snapshot inicial. A liberação dos 100 restantes deve apontar para o mesmo snapshot. Cada adicional deve apontar somente para seu próprio snapshot.
@@ -93,7 +93,7 @@ Consumo deve continuar em histórico próprio de operações de compartilhamento
 
 ### QTA-06 — Compensação e estorno continuam bloqueados (decisão pendente)
 
-Não implementar devolução automática de cota em revogação, reenvio ou estorno enquanto D-03/D-04/D-05 não estiverem aprovadas. Preservar o consumo original e registrar eventual compensação como novo lançamento auditável somente após autorização comercial e técnica.
+Não implementar devolução automática de cota em revogação, reenvio ou estorno enquanto D-03/D-04/D-05 não estiverem aprovadas. Preservar o consumo original e, se houver autorização comercial/técnica, registrar compensação/reversão em `invite_consumption_compensation_events`, fora do ledger de concessões.
 
 ## 4. Matriz mínima de testes antes da migration
 
