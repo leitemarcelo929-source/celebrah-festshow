@@ -60,6 +60,14 @@ Esta revisão cruza o modelo físico, a análise de lacunas do schema, o desenho
 
 **Estado:** INT-04 está **tecnicamente especificado em documentação**, sujeito à validação contra o schema real e a testes locais. D-03/D-04 e governança de capability continuam bloqueando qualquer implementação/ativação de compensação. Não houve migration nem alteração de banco.
 
+
+**Compatibilidade com o schema versionado — inspeção documental das migrations:**
+- `guests` já possui `UNIQUE (tenant_id, event_id, id)` e `party_size > 0`; isso permite FK composta para o histórico de geração e confirma que o tamanho do grupo é atributo de pessoas, não de unidades de quota.
+- `invite_delivery_events` e `invite_consumption_compensation_events` ainda não existem nas migrations versionadas. São entidades propostas, não tabelas ativas.
+- A nova tabela `invite_delivery_events` deve declarar `UNIQUE (tenant_id, event_id, id)` e índice único parcial para a primeira operação `link_generated`; a tabela de compensação deve declarar a mesma chave composta para permitir FKs tipadas e escopo consistente.
+- `orders` tem `UNIQUE (tenant_id, id)`; a migration de integridade existente acrescenta `UNIQUE (tenant_id, id, client_id)`, não `(tenant_id, id, event_id)`. Portanto, o vínculo composto de snapshot pedido/evento continua sendo gate INT-01 separado e não deve ser presumido resolvido por INT-04.
+- Esta inspeção é do código SQL versionado. Não comprova aplicação em banco remoto nem cria um projeto Supabase para a CELEBRAH.
+
 ### INT-05 — Idempotência de eventos financeiros
 
 **Risco:** uma chave idempotente única por pedido e marco pode impedir duplicação do mesmo estágio, mas precisa cobrir correções, múltiplas parcelas e referências a eventos anteriores sem sobrescrever a história.
