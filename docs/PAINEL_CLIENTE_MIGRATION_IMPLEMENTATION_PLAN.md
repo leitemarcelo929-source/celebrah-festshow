@@ -2,7 +2,7 @@
 
 **Status:** plano técnico de execução; não é migration SQL, não aprova decisões comerciais pendentes e não autoriza alterações remotas.  
 **Branch alvo:** `feature/painel-cliente-mvp`  
-**Base de schema verificada:** sete migrations existentes; PostgreSQL 17; nenhum objeto backend do contratante encontrado no projeto remoto na inspeção read-only de 22/12/2026.
+**Base de schema verificada:** oito migrations versionadas na branch; PostgreSQL 17 configurado em `supabase/config.toml`; nenhum objeto backend do contratante encontrado no projeto remoto na inspeção read-only de 22/12/2026.
 
 ## 1. Resultado desta preparação
 
