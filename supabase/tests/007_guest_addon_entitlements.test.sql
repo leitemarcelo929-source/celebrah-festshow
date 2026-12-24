@@ -112,7 +112,7 @@ select lives_ok(
       '22222222-2222-4222-8222-222222222222',
       '55555555-5555-4555-8555-555555555555', 100)$$,
   'contratante pode solicitar bloco adicional de 100');
-select is((select calculated_price_cents from addon_100), 16000,
+select is((select calculated_price_cents from addon_100), 14000,
   'bloco de 100 aplica desconto de 30%');
 select lives_ok(
   $$create temporary table addon_500 on commit drop as
@@ -182,7 +182,7 @@ select throws_ok(
     '55555555-5555-4555-8555-555555555555',
     'Convidado 151', null, null)$$,
   'P0001', 'guest_limit_reached',
-  '151º convidado é bloqueado até ativação de outro adicional');
+  '151º convidado é bloqueado sem novo adicional');
 
 select * from finish();
 rollback;
