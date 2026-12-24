@@ -73,7 +73,7 @@ Todos os testes abaixo estão **pendentes de implementação e execução**. Os 
 
 ## 4. Pontos técnicos que precisam ser fechados antes da migration
 
-1. **Identidade do consumo:** definir a chave natural que representa o primeiro consumo por evento e convidado/grupo. Uma chave idempotente por requisição não substitui a unicidade do consumo inicial.
+1. **Identidade do consumo:** definir a chave natural que representa o primeiro evento de geração do link por evento e convidado/grupo. Uma chave idempotente por requisição não substitui a unicidade do consumo inicial.
 2. **Referência de compensação:** abandonar referência polimórfica ambígua. A implementação futura deve usar relação tipada para o evento de consumo/lançamento original e garantir uma única compensação elegível por origem, salvo política expressa de compensação parcial.
 3. **Semântica do ledger:** distinguir concessão, consumo, compensação e eventual reversão de compensação. Não usar `refund` como tipo genérico sem regra de sinal e referência.
 4. **Concorrência:** bloquear a conta estável por evento antes de recalcular saldo e registrar operação; histórico, ledger, projeção e auditoria na mesma transação.
