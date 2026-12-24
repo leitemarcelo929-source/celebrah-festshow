@@ -117,7 +117,7 @@ Não implementar devolução automática de cota em revogação, reenvio ou esto
 
 ## 5. Decisões comerciais que permanecem bloqueadoras
 
-- D-02: marco exato que consome uma unidade e quem confirma a ação.
+- D-02: resolvida em 23/12/2026 — a primeira geração do link pelo servidor consome uma unidade por convidado/grupo; reuso do mesmo link válido não consome novamente.
 - D-03/D-04: revogação, estorno e compensação de quota.
 - D-05: reativação e semântica de reenvio.
 - D-06: Auth, onboarding e provisionamento real.
@@ -130,7 +130,7 @@ Essas pendências não impedem documentar o modelo nem preparar testes de integr
 Antes de criar migration:
 1. incorporar as constraints e FKs propostas neste documento ao modelo físico;
 2. consolidar os nomes e a cardinalidade das tabelas de snapshot, pagamento, conta e ledger;
-3. fechar as decisões comerciais que bloqueiam consumo e compensação;
+3. aplicar D-02 aprovada na especificação técnica do consumo; fechar D-03/D-04/D-05 que bloqueiam compensação e reativação;
 4. obter checkout local e ambiente Supabase CLI + Docker;
 5. gerar migration somente pela Supabase CLI em banco local descartável;
 6. executar pgTAP, testes negativos, idempotência e concorrência;
