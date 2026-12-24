@@ -28,9 +28,9 @@ A autorização do cliente precisa ser independente e limitada ao par pedido/eve
 
 1. **Acesso do contratante:** não existe tabela de vínculo `auth.uid() ↔ order_id/event_id`, com estado ativo/suspenso e escopo restrito.
 2. **Cota comercial:** não existe snapshot estruturado por pedido nem ledger de concessões efetivamente liberadas. O ledger futuro deve registrar 20 após prontidão e, depois, os 100 restantes do pedido inicial após quitação; cada pedido adicional libera somente sua quantidade após quitação própria.
-3. **Consumo:** `guests` não possui estado de envio. Não é seguro inferir consumo pelo RSVP, data de criação ou existência do registro.
-4. **Idempotência e concorrência:** não existe operação transacional para consumir cota e gravar o histórico em conjunto.
-5. **Auditoria de envio:** `activity_logs` é genérico e não define unicidade/idempotência nem a relação explícita entre envio, reenvio, revogação e eventual estorno.
+3. **Geração/consumo do link:** `guests` não possui estado/histórico de geração. D-02 aprovada define que a primeira geração do link pelo servidor consome uma unidade por convidado/grupo; não é seguro inferir consumo pelo RSVP, data de criação ou existência do registro.
+4. **Idempotência e concorrência:** não existe operação transacional para gerar o link, consumir uma unidade e gravar o histórico em conjunto.
+5. **Auditoria de geração/compartilhamento:** `activity_logs` é genérico e não define unicidade/idempotência nem a relação explícita entre geração do link, reuso, reenvio, revogação e eventual compensação.
 6. **Pedido/evento:** `orders.event_id` é opcional; o processo de provisionamento precisa validar que o pedido confirmado está associado ao evento correto antes de conceder cota.
 7. **Quantidade contratada:** `order_items` guarda nome/preço snapshot, mas não um entitlement confiável de convites. A cota deve ser criada por operação interna a partir de pedido confirmado e regra comercial versionada, não inferida do texto livre do item.
 8. **Snapshot estruturado da quota:** ainda não existe uma linha imutável por pedido/evento com `base_quantity`, `welcome_gift_quantity`, `additional_quantity`, `contracted_total` e versão da regra comercial. Sem isso, o backend não tem fonte confiável para calcular o saldo contratado.
@@ -44,14 +44,14 @@ Não criar tabelas duplicadas para clientes, eventos ou pedidos. Avaliar as segu
 - **Snapshot da quota contratada:** registro imutável por pedido/evento com os componentes comerciais estruturados e a versão da regra; não interpretar `item_name_snapshot`.
 - **Conta agregadora:** uma linha estável por evento para serialização e projeções; não possui `order_id`.
 - **Concessões de cota:** ledger append-only somente das quantidades efetivamente liberadas (20 iniciais e 100 restantes do pedido inicial após quitação; pedidos adicionais somente após quitação de cada pedido), com pedido/evento, tipo, quantidade positiva, origem, ator, referência comercial e eventual compensação autorizada.
-- **Eventos de consumo/entrega:** registros append-only com convidado, evento, tipo de operação, chave de idempotência, ator, timestamp, motivo e referência a evento anterior quando for reenvio/revogação/estorno.
+- **Eventos de geração/consumo:** registros append-only com convidado, evento, operação (`link_generated`, reenvio/revogação), chave de idempotência, ator, timestamp, motivo e referência a evento anterior quando aplicável. `link_generated` não prova envio/entrega pelo WhatsApp.
 - **Projeção do estado atual:** adicionar estado atual em `guests` ou manter projeção derivada, conforme a estratégia escolhida. A fonte auditável deve continuar sendo o histórico de eventos.
 
 A decisão entre estado materializado em `guests` e estado derivado do ledger precisa considerar simplicidade, consistência e custo de consulta. Não duplicar a mesma verdade em duas tabelas sem definir claramente qual é a fonte de verdade.
 
 ## 5. Regras SQL e de autorização necessárias
 
-- Restringir a função de confirmação de envio a uma operação server-side específica; o cliente não deve receber permissão para inserir/atualizar ledger.
+- Restringir a geração do link e o consumo inicial a uma operação server-side específica; o cliente não deve receber permissão para inserir/atualizar ledger.
 - Fazer validação do vínculo do usuário com o pedido/evento dentro da própria função, sem confiar em `tenant_id`, `event_id`, `order_id`, role ou saldo enviados pelo navegador.
 - Serializar consumo por entitlement (bloqueio de linha ou mecanismo equivalente) e garantir idempotência por constraint única.
 - Garantir FK composta para impedir mistura de tenant, pedido, evento e convidado.
