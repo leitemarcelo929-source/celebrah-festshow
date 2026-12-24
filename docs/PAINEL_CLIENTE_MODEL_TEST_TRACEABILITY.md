@@ -92,7 +92,7 @@ A decisão comercial D-02 foi aprovada expressamente: **a unidade é consumida n
 
 1. **DB-02:** não fixar “pedido confirmado” como sinônimo de `paid` até a regra comercial de sinal/parcelamento ser aprovada.
 2. **DB-07 / E2E-08:** testar a primeira geração do link no servidor como marco do consumo. A saída para WhatsApp não é prova de envio/entrega; abrir, cancelar, copiar ou reenviar o mesmo link não altera o consumo já registrado.
-3. **DB-14:** estorno deve ser uma entrada compensatória no ledger e uma referência ao consumo original; não apagar ou editar a linha original.
+3. **DB-14:** compensação de consumo deve ser evento append-only em `invite_consumption_compensation_events`, com FK tipada para o `link_generated` original; não inserir no ledger de concessões nem apagar/editar o consumo original.
 4. **DB-15:** simular falha por mecanismo de teste controlado na transação. Não inserir um gatilho de falha permanente no schema de produção.
 5. **DB-17:** cobrir dois eventos do mesmo tenant com contratantes diferentes; teste multi-tenant atual não prova isolamento dentro do mesmo tenant.
 6. **CON-01:** a operação concorrente deve executar em conexões independentes. pgTAP sequencial não é evidência suficiente.
@@ -103,7 +103,7 @@ A decisão comercial D-02 foi aprovada expressamente: **a unidade é consumida n
 
 - **Lock de concorrência:** o modelo deve incluir uma linha estável de entitlement/saldo por pedido-evento, ou definir lock transacional por chave. Fazer apenas `SUM(ledger)` sem lock estável permite corrida entre sessões.
 - **Consumo único por convidado:** além da idempotência da requisição, precisa haver regra/constraint que impeça um segundo evento `link_generated` de consumir novamente para o mesmo convidado. Reenvios ficam em eventos distintos sem novo consumo.
-- **Estorno:** definir se o estorno compensa um consumo específico ou apenas ajusta saldo. Recomendação: referência obrigatória ao consumo original, com unicidade para impedir estorno duplicado.
+- **Compensação de consumo:** D-02 estabelece uma unidade indivisível por convidado/grupo. Se D-03/D-04 autorizarem compensação, cada evento deve referenciar um único `link_generated`, com `quantity = 1`, unicidade por origem e reversão como novo evento tipado. Não confundir com estorno financeiro.
 - **Acesso:** definir se um usuário pode administrar mais de um evento/pedido e se mais de um usuário pode administrar o mesmo evento; o modelo permite ambos, mas o provisionamento deve autorizar explicitamente.
 - **Projeção:** se `guests.delivery_status` for mantido, somente funções privilegiadas devem atualizá-lo; o ledger/histórico permanece a trilha auditável.
 - **Exclusão:** convidado com histórico de compartilhamento não deve ser apagado fisicamente; usar arquivamento/soft delete e preservar referências.
