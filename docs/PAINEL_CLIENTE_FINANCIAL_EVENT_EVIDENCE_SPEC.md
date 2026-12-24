@@ -116,7 +116,7 @@ Se o pedido inicial seguir o padrão de 100 contratados +20 de brinde, os 20 ini
 
 Se qualquer etapa falhar — inclusive ledger, auditoria, constraint ou atualização de projeção — toda a transação deve sofrer rollback. Não deixar evento de quitação sem o efeito de quota correspondente, nem quota liberada sem o evento financeiro válido.
 
-**Gate preservado:** a pré-condição comercial de consumo integral dos 20 iniciais permanece subordinada a D-02 e ao desenho técnico aprovado. Enquanto D-02 não estiver resolvida e implementada, a confirmação/liberação final não pode ser ativada.
+**Gate preservado:** D-02 foi aprovada comercialmente em 23/12/2026: o consumo ocorre na primeira geração do link pelo servidor, uma unidade por convite individual ou familiar/grupo. A pré-condição de consumo integral dos 20 iniciais depende, porém, da implementação dessa operação, com idempotência, concorrência, validação de quota e testes E2E aprovados. Enquanto a operação não estiver implementada, testada e autorizada, a confirmação/liberação final não pode ser ativada.
 
 ## 6. Idempotência e concorrência
 
@@ -192,7 +192,7 @@ Antes de qualquer implementação:
 1. aprovar a governança de capabilities, inclusive quem recebe CAP-08, substituição e eventual dupla aprovação;
 2. validar o esquema físico e nomes/tipos de campos contra o schema real;
 3. definir critérios comerciais para valor esperado, pagamento parcial/divergência e referência mínima;
-4. fechar D-02 e demais decisões que bloqueiam a ativação da liberação final;
+4. validar a implementação técnica de D-02 e fechar as demais decisões que bloqueiam a ativação da liberação final;
 5. decidir formalmente se cancelamento/reembolso permanecerá fora do MVP ou terá política própria;
 6. criar migrations apenas em banco local descartável, com Supabase CLI disponível;
 7. testar RLS, grants, idempotência, concorrência, rollback e trilha de auditoria;
