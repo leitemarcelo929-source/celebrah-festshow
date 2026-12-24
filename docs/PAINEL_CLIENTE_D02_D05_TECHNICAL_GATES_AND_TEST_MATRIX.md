@@ -6,7 +6,7 @@
 
 ## 1. Objetivo
 
-Traduzir as propostas de D-02 a D-05 em invariantes técnicos e testes que deverão existir antes da ativação. A matriz abaixo não transforma as recomendações em decisões aprovadas.
+Traduzir as propostas de D-02 a D-05 em invariantes técnicos e testes que deverão existir antes da ativação. D-02 está aprovada comercialmente; as recomendações relativas a D-03, D-04 e D-05 não equivalem a aprovação.
 
 Referências:
 - `docs/PAINEL_CLIENTE_DECISOES_D02_D05_PROPOSTAS.md`
@@ -33,7 +33,7 @@ D-02 foi aprovada em 23/12/2026: a unidade é consumida na primeira geração do
 
 ### 2.3 Grupo/família e pessoas
 
-A regra comercial de convite por grupo/destinatário e a contagem de pessoas em `party_size` precisam ser apresentadas separadamente. Se D-02 aprovar um consumo por grupo, o teste deve provar que `party_size=4` consome uma unidade, não quatro. Até aprovação, isso é somente hipótese técnica.
+A regra comercial de convite por grupo/destinatário e a contagem de pessoas em `party_size` precisam ser apresentadas separadamente. D-02 determina um consumo por grupo/destinatário; o teste deve provar que `party_size=4` consome uma unidade, não quatro.
 
 ## 3. Matriz de invariantes e testes
 
@@ -98,12 +98,12 @@ Todos os testes abaixo estão **pendentes de implementação e execução**. Os 
 
 ## 6. Próxima sequência segura
 
-1. Harmonizar a terminologia dos documentos para que D-05 signifique reativação de convite, e não reativação do acesso ao painel.
+1. Concluir a harmonização documental entre geração do link, reenvio e revogação, preservando a distinção entre convite e acesso ao painel.
 2. Revisar o ledger para tornar compensações tipadas, referenciadas e não duplicáveis, sem ativar a operação.
-3. Acrescentar os testes pendentes à rastreabilidade do QA.
-4. Somente depois das decisões e da governança aprovadas, obter checkout local + Supabase CLI + Docker e preparar migration em banco local descartável.
+3. Implementar e executar os 12 cenários D-02 e demais testes pendentes em ambiente local descartável, após autorização específica.
+4. Somente depois das decisões restantes e da governança aprovadas, preparar migrations em banco local descartável.
 
-**Este documento não aprova D-02, D-03, D-04 ou D-05 e não autoriza qualquer alteração de banco, concessão de permissão, Auth, deploy, publicação ou merge.**
+**D-02 está aprovada comercialmente; este documento não aprova D-03, D-04 ou D-05 e não autoriza alteração de banco, concessão de permissão, Auth, deploy, publicação ou merge.**
 
 
 ## 7. Matriz complementar — ledger, compensação, idempotência e reconciliação (22/12/2026)
