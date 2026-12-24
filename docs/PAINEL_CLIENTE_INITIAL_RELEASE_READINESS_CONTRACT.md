@@ -101,7 +101,7 @@ Este contrato não aprova a governança de capabilities nem autoriza implementa�
 - validação das FKs, constraints, RLS, grants e funções contra o schema real;
 - ambiente Supabase local descartável e testes automatizados/concorrentes.
 
-D-02 a D-06 continuam pendentes nos respectivos escopos. O consumo/compartilhamento não é criado nem ativado por este contrato. Nenhuma migration, alteração remota, Auth, grant, policy, função, deploy ou merge é autorizado por este documento.
+D-02 está aprovada comercialmente em 23/12/2026, mas o consumo/compartilhamento não é criado nem ativado por este contrato. D-03 a D-06 continuam pendentes nos respectivos escopos. Nenhuma migration, alteração remota, Auth, grant, policy, função, deploy ou merge é autorizado por este documento.
 
 
 ## 8. Modelo lógico proposto para evidências persistidas — 22/12/2026
