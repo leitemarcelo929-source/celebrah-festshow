@@ -1,7 +1,7 @@
 # Painel do Cliente — gates técnicos e matriz de testes D-02 a D-05
 
 **Data:** 22/12/2026  
-**etatus:** revisão e preparação de QA; não é decisão comercial, migration ou autorização de runtime.  
+**Status:** revisão e preparação de QA; não é decisão comercial, migration ou autorização de runtime.  
 **Branch:** `feature/painel-cliente-mvp`
 
 ## 1. Objetivo
