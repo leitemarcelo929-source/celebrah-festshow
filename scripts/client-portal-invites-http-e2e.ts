@@ -257,6 +257,12 @@ try {
   check(blocked121.status === 409 && blocked121.payload.error === "guest_limit_reached",
     "API bloqueia o convidado 121 antes da contratação adicional");
 
+  const obsoleteBlock20 = await invoke("client-portal-guests", client.accessToken, {
+    action: "request_addon", eventId: eventInsert.data.id, blockSize: 20,
+  });
+  check(obsoleteBlock20.status === 400 && obsoleteBlock20.payload.error === "invalid_guest_addon_size",
+    "API rejeita o bloco antigo de 20 convidados");
+
   const request30 = await invoke("client-portal-guests", client.accessToken, {
     action: "request_addon", eventId: eventInsert.data.id, blockSize: 30,
   });
