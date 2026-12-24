@@ -80,7 +80,7 @@ Não tratar `orders.status = 'paid'` isoladamente como prova suficiente de quita
 A conta por evento é corretamente proposta como ponto estável de lock, enquanto o ledger é fonte contábil de concessões. Falta transformar a reconciliação em invariantes testáveis.
 
 **Invariantes obrigatórios:**
-1. `released_total = SUM(ledger grants) - SUM(valid reversals)`, conforme a semântica final de compensação.
+1. `released_total = SUM(invite_quota_ledger grants)`; compensação/reversão nunca altera concessões liberadas.
 2. Nenhuma liberação de pedido pode exceder a quantidade elegível ainda não liberada do snapshot.
 3. A soma das liberações de todos os pedidos não pode exceder a soma dos snapshots válidos do evento.
 4. O brinde de 20 pode existir uma única vez por evento e só pode ser liberado uma vez.
@@ -88,6 +88,8 @@ A conta por evento é corretamente proposta como ponto estável de lock, enquant
 6. A conta de quota é bloqueada antes de qualquer operação concorrente que conceda ou consuma saldo.
 7. Falha em qualquer etapa reverte evento financeiro, lançamento, projeção e auditoria na mesma transação.
 8. Repetição idempotente equivalente retorna o resultado anterior sem novo lançamento.
+9. `net_consumed_total = COUNT(valid link_generated) - COUNT(valid compensation) + COUNT(valid compensation_reversal)`, com cada evento representando uma unidade indivisível e referências únicas.
+10. `available_to_send = released_total - net_consumed_total`; o resultado nunca pode ser negativo.
 
 Consumo deve continuar em histórico próprio de operações de compartilhamento, sem misturar concessões e consumos na mesma semântica de ledger.
 
