@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import ClientGuestManager from "./ClientGuestManager";
 
 const entitlement = {
-  base_limit: 120, additional_limit: 0, total_limit: 120,
+  base_limit: 100, bonus_limit: 20, additional_limit: 0, total_limit: 120,
   registered_guests: 1, remaining_guests: 119, base_price_cents: 20000,
   price_30_cents: 6000, price_50_cents: 8500, price_100_cents: 14000,
   pending_addons: 0,
