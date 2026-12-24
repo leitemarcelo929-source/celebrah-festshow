@@ -191,13 +191,15 @@ Definir prazo padrão por nível de risco, periodicidade de revisão, tratamento
 
 **Referência:** `docs/PAINEL_CLIENTE_QA_AND_CAPABILITY_GOVERNANCE_PROPOSAL.md`, `docs/INTERNAL_CAPABILITY_CATALOG_GOVERNANCE.md` e `docs/INTERNAL_CAPABILITY_GRANT_LIFECYCLE.md`.
 
-## 7. Propostas estruturadas para D-02 a D-05 — 22/12/2026
+## 7. Registro histórico das propostas estruturadas para D-02 a D-05 — 22/12/2026
+
+**Nota de precedência:** esta seção registra o estado das propostas em 22/12/2026. A indicação de D-02 como pendente foi superada pela aprovação expressa de 23/12/2026 registrada no início deste documento e no comentário do PR #21. D-03, D-04 e D-05 continuam pendentes.
 
 Foi criado `docs/PAINEL_CLIENTE_DECISOES_D02_D05_PROPOSTAS.md` para comparar alternativas, recomendar uma opção e explicitar dependências e impactos. O documento é material de deliberação: **não aprova nenhuma decisão**.
 
 | Decisão | Recomendação documentada | Estado |
 |---|---|---|
-| D-02 | Confirmação explícita do usuário após abrir o WhatsApp; não afirmar entrega técnica | PENDENTE DE APROVAÇÃO |
+| D-02 | Confirmação explícita do usuário após abrir o WhatsApp; não afirmar entrega técnica | **SUPERADO pela aprovação de 23/12/2026** |
 | D-03 | Sem devolução automática; compensação excepcional auditada em erro CELEBRAH comprovado | PENDENTE DE APROVAÇÃO |
 | D-04 | Capability granular de compensação, sem privilégio automático por cargo | PENDENTE DE APROVAÇÃO |
 | D-05 | Sem reativação direta no MVP; novo registro vinculado e regra de quota explícita | PENDENTE DE APROVAÇÃO |
@@ -210,7 +212,7 @@ Ordem de deliberação sugerida: D-02; D-03 e D-04 em conjunto; D-05 por último
 - Identificada e corrigida documentalmente a ambiguidade: D-05 trata da reativação de convite revogado, não da reativação do vínculo de acesso do contratante.
 - Preparados 26 cenários de QA (D02-01..09, D03-01..06, D04-01..05, D05-01..06), todos pendentes de implementação e execução.
 - INT-04 (semântica de compensação no ledger) permanece aberto: referência tipada, limite por consumo elegível e prevenção de compensação duplicada precisam de fechamento técnico.
-- D-02 a D-05 continuam pendentes de aprovação. Nenhuma implementação de consumo, compensação, revogação com efeito de quota ou reativação foi autorizada.
+- Na data deste registro (22/12), D-02 a D-05 aguardavam aprovação. D-02 foi aprovada em 23/12/2026; D-03/D-04/D-05 continuam pendentes. Nenhuma implementação de consumo, compensação, revogação com efeito de quota ou reativação foi autorizada.
 
 
 ## 9. Revisão do ledger, compensações e idempotência — 22/12/2026
@@ -277,7 +279,7 @@ A inspeção da migration `20261220170000_production_tasks.sql` confirmou que `p
 
 Foram adicionados 20 cenários PRODFLOW-01..20 ao `docs/QA_PLAN.md`; todos estão pendentes de implementação e execução. Os estados de pedido, pagamento, produção, artefato, QA, quota e entrega devem permanecer separados.
 
-**Estado:** especificação de processo e diagnóstico documental. Não houve alteração de migration, RPC, RLS, grant, banco remoto ou interface. Nenhuma nova regra comercial foi aprovada. D-02..D-10 e demais decisões pendentes continuam pendentes.
+**Estado no momento do diagnóstico:** especificação de processo e diagnóstico documental. Não houve alteração de migration, RPC, RLS, grant, banco remoto ou interface. Naquela data, D-02..D-10 eram tratadas como pendentes. A aprovação posterior de D-02 em 23/12/2026 supersede essa parte do registro; D-03..D-10 continuam pendentes.
 
 
 ## 13. Integridade pedido–evento–cliente — decisão aprovada (22/12/2026)
@@ -295,4 +297,4 @@ O responsável da CELEBRAH aprovou as quatro regras para a integridade comercial
 
 **Bloqueio de execução:** não há checkout local, Docker ou Supabase CLI disponíveis no ambiente de trabalho desta sessão. O runner de CI demonstrou que consegue executar migrations existentes, mas não substitui a criação revisada da migration. A implementação só deve prosseguir em ambiente local descartável com CLI/Docker, seguida de CI no commit exato.
 
-A aprovação dessas quatro regras não resolve D-02 a D-10, não aprova o modelo completo de quota, não autoriza correção automática de dados, nem autoriza alteração de banco remoto, deploy ou merge. Divergências encontradas em dados existentes devem ser reportadas para decisão humana.
+A aprovação dessas quatro regras não resolve D-03 a D-10 nem aprova o modelo completo de quota; a decisão D-02 aprovada separadamente em 23/12/2026 também não autoriza correção automática de dados ou alteração de banco remoto, deploy ou merge. Divergências encontradas em dados existentes devem ser reportadas para decisão humana.
