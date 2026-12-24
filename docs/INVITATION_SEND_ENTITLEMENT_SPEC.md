@@ -34,8 +34,8 @@ Esses valores são apenas exemplos matemáticos. Os preços-base reais dos pacot
 
 - Pacote inicial: 100 + 20 bônus = 120.
 - Inicial + adicional de 30: 150.
-- Inicial + adicional de 50: 200.
-- Inicial + adicional de 100: 250.
+- Inicial + adicional de 50: 170.
+- Inicial + adicional de 100: 220.
 - Contratações adicionais posteriores somam suas quantidades ao limite anterior.
 
 O portal deve apresentar o limite vigente e a quantidade já cadastrada. O limite inicial é 120 (100 incluídos +20 bônus CELEBRAH). Ao atingir o limite, deve permitir contratar +30, +50, +100 ou informar qualquer quantidade acima de 100, mantendo 30% de desconto nesta última faixa. Não deve permitir cadastro excedente até que a contratação adicional esteja registrada e ativada pela equipe.
@@ -74,7 +74,7 @@ O portal deve apresentar o limite vigente e a quantidade já cadastrada. O limit
 
 - Pacote inicial permite exatamente 120 registros ativos (100 +20 bônus).
 - Tentativa de cadastrar o 121º sem adicional é bloqueada.
-- Adicional de 20 libera exatamente até 150.
+- Adicional de 30 libera exatamente até 150.
 - Adicional de 50 libera exatamente até 170.
 - Adicional de 100 libera exatamente até 220.
 - Quantidade personalizada de 500, após as contratações anteriores, soma +500 ao limite vigente.
