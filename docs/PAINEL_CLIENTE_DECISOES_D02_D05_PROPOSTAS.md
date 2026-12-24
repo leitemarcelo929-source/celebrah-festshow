@@ -109,9 +109,9 @@ A proposta não permite contornar o bloqueio dos 20 iniciais nem liberar envio s
 
 ## 6. Dependências e ordem de decisão
 
-1. **D-02 primeiro:** sem marco de consumo, não há como implementar compartilhamento, bloqueio após os 20 ou testes de saldo.
-2. **D-03 e D-04 em conjunto:** política de devolução e autoridade para compensar formam um único controle comercial/financeiro.
-3. **D-05 depois:** a reativação depende de saber se o consumo permanece, se existe compensação e quem pode autorizá-la.
+1. **D-02 — concluída comercialmente:** aprovada em 23/12/2026; o marco é a primeira geração do link pelo servidor, com consumo único por convidado/grupo e idempotência. Especificação e testes podem avançar; implementação depende de revisão técnica e autorização.
+2. **D-03 e D-04 em conjunto:** política de devolução e autoridade para compensar formam um único controle comercial/financeiro; continuam pendentes.
+3. **D-05 depois:** a reemissão após revogação depende de saber se o consumo permanece, se existe compensação e quem pode autorizá-la; continua pendente.
 
 ## 7. O que continua bloqueado mesmo após estas propostas
 
