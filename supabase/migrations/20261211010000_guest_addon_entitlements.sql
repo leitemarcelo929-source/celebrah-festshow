@@ -11,7 +11,7 @@ create table private.event_guest_entitlements (
   event_id uuid not null,
   base_order_id uuid not null,
   base_order_item_id uuid not null,
-  base_guest_limit integer not null default 150 check (base_guest_limit = 150),
+  base_guest_limit integer not null default 120 check (base_guest_limit = 120),
   base_price_snapshot_cents integer not null check (base_price_snapshot_cents >= 0),
   currency char(3) not null default 'BRL' check (currency = 'BRL'),
   created_at timestamptz not null default now(),
@@ -26,7 +26,7 @@ create table private.event_guest_addons (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null,
   event_id uuid not null,
-  block_size integer not null check (block_size in (20, 50, 100) or block_size > 100),
+  block_size integer not null check (block_size in (30, 50, 100) or block_size > 100),
   discount_percent integer not null check (discount_percent in (0, 15, 30)),
   base_price_snapshot_cents integer not null check (base_price_snapshot_cents > 0),
   calculated_price_cents integer not null check (calculated_price_cents >= 0),
@@ -40,7 +40,7 @@ create table private.event_guest_addons (
   foreign key (tenant_id, event_id)
     references private.event_guest_entitlements(tenant_id, event_id) on delete cascade,
   check (
-    (block_size = 20 and discount_percent = 0) or
+    (block_size = 30 and discount_percent = 0) or
     (block_size = 50 and discount_percent = 15) or
     (block_size >= 100 and discount_percent = 30)
   ),
@@ -149,7 +149,7 @@ returns table(
   registered_guests bigint,
   remaining_guests bigint,
   base_price_cents integer,
-  price_20_cents bigint,
+  price_30_cents bigint,
   price_50_cents bigint,
   price_100_cents bigint,
   pending_addons integer
@@ -205,7 +205,7 @@ begin
     v_registered,
     greatest(v_base_limit + v_additional - v_registered, 0),
     v_base_price,
-    case when v_base_price > 0 then round(v_base_price::numeric * 20 / 100)::bigint else null end,
+    case when v_base_price > 0 then round(v_base_price::numeric * 30 / 100)::bigint else null end,
     case when v_base_price > 0 then round(v_base_price::numeric * 50 * 85 / 10000)::bigint else null end,
     case when v_base_price > 0 then round(v_base_price::numeric * 100 * 70 / 10000)::bigint else null end,
     v_pending;
@@ -263,7 +263,7 @@ begin
   from private.event_guest_addons a
   where a.tenant_id=v_tenant_id and a.event_id=p_event_id and a.status='active';
 
-  v_current_limit := 150 + v_active_additional;
+  v_current_limit := 120 + v_active_additional;
 
   select count(*) into v_registered
   from public.guests g
@@ -273,7 +273,7 @@ begin
     raise exception using errcode = 'P0001', message = 'guest_limit_not_reached';
   end if;
 
-  v_discount := case p_block_size when 20 then 0 when 50 then 15 else 30 end;
+  v_discount := case p_block_size when 30 then 0 when 50 then 15 else 30 end;
   v_price := round(v_base_price::numeric * p_block_size * (100-v_discount) / 10000)::integer;
 
   insert into private.event_guest_addons (
@@ -500,8 +500,8 @@ grant execute on function public.portal_activate_client_guest_addon(uuid,uuid,uu
 grant execute on function public.portal_create_client_guest(uuid,uuid,text,text,text) to service_role;
 
 comment on table private.event_guest_entitlements is
-  'Immutable snapshot of the paid base package and initial 150 guest allowance for an event.';
+  'Immutable snapshot of the paid base package with 100 included guests and one-time 20 guest bonus (120 initial total) for an event.';
 comment on table private.event_guest_addons is
   'Audited guest add-on requests and confirmations; only active blocks increase event capacity.';
 comment on function public.portal_create_client_guest(uuid,uuid,text,text,text) is
-  'Backend-only guest create; serializes on event row and enforces the active 150-plus-addons allowance.';
+  'Backend-only guest create; serializes on event row and enforces the active 120-plus-addons allowance.';
