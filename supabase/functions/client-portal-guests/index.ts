@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "request_addon") {
       if (typeof body.blockSize !== "number" || !Number.isInteger(body.blockSize) ||
-          body.blockSize < 20 || (![20, 50, 100].includes(body.blockSize) && body.blockSize <= 100)) {
+          body.blockSize < 30 || (![30, 50, 100].includes(body.blockSize) && body.blockSize <= 100)) {
         return response(req, 400, { error: "invalid_guest_addon_size" });
       }
       const { data, error } = await auth.admin.rpc("portal_request_client_guest_addon", {
