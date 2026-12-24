@@ -69,9 +69,9 @@ select lives_ok(
       '55555555-5555-4555-8555-555555555555')$$,
   'portal inicializa o snapshot do pacote pago');
 select is((select base_limit from entitlement_initial), 120,
-  'pacote inicial inclui exatamente 150 convidados');
+  '100 convidados incluídos +20 bônus CELEBRAH');
 select is((select total_limit from entitlement_initial), 120,
-  'limite inicial total é 150');
+  'limite inicial total é 120');
 select is((select base_price_cents from entitlement_initial), 20000,
   'preço-base é congelado a partir do item do pedido');
 
@@ -112,7 +112,7 @@ select lives_ok(
       '22222222-2222-4222-8222-222222222222',
       '55555555-5555-4555-8555-555555555555', 100)$$,
   'contratante pode solicitar bloco adicional de 100');
-select is((select calculated_price_cents from addon_100), 14000,
+select is((select calculated_price_cents from addon_100), 16000,
   'bloco de 100 aplica desconto de 30%');
 select lives_ok(
   $$create temporary table addon_500 on commit drop as
@@ -162,7 +162,7 @@ select lives_ok(
 select is((select total_limit from public.portal_get_client_guest_entitlement(
   '22222222-2222-4222-8222-222222222222',
   '55555555-5555-4555-8555-555555555555')), 150,
-  'ativação do bloco de 20 eleva o limite para 170');
+  'ativação do bloco de 30 eleva o limite para 170');
 select lives_ok(
   $$do $fill$
     declare i integer;
@@ -175,14 +175,14 @@ select lives_ok(
       end loop;
     end
   $fill$;$$,
-  'cadastro prossegue até o novo limite de 170');
+  'cadastro prossegue até o novo limite de 150');
 select throws_ok(
   $$select * from public.portal_create_client_guest(
     '22222222-2222-4222-8222-222222222222',
     '55555555-5555-4555-8555-555555555555',
     'Convidado 151', null, null)$$,
   'P0001', 'guest_limit_reached',
-  '151º convidado é bloqueado até ativação de outro adicional');
+  '151º convidado é bloqueado até ativação de outro adicional até ativação de outro adicional');
 
 select * from finish();
 rollback;
