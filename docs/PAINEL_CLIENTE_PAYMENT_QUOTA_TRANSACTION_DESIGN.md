@@ -266,7 +266,7 @@ Executar no banco local descartável, com duas ou mais sessões:
 
 ### 12.7 Bloqueios preservados
 
-Este desenho não libera consumo, reenvio, revogação, restituição, reativação ou onboarding. D-02 a D-06 e a governança de capabilities permanecem gates. Nenhuma migration deve ser gerada até o modelo estar consistente e o ambiente Supabase local descartável estar disponível.
+Este desenho não libera consumo, reenvio, revogação, restituição, reativação ou onboarding. D-02 está aprovada comercialmente, mas sua implementação permanece bloqueada até revisão técnica, testes e autorização específica. D-03 a D-06 e a governança de capabilities permanecem gates. Nenhuma migration deve ser gerada até o modelo estar consistente e o ambiente Supabase local descartável estar disponível.
 
 
 ### 12.8 Imutabilidade do pedido confirmado
