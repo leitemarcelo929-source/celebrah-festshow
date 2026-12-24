@@ -40,7 +40,7 @@ A migration inicial deverá conter somente estruturas que não dependem de decis
 - `invite_quota_ledger`: somente concessões efetivamente liberadas e compensações autorizadas; sem UPDATE/DELETE para cliente.
 - Índices, FKs compostas, constraints de quantidade positiva, escopo de evento e unicidade de cortesia inicial por evento.
 
-A migration não deve criar ou ativar consumo de convites nem decidir se revogação devolve cota. O registro de consumo/compartilhamento fica para etapa posterior à aprovação de D-02, D-03 e D-05.
+A migration de fundação não deve, por si só, ativar o consumo de convites nem decidir se revogação devolve cota. D-02 está aprovada; a operação de geração/consumo do link deve ser implementada em etapa posterior, após revisão técnica e autorização. Revogação/compensação/novo link após revogação continuam condicionados a D-03/D-04/D-05.
 
 ### Etapa C — grants e RLS
 
