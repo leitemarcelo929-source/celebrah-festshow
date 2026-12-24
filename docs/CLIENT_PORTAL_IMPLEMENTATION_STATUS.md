@@ -7,7 +7,7 @@
 
 ## Estado atual
 
-As etapas 1 a 7 estão implementadas na branch. A validação mais recente aprovou 29 testes de frontend em 8 arquivos, 5 verificações Auth CAPTCHA E2E, 53 verificações HTTP E2E e todas as suítes pgTAP. A etapa 7 cobre limite inicial, cálculo de adicionais, solicitação pelo contratante, fila interna de aprovação e ativação pela equipe autorizada. Também foram incluídos busca/filtros de convidados, exportação CSV alfabética, registro manual de envio e preparação de lembrete individual pelo WhatsApp.
+As etapas 1 a 7 estão implementadas na branch. A validação anterior aprovou 29 testes de frontend em 8 arquivos, 5 verificações Auth CAPTCHA E2E, 53 verificações HTTP E2E e todas as suítes pgTAP. A etapa 7 cobre limite inicial, cálculo de adicionais, solicitação pelo contratante, fila interna de aprovação e ativação pela equipe autorizada. Também foram incluídos busca/filtros de convidados, exportação CSV alfabética, registro manual de envio e preparação de lembrete individual pelo WhatsApp.
 
 **A aprovação no CI não equivale à liberação comercial.** Ainda falta revisão operacional ponta a ponta em ambiente de homologação controlado, com contas reais de teste e configuração de preço-base de pacote. Não publicar, mesclar ou enviar links reais antes dessa revisão.
 
@@ -21,7 +21,7 @@ As etapas 1 a 7 estão implementadas na branch. A validação mais recente aprov
 | 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados em HTTP E2E |
 | 5 | Consulta das confirmações | Implementada e aprovada em pgTAP/HTTP E2E |
 | 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP/HTTP E2E |
-| 7 | Limite inicial de 100 +20 bônus (120 total) e adicionais de 30/50/100 ou quantidade personalizada acima de 100 | Implementada e aprovada no CI 48978850746 |
+| 7 | Limite inicial separado: 100 contratados +20 bônus (120 total) e adicionais de 30/50/100 ou quantidade personalizada acima de 100 | Implementada e aprovada no CI 48978850746 |
 
 ## Regra comercial aprovada para a etapa 7
 
@@ -59,10 +59,10 @@ As etapas 1 a 7 estão implementadas na branch. A validação mais recente aprov
 - Testes do frontend: **29/29 em 8 arquivos aprovados**.
 - Build do painel administrativo: aprovado.
 - Type-check Deno das Edge Functions e dos testes E2E: aprovado.
-- Migrações aplicadas somente no banco Supabase local do CI: aprovado.
+- Migrações aplicadas somente no banco Supabase local do CI na execução anterior; a nova alteração de separação 100/20 aguarda nova execução.
 - Auth CAPTCHA E2E: **5/5 verificações aprovadas**.
-- Portal HTTP E2E: **53/53 verificações aprovadas**, incluindo isolamento entre empresas/eventos, CRUD, limite inicial, adicionais de 30/50/100, quantidade personalizada de +500, ativação e capacidade acima do antigo teto de 320.
-- pgTAP: **194 testes em 7 arquivos aprovados**, incluindo as suítes de acesso ao portal e adicionais.
+- Portal HTTP E2E: **53/53 verificações aprovadas na execução anterior**; o código alterado para a nova regra aguarda nova execução, incluindo isolamento entre empresas/eventos, CRUD, limite inicial, adicionais de 30/50/100, quantidade personalizada de +500, ativação e capacidade acima do antigo teto de 320.
+- pgTAP: **194 testes em 7 arquivos aprovados na execução anterior**; a suíte alterada para validar base 100 + bônus 20 aguarda nova execução.
 - Job principal: sucesso; ambiente Supabase local encerrado ao final.
 - A repetição da execução push confirmou sucesso integral; a tentativa 1 havia falhado no teste HTTP inicial, e a tentativa 2 passou sem alterações adicionais no código.
 - Artefato do relatório: consultar a execução [48978850746](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48978850746).
