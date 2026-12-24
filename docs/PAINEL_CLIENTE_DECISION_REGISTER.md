@@ -298,3 +298,17 @@ O responsável da CELEBRAH aprovou as quatro regras para a integridade comercial
 **Bloqueio de execução:** não há checkout local, Docker ou Supabase CLI disponíveis no ambiente de trabalho desta sessão. O runner de CI demonstrou que consegue executar migrations existentes, mas não substitui a criação revisada da migration. A implementação só deve prosseguir em ambiente local descartável com CLI/Docker, seguida de CI no commit exato.
 
 A aprovação dessas quatro regras não resolve D-03 a D-10 nem aprova o modelo completo de quota; a decisão D-02 aprovada separadamente em 23/12/2026 também não autoriza correção automática de dados ou alteração de banco remoto, deploy ou merge. Divergências encontradas em dados existentes devem ser reportadas para decisão humana.
+
+## 8. CELEBRAH RELACIONAMENTO — CRM de contratantes — 23/12/2026
+
+**Decisão de escopo aprovada para inclusão na arquitetura; implementação ainda não autorizada.**
+
+1. A CELEBRAH terá um módulo de relacionamento comercial para manter histórico de contratantes, organizar datas especiais voluntariamente informadas, lembrar a equipe de contatos e, em fase posterior, enviar comunicações autorizadas.
+2. O cadastro mestre será a entidade existente `clients`; não criar uma tabela paralela de contratantes nem copiar dados de convidados/familiares para o CRM.
+3. CRM será um domínio lógico separado do painel do cliente, eventos, convidados, convites, pagamentos e cotas. Poderá compartilhar o futuro projeto Supabase dedicado à CELEBRAH, com tabelas, RLS, capabilities e funções segregadas.
+4. A primeira fase recomendada é agenda interna e tarefas manuais, sem envio automático.
+5. Marketing deve ser separado de mensagens operacionais de contrato. Não presumir autorização promocional pela contratação. Registrar finalidade, canal, origem, versão do aviso, data, retirada e lista de supressão; verificar autorização e descadastramento antes de cada envio.
+6. Datas de crianças não são requisito do MVP; não importar datas da lista de convidados nem inferir datas de familiares. Coletar somente quando houver necessidade, finalidade e salvaguardas aprovadas.
+7. Não criar projeto Supabase, tabelas, migrations, Auth, RLS, integrações, campanhas ou envios reais nesta etapa. Não contratar fornecedor nem assumir custo sem autorização específica.
+
+A especificação detalhada está em `docs/CELEBRAH_RELACIONAMENTO_CRM_SPEC.md`. Esta decisão não altera o status de prontidão comercial nem substitui os gates de homologação do Painel do Cliente.
