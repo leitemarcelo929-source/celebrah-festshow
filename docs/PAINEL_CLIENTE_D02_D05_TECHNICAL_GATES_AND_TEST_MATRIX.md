@@ -19,7 +19,7 @@ Referências:
 
 ### 2.1 Compartilhamento confirmado não é entrega
 
-Se D-02 for aprovada conforme recomendação, o evento registrado será uma confirmação explícita do contratante após acionar o compartilhamento. O sistema não terá evidência de que o WhatsApp efetivamente enviou, entregou ou foi lido. A interface e relatórios não podem usar esses estados como sinônimos.
+D-02 foi aprovada em 23/12/2026: a unidade é consumida na primeira geração do link pelo servidor. O sistema não terá evidência de que o WhatsApp efetivamente enviou, entregou ou foi lido. A interface e relatórios devem informar “link gerado/disponibilizado”, sem afirmar envio, entrega ou leitura.
 
 ### 2.2 Reenvio, revogação do convite e revogação de acesso são operações diferentes
 
@@ -37,19 +37,22 @@ A regra comercial de convite por grupo/destinatário e a contagem de pessoas em 
 
 ## 3. Matriz de invariantes e testes
 
-Todos os testes abaixo estão **pendentes de implementação e execução**. Testes de consumo, compensação e reativação permanecem bloqueados até a aprovação das decisões correspondentes.
+Todos os testes abaixo estão **pendentes de implementação e execução**. Os testes D-02 podem avançar para especificação técnica porque a decisão comercial foi aprovada; implementação continua sujeita aos gates de segurança e autorização. Compensação e reativação permanecem bloqueadas até D-03/D-04/D-05.
 
 | ID | Cenário | Resultado obrigatório | Gate |
 |---|---|---|---|
-| D02-01 | Cliente abre WhatsApp e cancela sem confirmar no painel | Nenhum consumo | D-02 |
-| D02-02 | Cliente confirma compartilhamento após retornar ao painel | Um evento de confirmação; linguagem não afirma entrega | D-02 |
-| D02-03 | Cliente confirma o mesmo convidado duas vezes | No máximo um consumo inicial | D-02 |
-| D02-04 | Duas sessões confirmam simultaneamente o mesmo convidado | Um único consumo, sem saldo negativo | D-02 |
-| D02-05 | Dois convidados distintos disputam a última unidade | Só uma operação consome; outra recebe bloqueio de saldo | D-02 |
-| D02-06 | Mesmo grupo tem `party_size=4` | Se regra por grupo aprovada, consome uma unidade | D-02 |
-| D02-07 | Requisição repetida com mesma chave e mesmo payload | Retorna resultado anterior, sem duplicar | D-02 |
-| D02-08 | Mesma chave idempotente com payload diferente | Conflito explícito; sem mutação | D-02 |
-| D02-09 | Falha de auditoria durante consumo | Transação inteira reverte | D-02 |
+| D02-01 | Primeira geração do link individual pelo servidor | Um consumo registrado; link liberado somente após confirmação transacional | D-02 aprovada |
+| D02-02 | Primeira geração do link de família/grupo com `party_size=4` | Um consumo, não quatro | D-02 aprovada |
+| D02-03 | Abrir, consultar, copiar, atualizar página ou reutilizar o mesmo link válido | Nenhum consumo adicional | D-02 aprovada |
+| D02-04 | Reenviar o mesmo link válido | Nenhum consumo adicional | D-02 aprovada |
+| D02-05 | Duas chamadas concorrentes para o primeiro link do mesmo convidado/grupo | Um único consumo inicial, sem saldo negativo | D-02 aprovada |
+| D02-06 | Dois convidados distintos disputam a última unidade | Apenas uma geração autorizada; a outra recebe bloqueio de saldo | D-02 aprovada |
+| D02-07 | Falha na geração do link ou no registro do consumo | Rollback integral; não liberar link válido nem consumir quota | D-02 aprovada |
+| D02-08 | Retentativa com mesma chave e mesmo payload | Retorna o resultado original sem duplicar | D-02 aprovada |
+| D02-09 | Mesma chave idempotente com payload diferente | Conflito explícito; sem mutação | D-02 aprovada |
+| D02-10 | Cota não liberada/esgotada, inclusive após consumir os 20 iniciais antes da quitação | Servidor não gera/libera link | D-02 + D-01 |
+| D02-11 | IDs de evento/pedido/tenant/convidado forjados pelo navegador | Servidor valida identidade, vínculo e escopo; operação negada | D-02 + acesso |
+| D02-12 | Interface após geração do link | Informa link gerado/disponibilizado; não afirma envio, entrega ou leitura no WhatsApp | D-02 aprovada |
 | D03-01 | Convite é revogado | Histórico preservado; não apagar evento original | D-03 |
 | D03-02 | Revogação sem evidência de erro CELEBRAH | Nenhuma compensação de crédito | D-03 |
 | D03-03 | Erro CELEBRAH comprovado e compensação autorizada | Novo lançamento vinculado ao consumo original | D-03/D-04 |
@@ -83,11 +86,11 @@ Todos os testes abaixo estão **pendentes de implementação e execução**. Tes
 
 | Item | Estado atual |
 |---|---|
-| Propostas comerciais D-02 a D-05 | Documentadas; aguardam aprovação |
+| Decisões comerciais | D-02 aprovada em 23/12/2026; D-03/D-04/D-05 aguardam aprovação |
 | Distinção convite x acesso ao painel | Identificada; exige harmonização documental |
 | Matriz de testes acima | Preparada; não implementada nem executada |
 | Ledger e compensação | Desenho ainda precisa fechamento INT-04 |
-| Unicidade de consumo | Bloqueada até D-02 |
+| Unicidade de consumo | D-02 aprovada; especificação permitida, implementação pendente de revisão técnica e autorização |
 | Revogação/compensação | Bloqueada até D-03/D-04 |
 | Reativação de convite | Bloqueada até D-05 |
 | Reativação de acesso ao painel | Decisão de ciclo de acesso separada |
