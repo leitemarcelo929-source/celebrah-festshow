@@ -21,20 +21,20 @@ As etapas 1 a 7 estão implementadas na branch. A validação mais recente aprov
 | 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados em HTTP E2E |
 | 5 | Consulta das confirmações | Implementada e aprovada em pgTAP/HTTP E2E |
 | 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP/HTTP E2E |
-| 7 | Limite inicial de 150 convidados e adicionais de 20/50/100 ou quantidade personalizada acima de 100 | Implementada e aprovada no CI 48978850746 |
+| 7 | Limite inicial de 100 +20 bônus (120 total) e adicionais de 20/50/100 ou quantidade personalizada acima de 100 | Implementada e aprovada no CI 48978850746 |
 
 ## Regra comercial aprovada para a etapa 7
 
-- Pacote inicial: **150 convidados**.
-- O convidado 151 só pode ser cadastrado depois da contratação e ativação de um adicional.
-- Opções adicionais cumulativas: **20, 50 ou 100 convidados**.
-- Bloco de 20: preço-base ÷ 100 × 20 (sem desconto).
+- Pacote: **100 convidados incluídos +20 bônus CELEBRAH (120 total)**.
+- O convidado 121 só pode ser cadastrado depois da contratação e ativação de um adicional.
+- Opções adicionais cumulativas: **30, 50 ou 100 convidados**.
+- Bloco de 30: preço-base ÷ 100 × 30 (sem desconto).
 - Bloco de 50: preço-base ÷ 100 × 50, com 15% de desconto (cliente paga 85%).
 - Bloco de 100: preço-base ÷ 100 × 100, com 30% de desconto (cliente paga 70%).
 - Quantidade personalizada acima de 100: preço-base ÷ 100 × quantidade, mantendo 30% de desconto (cliente paga 70%).
 - Não existe limite máximo fixo de convidados; cada solicitação adicional depende de confirmação da equipe.
 - O preço-base vem do item do pedido pago e fica congelado no snapshot.
-- Cálculo em centavos inteiros. Exemplo matemático com preço-base de R$ 200: R$ 40, R$ 85 e R$ 140.
+- Cálculo em centavos inteiros. Exemplo matemático com preço-base de R$ 200: R$ 60, R$ 85 e R$ 140.
 - Os preços-base reais dos pacotes ainda precisam ser configurados a partir da tabela comercial aprovada; exemplos não ativam cobrança.
 - O contratante solicita; a equipe owner/admin/operator confirma e ativa. A solicitação pendente não libera vagas.
 - A solicitação só é aceita quando a capacidade atual estiver totalmente ocupada.
@@ -74,8 +74,8 @@ A aprovação do CI significa validação automatizada no ambiente isolado; não
 ## Próximas verificações antes da liberação
 
 1. Revisar visualmente o portal do contratante e o painel interno com usuários de teste.
-2. Executar o fluxo completo: atingir 150, solicitar adicional, confirmar pela equipe e cadastrar o convidado 151.
-3. Repetir o fluxo para blocos de 50 e 100 e quantidades personalizadas acima de 100 (incluindo +500), conferindo os valores a partir de preços-base comerciais aprovados.
+2. Executar o fluxo completo: atingir 120 (100 +20 bônus), solicitar adicional, confirmar pela equipe e cadastrar o convidado 151.
+3. Repetir o fluxo para blocos de 30, 50 e 100 e quantidades personalizadas acima de 100 (incluindo +500), conferindo os valores a partir de preços-base comerciais aprovados.
 4. Validar recuperação de senha, convite, revogação e isolamento com duas contas e dois eventos em homologação.
 5. Só depois da aprovação operacional decidir sobre configuração no Supabase remoto e publicação.
 
