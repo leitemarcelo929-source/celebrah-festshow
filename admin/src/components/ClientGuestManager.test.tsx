@@ -4,9 +4,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import ClientGuestManager from "./ClientGuestManager";
 
 const entitlement = {
-  base_limit: 150, additional_limit: 0, total_limit: 150,
-  registered_guests: 1, remaining_guests: 149, base_price_cents: 20000,
-  price_20_cents: 4000, price_50_cents: 8500, price_100_cents: 14000,
+  base_limit: 120, additional_limit: 0, total_limit: 120,
+  registered_guests: 1, remaining_guests: 119, base_price_cents: 20000,
+  price_30_cents: 6000, price_50_cents: 8500, price_100_cents: 14000,
   pending_addons: 0,
 };
 
@@ -53,7 +53,7 @@ describe("gerenciamento de convidados pelo contratante", () => {
 
   it("cadastra convidado sem permitir escolher RSVP", async () => {
     invoke.mockImplementation((name: string, options: { body: { action: string } }) => {
-      if (options.body.action === "list") return Promise.resolve({ data: { guests: [], entitlement: { ...entitlement, registered_guests: 0, remaining_guests: 150 } }, error: null });
+      if (options.body.action === "list") return Promise.resolve({ data: { guests: [], entitlement: { ...entitlement, registered_guests: 0, remaining_guests: 120 } }, error: null });
       return Promise.resolve({ data: { guest: { ...guest, full_name: "Bruno Novo" } }, error: null });
     });
     render(<ClientGuestManager client={client} eventId="22222222-2222-4222-8222-222222222222" onChanged={onChanged} />);
@@ -71,11 +71,11 @@ describe("gerenciamento de convidados pelo contratante", () => {
       if (options.body.action === "list") {
         return Promise.resolve({ data: {
           guests: [guest],
-          entitlement: { ...entitlement, registered_guests: 150, remaining_guests: 0 },
+          entitlement: { ...entitlement, registered_guests: 120, remaining_guests: 0 },
         }, error: null });
       }
       if (options.body.action === "request_addon") {
-        return Promise.resolve({ data: { addon: { block_size: 20, status: "requested" } }, error: null });
+        return Promise.resolve({ data: { addon: { block_size: 30, status: "requested" } }, error: null });
       }
       return Promise.resolve({ data: { guest }, error: null });
     });
@@ -83,7 +83,7 @@ describe("gerenciamento de convidados pelo contratante", () => {
     expect(await screen.findByText("Limite de convidados atingido")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Solicitar \+20/ }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("client-portal-guests", expect.objectContaining({
-      body: { action: "request_addon", eventId: "22222222-2222-4222-8222-222222222222", blockSize: 20 },
+      body: { action: "request_addon", eventId: "22222222-2222-4222-8222-222222222222", blockSize: 30 },
     })));
     expect(await screen.findByText(/A equipe CELEBRAH confirmará a contratação/)).toBeInTheDocument();
   });
@@ -93,7 +93,7 @@ describe("gerenciamento de convidados pelo contratante", () => {
       if (options.body.action === "list") {
         return Promise.resolve({ data: {
           guests: [guest],
-          entitlement: { ...entitlement, registered_guests: 150, remaining_guests: 0 },
+          entitlement: { ...entitlement, registered_guests: 120, remaining_guests: 0 },
         }, error: null });
       }
       if (options.body.action === "request_addon") {
