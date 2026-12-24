@@ -90,3 +90,13 @@ Não criar tabelas duplicadas de cliente, evento, arquivo ou tarefa. O documento
 O grafo de dados, as regras de escopo e a sequência de implementação da Central estão em `docs/CENTRAL_CLIENT_PROJECTS_INTEGRATED_DATA_MODEL.md`. A decisão arquitetural é usar `events` como workspace e `orders` como unidade comercial, sem criar uma tabela genérica `projects` que duplique a identidade do evento. Um evento pode agregar mais de um pedido, preservando snapshots e obrigações por pedido.
 
 Novas entidades de briefing, revisões, aprovações e entregas, se necessárias após revisão, devem usar FKs compostas tenant/evento e pedido quando aplicável. Integridade pedido–evento–cliente é pré-requisito. Esta é especificação documental; não há migration nem alteração de banco.
+
+## CELEBRAH RELACIONAMENTO — CRM de contratantes — 23/12/2026
+
+A especificação `docs/CELEBRAH_RELACIONAMENTO_CRM_SPEC.md` define o módulo de relacionamento comercial com contratantes. O cadastro mestre continua sendo `clients`; não criar cadastro duplicado de pessoas. O CRM organiza preferências, datas especiais fornecidas voluntariamente, tarefas internas e, em fase posterior, consentimentos e registros de comunicação.
+
+O CRM é um domínio lógico separado de eventos, convidados, convites, pagamentos e cotas. O destino previsto é o projeto Supabase cloud dedicado à CELEBRAH, ainda não criado/configurado; não usar o projeto independente `convite-minecraft`. Separar tabelas, políticas, capabilities e funções por domínio, com RLS e integridade tenant/cliente.
+
+A primeira fase recomendada é uma agenda interna manual, sem disparo automático. Mensagens promocionais exigem autorização/base legal apropriada por finalidade e canal, registro auditável, lista de supressão e descadastramento. Datas de crianças não são requisito e não devem ser copiadas da lista de convidados. A integração com provedores, campanhas e envio real fica para fase posterior e aprovação específica.
+
+Esta inclusão é documental: não cria tabelas, migrations, Auth, RLS, integrações, automações ou envios; não autoriza custos, deploy, merge ou publicação.
