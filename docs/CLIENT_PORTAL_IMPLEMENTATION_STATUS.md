@@ -21,11 +21,11 @@ As etapas 1 a 7 estão implementadas na branch. A validação anterior aprovou 2
 | 4 | Cadastro, edição e exclusão de convidados | Implementados e aprovados em HTTP E2E |
 | 5 | Consulta das confirmações | Implementada e aprovada em pgTAP/HTTP E2E |
 | 6 | Isolamento entre clientes e empresas | Implementado e aprovado em pgTAP/HTTP E2E |
-| 7 | Limite inicial separado: 100 contratados +20 bônus (120 total) e adicionais de 30/50/100 ou quantidade personalizada acima de 100 | Implementada e aprovada no CI 48978850746 |
+| 7 | Limite inicial separado: 100 contratados +20 bônus (120 total) e adicionais de 30/50/100 ou quantidade personalizada acima de 100 | Implementação atualizada; nova separação 100/20 aguarda CI |
 
 ## Regra comercial aprovada para a etapa 7
 
-- Pacote: **100 convidados incluídos +20 bônus CELEBRAH (120 total)**.
+- Pacote: **100 convidados contratados +20 bônus CELEBRAH (120 total)**.
 - O convidado 121 só pode ser cadastrado depois da contratação e ativação de um adicional.
 - Opções adicionais cumulativas: **30, 50 ou 100 convidados**.
 - Bloco de 30: preço-base ÷ 100 × 30 (sem desconto).
@@ -96,7 +96,7 @@ A aprovação do CI significa validação automatizada no ambiente isolado; não
 - Exportação CSV em ordem alfabética, respeitando os filtros aplicados, com dados de contato, RSVP, situação de envio e data/hora do registro.
 - Controle manual individual: registrar envio ou reenvio, com data/hora e trilha de auditoria no banco. O registro depende da ação do contratante e não comprova entrega pelo WhatsApp.
 - Preparação de lembrete individual para convidados com RSVP pendente: abre WhatsApp com texto pré-preenchido. O contratante revisa e envia manualmente; não há disparo automático nem confirmação de entrega.
-- CI [48978850746, tentativa 2](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48978850746): **29/29 testes frontend**, build aprovado, type-check Deno aprovado, **5/5 Auth CAPTCHA E2E**, **53/53 Portal HTTP E2E** e todas as suítes pgTAP aprovadas.
+- CI anterior [48978850746, tentativa 2](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/48978850746): **29/29 testes frontend**, build aprovado, type-check Deno aprovado, **5/5 Auth CAPTCHA E2E**, **53/53 Portal HTTP E2E** e todas as suítes pgTAP aprovadas. Essa execução precede a separação atual de 100 convidados contratados +20 bônus; a nova versão aguarda CI.
 - A primeira tentativa apresentou falha transitória no fluxo HTTP; a repetição completa terminou com sucesso no mesmo commit.
 
 ## Roteiro de homologação
