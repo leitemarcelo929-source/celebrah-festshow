@@ -94,7 +94,7 @@ select lives_ok(
   $$create temporary table addon_30 on commit drop as
     select * from public.portal_request_client_guest_addon(
       '22222222-2222-4222-8222-222222222222',
-      '55555555-5555-4555-8555-555555555555', 30)$,
+      '55555555-5555-4555-8555-555555555555', 30)$$,
   'contratante pode solicitar bloco adicional de 30');
 select is((select calculated_price_cents from addon_30), 6000,
   'bloco de 30 cobra 100% do valor proporcional');
