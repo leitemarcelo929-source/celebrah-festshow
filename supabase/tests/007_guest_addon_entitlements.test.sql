@@ -1,7 +1,7 @@
 -- CELEBRAH FESTSHOW — testes da capacidade inicial e adicionais de convidados.
 -- Fixtures sintéticas; executar somente em Supabase local/CI.
 begin;
-select plan(28);
+select plan(34);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
@@ -185,6 +185,41 @@ select throws_ok(
     'Convidado 151', null, null)$$,
   'P0001', 'guest_limit_reached',
   '151º convidado é bloqueado sem novo adicional');
+
+
+select lives_ok(
+  $test$select public.portal_activate_client_guest_addon(
+    '11111111-1111-4111-8111-111111111111',
+    '33333333-3333-4333-8333-333333333333',
+    '55555555-5555-4555-8555-555555555555',
+    (select addon_id from addon_50))$test$,
+  'equipe autorizada ativa também o bloco de 50');
+select is((select total_limit from public.portal_get_client_guest_entitlement(
+  '22222222-2222-4222-8222-222222222222',
+  '55555555-5555-4555-8555-555555555555')), 200,
+  'blocos ativos de 30 e 50 somam 80 ao limite inicial');
+select lives_ok(
+  $test$select public.portal_activate_client_guest_addon(
+    '11111111-1111-4111-8111-111111111111',
+    '33333333-3333-4333-8333-333333333333',
+    '55555555-5555-4555-8555-555555555555',
+    (select addon_id from addon_100))$test$,
+  'equipe autorizada ativa também o bloco de 100');
+select is((select total_limit from public.portal_get_client_guest_entitlement(
+  '22222222-2222-4222-8222-222222222222',
+  '55555555-5555-4555-8555-555555555555')), 300,
+  'blocos ativos de 30, 50 e 100 somam 180 ao limite inicial');
+select lives_ok(
+  $test$select public.portal_activate_client_guest_addon(
+    '11111111-1111-4111-8111-111111111111',
+    '33333333-3333-4333-8333-333333333333',
+    '55555555-5555-4555-8555-555555555555',
+    (select addon_id from addon_500))$test$,
+  'equipe autorizada ativa o adicional personalizado de 500');
+select is((select total_limit from public.portal_get_client_guest_entitlement(
+  '22222222-2222-4222-8222-222222222222',
+  '55555555-5555-4555-8555-555555555555')), 800,
+  'limite cumulativo final soma 100 contratados +20 bônus +680 adicionais');
 
 select * from finish();
 rollback;
