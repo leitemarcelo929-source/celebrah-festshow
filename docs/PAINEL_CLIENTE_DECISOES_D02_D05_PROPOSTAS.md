@@ -17,30 +17,25 @@
 
 ## 2. D-02 — Marco que consome um convite
 
-### Problema
-Abrir o WhatsApp não prova que a mensagem foi enviada ou entregue. Sem integração oficial que forneça confirmação confiável, o sistema não deve afirmar que o WhatsApp entregou a mensagem.
+<badge></badge>
+**DECISÃO COMERCIAL APROVADA EM 23/12/2026.** A cota é consumida no momento em que o servidor gera o link de compartilhamento do convite, independentemente de o contratante efetivamente enviar a mensagem pelo WhatsApp.
 
-### Opções
+### Regra aprovada
+1. A primeira geração do link de compartilhamento de um convite individual consome uma unidade.
+2. A primeira geração do link de um convite familiar/grupo consome uma unidade, independentemente do número de pessoas vinculadas (`party_size`).
+3. O servidor deve registrar a geração e o consumo como uma operação consistente, com evento, evento/tenant/pedido, convidado ou grupo, ator, instante e chave idempotente.
+4. Abrir, consultar, copiar, atualizar a página ou reutilizar/reenviar o mesmo link válido não pode gerar novo consumo.
+5. A geração do link não prova que o usuário enviou a mensagem pelo WhatsApp, nem que ela foi entregue ou lida. A interface deve usar linguagem como “link gerado” ou “link disponibilizado”.
+6. A operação deve validar no servidor o vínculo do contratante ao evento, o estado do evento e a quota efetivamente liberada. IDs enviados pelo navegador não são autoridade.
+7. A geração do link e o registro do consumo devem ser atômicos: se a geração falhar, não pode haver consumo; se o registro do consumo falhar, o link não pode ser liberado como válido.
+8. Retentativas e chamadas concorrentes para o mesmo convite/grupo devem resultar em um único consumo inicial e no mesmo link válido, sem duplicidade.
+9. Revogação, compensação e geração de novo link após revogação continuam pendentes de D-03/D-04/D-05. Esta aprovação não define devolução automática nem autoriza exceção de quota.
 
-| Opção | Marco de consumo | Vantagem | Risco/limitação |
-|---|---|---|---|
-| A | Ao clicar em “Compartilhar no WhatsApp” | Simples e automatizável no painel | Pode consumir mesmo se o usuário cancelar antes de enviar |
-| B | Após voltar ao painel e confirmar “Compartilhei o convite” | Evita consumir quando o usuário apenas abre e cancela o WhatsApp; linguagem honesta | É uma declaração do usuário, não prova técnica de entrega |
-| C | Confirmação por operador CELEBRAH | Maior controle humano | Alto trabalho operacional e demora; operador também não prova entrega sem evidência externa |
+### Consequência técnica
+A implementação deverá usar uma identidade de consumo estável por evento e convidado/grupo, além da chave idempotente da requisição. A unicidade de negócio é necessária mesmo quando duas chamadas concorrentes usam chaves de requisição diferentes. O evento de consumo e o histórico de geração devem ser auditáveis e transacionais.
 
-### Recomendação técnica/comercial para o MVP
-**Opção B.** O painel abre o compartilhamento e, ao retornar, apresenta a confirmação explícita “Compartilhei o convite”. Só depois da confirmação registra um evento de consumo. O estado exibido deve ser “compartilhamento confirmado pelo usuário” ou “marcado como enviado”, nunca “entregue pelo WhatsApp”.
-
-### Regras de proteção propostas
-1. Um único consumo por convite/destinatário dentro do evento.
-2. O consumo é registrado no servidor, com ator, instante, evento, destinatário e chave idempotente.
-3. Duplo clique, duas abas ou chamadas concorrentes não podem consumir duas unidades.
-4. Fechar/cancelar o WhatsApp sem confirmar não consome.
-5. Reenvio do mesmo convite não consome outra unidade.
-6. Se o cliente confirmar por engano, a correção não apaga o evento: segue D-03/D-04 e exige compensação autorizada.
-
-**Impacto de aprovação:** libera a definição do evento de consumo e os testes de idempotência/concorrência; não libera, por si só, grants nem a implementação antes de fechar as autoridades internas.
-
+**Impacto da aprovação:** D-02 deixa de ser bloqueio comercial para especificar e testar a geração/consumo inicial. Não autoriza, por si só, migration, SQL, RPC, trigger, policy, grant, Auth, deploy, publicação ou merge. A implementação continua condicionada à revisão técnica, à governança de acesso e às decisões D-03/D-04/D-05 aplicáveis.
+ 
 ## 3. D-03 — Revogação devolve a unidade?
 
 ### Opções
@@ -133,9 +128,9 @@ A proposta não permite contornar o bloqueio dos 20 iniciais nem liberar envio s
 
 | Decisão | Proposta recomendada | Estado |
 |---|---|---|
-| D-02 | B — confirmação explícita pelo usuário após abrir WhatsApp | PENDENTE DE APROVAÇÃO |
+| D-02 | Consumo na primeira geração do link pelo servidor; idempotência por convite/grupo | **APROVADA EM 23/12/2026** |
 | D-03 | C — sem devolução automática; compensação excepcional auditada | PENDENTE DE APROVAÇÃO |
 | D-04 | C — capability granular de compensação, sem privilégio automático por cargo | PENDENTE DE APROVAÇÃO |
 | D-05 | B — sem reativação direta; novo registro vinculado e regra de quota explícita | PENDENTE DE APROVAÇÃO |
 
-**Regra de interpretação:** silêncio, continuidade do trabalho ou aprovação deste documento como material de estudo não equivalem à aprovação comercial das opções. O responsável pelo negócio deve aprovar, rejeitar ou alterar cada decisão antes da implementação.
+**Regra de interpretação:** D-02 foi aprovada expressamente pelo responsável pelo negócio em 23/12/2026 e registrada no comentário do PR #21. D-03, D-04 e D-05 continuam pendentes; a aprovação de D-02 não autoriza implementação de banco, permissões, Auth, deploy ou merge.
