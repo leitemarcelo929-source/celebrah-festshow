@@ -34,7 +34,7 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
    supabase db reset
    supabase test db
    ```
-6. Confira os cinco arquivos `001_core_security_contract.test.sql` a `005_order_totals_reconciliation.test.sql` em `supabase/tests/`.
+6. Confira os seis arquivos `001_core_security_contract.test.sql` a `006_production_tasks.test.sql` em `supabase/tests/`.
 7. Ao terminar:
    ```bash
    supabase stop
@@ -45,10 +45,11 @@ Pré-requisitos: Git, Supabase CLI e Docker instalados e funcionando.
 - As quatro migrations foram aplicadas com sucesso em Supabase local descartável pelo GitHub Actions em 06/12/2026; não foram aplicadas em projeto remoto/produção.
 - A suíte 001 contém 28 verificações: existência das 13 tabelas, RLS, ausência de SELECT para `anon` e presença dos dez índices adicionais de FK. Resultado em 06/12/2026: **28/28 aprovados**.
 - A suíte 002 contém 20 verificações comportamentais para owner, admin, operator e viewer, incluindo leitura, escrita, auditoria, tentativas de mover registros entre tenants e alterar/excluir membership. Resultado em 06/12/2026: **20/20 aprovados**.
-- A suíte 003 contém 15 verificações de FKs compostas, constraints de pedidos/eventos/convidados e unicidade de tokens/slugs. Resultado em 06/12/2026: **15/15 aprovados**.
+- A suíte 003 contém 26 verificações de FKs compostas, constraints de pedidos/eventos/convidados e unicidade de tokens/slugs. Resultado no CI do HEAD `5828db60f37e23a061625d23c737aa15fb2d283d`: **26/26 aprovados**.
 - A suíte 004 cobre 16 verificações de catálogo ativo, imutabilidade de snapshots e ciclo de vida de pedidos; resultado **16/16 aprovados**.
 - A suíte 005 cobre 11 verificações de subtotal, desconto e total derivados dos itens; resultado **11/11 aprovados**.
-- Total da regressão: **90/90 verificações aprovadas** em cinco arquivos.
+- A suíte 006 contém 12 verificações de RLS, vínculos, auditoria e ciclo de vida das tarefas de produção. Resultado no CI do HEAD `5828db60f37e23a061625d23c737aa15fb2d283d`: **12/12 aprovados**.
+- Total atual da regressão: **113/113 verificações planejadas** em seis arquivos (28 + 20 + 26 + 16 + 11 + 12).
 - Storage, Auth ponta a ponta, Edge Functions, RSVP e integrações de mensagens continuam fora da cobertura executada.
 - Se algum comando falhar, registrar a versão da CLI e a mensagem de erro; não contornar vinculando o projeto Minecraft ou usando credenciais de produção.
 
@@ -66,4 +67,4 @@ O repositório agora contém `supabase/config.toml` e o workflow `.github/workfl
 4. publicar o log de testes como artefato por 14 dias;
 5. encerrar o stack local sem backup de containers.
 
-Esse workflow não usa nem vincula qualquer projeto Supabase hospedado. Em 06/12/2026, a execução [47693207932](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/47693207932) concluiu todas as etapas e o artefato `database-test-results.log` registrou `Files=5, Tests=90` e `Result: PASS`. Se uma execução futura falhar antes de iniciar o banco, isso deve ser classificado como falha de ambiente/infraestrutura, não como falha de assertion.
+Esse workflow não usa nem vincula qualquer projeto Supabase hospedado. No HEAD `5828db60f37e23a061625d23c737aa15fb2d283d`, a execução [51490707865](https://github.com/leitemarcelo929-source/celebrah-festshow/actions/runs/51490707865) concluiu com sucesso: stack local iniciado, migrations aplicadas, pgTAP executado, artefato enviado e stack encerrado. A suíte atual contém seis arquivos e 113 assertions planejadas. A execução automatizada no runner não comprova que Docker/CLI estejam instalados ou funcionais no computador do usuário. Se uma execução futura falhar antes de iniciar o banco, classificar como falha de ambiente/infraestrutura, não como falha de assertion.
